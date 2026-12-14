@@ -356,8 +356,8 @@ private theorem comm_quad_mod4 {X Y : Mat14}
         hX_uck, hY_uck, hX_ku, hY_ku, hX_uk, hY_uk, hX_kcu, hY_kcu]
     have h2r : ∀ x y : Int, x * (2 * y) = 2 * (y * x) := fun x y => by
       rw [← Int.mul_assoc, Int.mul_comm x 2, Int.mul_assoc, Int.mul_comm x y]
-    have h4r : ∀ x y : Int, x * (4 * y) = 4 * (y * x) := fun x y => by
-      rw [← Int.mul_assoc, Int.mul_comm x 4, Int.mul_assoc, Int.mul_comm x y]
+    have h2e : ∀ x y : Int, x * (y * 2) = 2 * (x * y) := fun x y => by
+      rw [Int.mul_comm y 2, ← Int.mul_assoc, Int.mul_comm x 2, Int.mul_assoc]
     have m1 : c1 * d2 = d2 * c1 := Int.mul_comm _ _
     have m2 : c2 * d1 = d1 * c2 := Int.mul_comm _ _
     have m5 : c2 * dy1 = dy1 * c2 := Int.mul_comm _ _
@@ -365,8 +365,9 @@ private theorem comm_quad_mod4 {X Y : Mat14}
     have m7 : dx2 * dy1 = dy1 * dx2 := Int.mul_comm _ _
     have m8 : dy2 * dx1 = dx1 * dy2 := Int.mul_comm _ _
     simp only [Int.sub_mul, Int.mul_sub, Int.mul_add, Int.neg_mul, Int.mul_neg,
-               Int.mul_assoc, h2r, h4r, m1, m2, m5, m6, m7, m8]
+               Int.mul_assoc, h2r, h2e, m1, m2, m5, m6, m7, m8]
     omega
+
   rw [hid]
   exact Int.mul_emod_right 4 _
 
