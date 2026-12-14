@@ -210,4 +210,80 @@ theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
   rw [hsum]
   exact mul_emod_eq_zero c _ 4 hX4
 
+/-! ### Part 4b-2: 2 * F013 fails Invariant9 & skew-symmetry of Lie bracket -/
+
+theorem two_F013_not_inv9 : ¬ Invariant9 (matSmul 2 F013) := by
+  intro ⟨_, _, _, htau⟩
+  revert htau
+  decide
+
+theorem matComm_skew (X Y : Mat14)
+    (hX : ∀ i j, X i j = -X j i) (hY : ∀ i j, Y i j = -Y j i) :
+    ∀ i j, matComm X Y i j = -matComm X Y j i := by
+  intro i j
+  simp only [matComm, matSub, matMul, sum14]
+  have hterm : ∀ k : Idx,
+      X i k * Y k j - Y i k * X k j = -(X j k * Y k i - Y j k * X k i) := by
+    intro k
+    rw [hX i k, hY k j, hY i k, hX k j]
+    simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+    rw [Int.mul_comm (X k i) (Y j k), Int.mul_comm (Y k i) (X j k)]
+    omega
+  simp only [hterm]
+  omega
+
+theorem matMul_compIdx_symm (X Y : Mat14)
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
+    (u v : Idx) :
+    (matMul X Y u v - matMul X Y (compIdx u) (compIdx v)) % 2 = 0 := by
+  simp only [matMul, sum14]
+  have hterm : ∀ k : Idx,
+      (X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by
+    intro k
+    have hx := hX2 u k
+    have hy := hY2 k v
+    have hsplit : X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) =
+        (X u k - X (compIdx u) (compIdx k)) * Y k v +
+        X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v)) := by
+      rw [Int.sub_mul, Int.mul_sub]
+      omega
+    rw [hsplit]
+    have h1 : ((X u k - X (compIdx u) (compIdx k)) * Y k v) % 2 = 0 := by
+      rw [Int.mul_comm]
+      exact mul_emod_eq_zero _ _ 2 hx
+    have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
+      mul_emod_eq_zero _ _ 2 hy
+    omega
+  have hreidx :
+      X (compIdx u) 0 * Y 0 (compIdx v) + X (compIdx u) 1 * Y 1 (compIdx v) +
+      X (compIdx u) 2 * Y 2 (compIdx v) + X (compIdx u) 3 * Y 3 (compIdx v) +
+      X (compIdx u) 4 * Y 4 (compIdx v) + X (compIdx u) 5 * Y 5 (compIdx v) +
+      X (compIdx u) 6 * Y 6 (compIdx v) + X (compIdx u) 7 * Y 7 (compIdx v) +
+      X (compIdx u) 8 * Y 8 (compIdx v) + X (compIdx u) 9 * Y 9 (compIdx v) +
+      X (compIdx u) 10 * Y 10 (compIdx v) + X (compIdx u) 11 * Y 11 (compIdx v) +
+      X (compIdx u) 12 * Y 12 (compIdx v) + X (compIdx u) 13 * Y 13 (compIdx v) =
+      X (compIdx u) (compIdx 0) * Y (compIdx 0) (compIdx v) +
+      X (compIdx u) (compIdx 1) * Y (compIdx 1) (compIdx v) +
+      X (compIdx u) (compIdx 2) * Y (compIdx 2) (compIdx v) +
+      X (compIdx u) (compIdx 3) * Y (compIdx 3) (compIdx v) +
+      X (compIdx u) (compIdx 4) * Y (compIdx 4) (compIdx v) +
+      X (compIdx u) (compIdx 5) * Y (compIdx 5) (compIdx v) +
+      X (compIdx u) (compIdx 6) * Y (compIdx 6) (compIdx v) +
+      X (compIdx u) (compIdx 7) * Y (compIdx 7) (compIdx v) +
+      X (compIdx u) (compIdx 8) * Y (compIdx 8) (compIdx v) +
+      X (compIdx u) (compIdx 9) * Y (compIdx 9) (compIdx v) +
+      X (compIdx u) (compIdx 10) * Y (compIdx 10) (compIdx v) +
+      X (compIdx u) (compIdx 11) * Y (compIdx 11) (compIdx v) +
+      X (compIdx u) (compIdx 12) * Y (compIdx 12) (compIdx v) +
+      X (compIdx u) (compIdx 13) * Y (compIdx 13) (compIdx v) := by
+    simp only [compIdx_compIdx]
+  rw [hreidx]
+  have h0 := hterm 0; have h1 := hterm 1; have h2 := hterm 2; have h3 := hterm 3
+  have h4 := hterm 4; have h5 := hterm 5; have h6 := hterm 6; have h7 := hterm 7
+  have h8 := hterm 8; have h9 := hterm 9; have h10 := hterm 10; have h11 := hterm 11
+  have h12 := hterm 12; have h13 := hterm 13
+  omega
+
 end Cl40GenCheck
+
