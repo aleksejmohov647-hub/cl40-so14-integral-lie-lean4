@@ -282,51 +282,85 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   rw [hc8] at h8; rw [hc9] at h9; rw [hc10] at h10; rw [hc11] at h11
   rw [hc12] at h12; rw [hc13] at h13
   omega
-/-! ### Part 4b-3A: Pairwise mod-4 cancellation lemma for commutator tau -/
+/-! ### Part 4b-3A: Symmetrized mod-4 cancellation lemmas for commutator tau -/
 
-private theorem comm_pair_mod4 {X Y : Mat14}
+private theorem comm_diag_pair_mod4 {X Y : Mat14}
+    (hX1 : ∀ u v : Idx, X u v = -X v u)
+    (hY1 : ∀ u v : Idx, Y u v = -Y v u)
+    (u : Idx) :
+    ((X u u * Y u (compIdx u) - Y u u * X u (compIdx u)) +
+     (X u (compIdx u) * Y (compIdx u) (compIdx u) -
+      Y u (compIdx u) * X (compIdx u) (compIdx u))) % 4 = 0 := by
+  have hx0 : X u u = 0 := by have := hX1 u u; omega
+  have hy0 : Y u u = 0 := by have := hY1 u u; omega
+  have hxc0 : X (compIdx u) (compIdx u) = 0 := by
+    have := hX1 (compIdx u) (compIdx u); omega
+  have hyc0 : Y (compIdx u) (compIdx u) = 0 := by
+    have := hY1 (compIdx u) (compIdx u); omega
+  rw [hx0, hy0, hxc0, hyc0]
+  simp
+
+private theorem comm_quad_mod4 {X Y : Mat14}
     (hX1 : ∀ u v : Idx, X u v = -X v u)
     (hY1 : ∀ u v : Idx, Y u v = -Y v u)
     (hX2 : ∀ u v : Idx, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
     (hY2 : ∀ u v : Idx, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
     (u k : Idx) :
-    ((X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
-     (X (compIdx u) (compIdx k) * Y (compIdx k) u -
-      Y (compIdx u) (compIdx k) * X (compIdx k) u)) % 4 = 0 := by
-  have hx2 : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
-  have hy2 : (Y u k - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
-  have hxk2 : (X k (compIdx u) - X (compIdx k) u) % 2 = 0 := by
+    (((X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+      (X u (compIdx k) * Y (compIdx k) (compIdx u) -
+       Y u (compIdx k) * X (compIdx k) (compIdx u))) +
+     ((X k u * Y u (compIdx k) - Y k u * X u (compIdx k)) +
+      (X k (compIdx u) * Y (compIdx u) (compIdx k) -
+       Y k (compIdx u) * X (compIdx u) (compIdx k)))) % 4 = 0 := by
+  let c1 := X u k
+  let d1 := Y u k
+  let c2 := X k (compIdx u)
+  let d2 := Y k (compIdx u)
+  let dx1 := (c1 - X (compIdx u) (compIdx k)) / 2
+  let dy1 := (d1 - Y (compIdx u) (compIdx k)) / 2
+  let dx2 := (c2 - X (compIdx k) u) / 2
+  let dy2 := (d2 - Y (compIdx k) u) / 2
+  have hx2_1 : (c1 - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
+  have hy2_1 : (d1 - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
+  have hx2_2 : (c2 - X (compIdx k) u) % 2 = 0 := by
     have := hX2 k (compIdx u); rwa [compIdx_compIdx u] at this
-  have hyk2 : (Y k (compIdx u) - Y (compIdx k) u) % 2 = 0 := by
+  have hy2_2 : (d2 - Y (compIdx k) u) % 2 = 0 := by
     have := hY2 k (compIdx u); rwa [compIdx_compIdx u] at this
-  have hx_s1 : X (compIdx k) u = -X u (compIdx k) := hX1 (compIdx k) u
-  have hx_s2 : X (compIdx u) (compIdx k) = -X (compIdx k) (compIdx u) :=
-    hX1 (compIdx u) (compIdx k)
-  have hy_s1 : Y (compIdx k) u = -Y u (compIdx k) := hY1 (compIdx k) u
-  have hy_s2 : Y (compIdx u) (compIdx k) = -Y (compIdx k) (compIdx u) :=
-    hY1 (compIdx u) (compIdx k)
-  let dx := (X u k - X (compIdx u) (compIdx k)) / 2
-  let dy := (Y u k - Y (compIdx u) (compIdx k)) / 2
-  let dxk := (X k (compIdx u) - X (compIdx k) u) / 2
-  let dyk := (Y k (compIdx u) - Y (compIdx k) u) / 2
-  have hX_rel : X u k = X (compIdx u) (compIdx k) + 2 * dx := by omega
-  have hY_rel : Y u k = Y (compIdx u) (compIdx k) + 2 * dy := by omega
-  have hXk_rel : X k (compIdx u) = X (compIdx k) u + 2 * dxk := by omega
-  have hYk_rel : Y k (compIdx u) = Y (compIdx k) u + 2 * dyk := by omega
-  have hid : (X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
-      (X (compIdx u) (compIdx k) * Y (compIdx k) u -
-       Y (compIdx u) (compIdx k) * X (compIdx k) u) =
-      4 * (dx * dyk - dy * dxk) := by
-    rw [hX_rel, hY_rel, hXk_rel, hYk_rel, hx_s1, hx_s2, hy_s1, hy_s2]
-    simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub,
-               Int.neg_mul, Int.mul_neg, Int.neg_neg, Int.mul_assoc]
-    have hc1 : X (compIdx k) (compIdx u) * Y (compIdx k) u =
-        Y (compIdx k) u * X (compIdx k) (compIdx u) := Int.mul_comm _ _
-    have hc2 : X (compIdx k) (compIdx u) * dyk =
-        dyk * X (compIdx k) (compIdx u) := Int.mul_comm _ _
-    have hc3 : Y (compIdx k) (compIdx u) * dxk =
-        dxk * Y (compIdx k) (compIdx u) := Int.mul_comm _ _
-    rw [hc1, hc2, hc3]
+  have hX_cuck : X (compIdx u) (compIdx k) = c1 - 2 * dx1 := by omega
+  have hY_cuck : Y (compIdx u) (compIdx k) = d1 - 2 * dy1 := by omega
+  have hX_cku : X (compIdx k) u = c2 - 2 * dx2 := by omega
+  have hY_cku : Y (compIdx k) u = d2 - 2 * dy2 := by omega
+  have hX_ckcu : X (compIdx k) (compIdx u) = -(c1 - 2 * dx1) := by
+    rw [hX1 (compIdx k) (compIdx u), hX_cuck]
+  have hY_ckcu : Y (compIdx k) (compIdx u) = -(d1 - 2 * dy1) := by
+    rw [hY1 (compIdx k) (compIdx u), hY_cuck]
+  have hX_uck : X u (compIdx k) = -(c2 - 2 * dx2) := by
+    rw [hX1 u (compIdx k), hX_cku]
+  have hY_uck : Y u (compIdx k) = -(d2 - 2 * dy2) := by
+    rw [hY1 u (compIdx k), hY_cku]
+  have hX_ku : X k u = -c1 := hX1 k u
+  have hY_ku : Y k u = -d1 := hY1 k u
+  have hX_uk : X u k = c1 := rfl
+  have hY_uk : Y u k = d1 := rfl
+  have hX_kcu : X k (compIdx u) = c2 := rfl
+  have hY_kcu : Y k (compIdx u) = d2 := rfl
+  have hid :
+      (((X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+        (X u (compIdx k) * Y (compIdx k) (compIdx u) -
+         Y u (compIdx k) * X (compIdx k) (compIdx u))) +
+       ((X k u * Y u (compIdx k) - Y k u * X u (compIdx k)) +
+        (X k (compIdx u) * Y (compIdx u) (compIdx k) -
+         Y k (compIdx u) * X (compIdx u) (compIdx k)))) =
+      4 * (d2 * dx1 - c2 * dy1 + dx2 * dy1 - dy2 * dx1) := by
+    rw [hX_cuck, hY_cuck, hX_cku, hY_cku, hX_ckcu, hY_ckcu,
+        hX_uck, hY_uck, hX_ku, hY_ku, hX_uk, hY_uk, hX_kcu, hY_kcu]
+    simp only [Int.sub_mul, Int.mul_sub, Int.neg_mul, Int.mul_neg,
+               Int.neg_neg, Int.mul_assoc]
+    rw [Int.mul_comm c1 d2, Int.mul_comm c2 d1,
+        Int.mul_comm c1 (2 * dy2), Int.mul_comm d1 (2 * dx2),
+        Int.mul_comm c2 (2 * dy1), Int.mul_comm d2 (2 * dx1),
+        Int.mul_comm dx2 (2 * dy1), Int.mul_comm dy2 (2 * dx1)]
+    simp only [Int.mul_assoc]
     omega
   rw [hid]
   exact Int.mul_emod_right 4 _
