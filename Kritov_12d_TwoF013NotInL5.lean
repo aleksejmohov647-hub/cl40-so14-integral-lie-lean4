@@ -309,10 +309,6 @@ private theorem comm_pair_mod4 {X Y : Mat14}
   let dy := (Y u k - Y (compIdx u) (compIdx k)) / 2
   let dxk := (X k (compIdx u) - X (compIdx k) u) / 2
   let dyk := (Y k (compIdx u) - Y (compIdx k) u) / 2
-  have hdiv_x := Int.ediv_add_emod (X u k - X (compIdx u) (compIdx k)) 2
-  have hdiv_y := Int.ediv_add_emod (Y u k - Y (compIdx u) (compIdx k)) 2
-  have hdiv_xk := Int.ediv_add_emod (X k (compIdx u) - X (compIdx k) u) 2
-  have hdiv_yk := Int.ediv_add_emod (Y k (compIdx u) - Y (compIdx k) u) 2
   have hX_rel : X u k = X (compIdx u) (compIdx k) + 2 * dx := by omega
   have hY_rel : Y u k = Y (compIdx u) (compIdx k) + 2 * dy := by omega
   have hXk_rel : X k (compIdx u) = X (compIdx k) u + 2 * dxk := by omega
