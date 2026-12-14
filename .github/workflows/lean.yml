@@ -1,0 +1,41 @@
+name: Build & Check Zero-Sorry
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4
+        run: |
+          curl -sSfL https://github.com -o elan.tar.gz
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain leanprover/lean4:stable
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Check for sorry, axiom, admit
+        run: |
+          if grep -rnE '\b(sorry|axiom|admit)\b' --include="*.lean" .; then
+            echo "Error: found forbidden keywords (sorry, axiom, or admit)"
+            exit 1
+          fi
+
+      - name: Verify Lean files
+        run: |
+          shopt -s globstar nullglob
+          files=(**/*.lean)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No .lean files found."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Checking $f..."
+            lean "$f"
+          done
