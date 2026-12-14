@@ -543,16 +543,16 @@ private theorem pair_swap_mod4 (a da b db c dc d dd : Int) :
 private theorem sum14_pair_mod4 (f : Idx → Int)
     (hp : ∀ k : Idx, (f k + f (compIdx k)) % 4 = 0) :
     sum14 f % 4 = 0 := by
-  have h0 := hp 0
-  have h1 := hp 1
-  have h2 := hp 2
-  have h3 := hp 3
-  have h4 := hp 4
-  have h5 := hp 5
-  have h6 := hp 6
-  simp only [compIdx] at h0 h1 h2 h3 h4 h5 h6
-  simp only [sum14, Fin.sum_univ_succ, Fin.isValue]
+  have h0 := hp Idx.i0
+  have h1 := hp Idx.i1
+  have h2 := hp Idx.i2
+  have h3 := hp Idx.i3
+  have h4 := hp Idx.i4
+  have h5 := hp Idx.i5
+  have h6 := hp Idx.i6
+  simp only [sum14, compIdx] at h0 h1 h2 h3 h4 h5 h6 ⊢
   omega
+
 
 
 end Cl40GenCheck
