@@ -382,6 +382,3 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   omega
 
 end Cl40GenCheck
-
-
-
