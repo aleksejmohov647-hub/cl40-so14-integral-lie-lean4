@@ -436,6 +436,7 @@ private theorem comm_center_mod2 {X Y : Mat14}
   simp only [matComm, matSub, matMul, ← sum14_sub]
   apply sum14_pair_mod2
   intro k
+  simp only [compIdx_compIdx]
   obtain ⟨ax, hax⟩ : ∃ a, X u k - X (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr (hX2 u k)
   obtain ⟨by_, hby⟩ : ∃ b, Y k v - Y (compIdx k) (compIdx v) = 2 * b := Int.dvd_iff_emod_eq_zero.mpr (hY2 k v)
   obtain ⟨ay, hay⟩ : ∃ a, Y u k - Y (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr (hY2 u k)
@@ -448,13 +449,34 @@ private theorem comm_center_mod2 {X Y : Mat14}
   have d2 := mul_mod2_diff (Y (compIdx u) (compIdx k)) ay (X (compIdx k) (compIdx v)) bx
   rw [← hXeq, ← hYeq] at d1
   rw [← hYeq2, ← hXeq2] at d2
-  have h1 : (X u k * Y k v + X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by omega
-  have h2 : (Y u k * X k v + Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v)) % 2 = 0 := by omega
-    obtain ⟨k1, hk1⟩ : ∃ q, X u k * Y k v + X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) = 2 * q :=
-    Int.dvd_iff_emod_eq_zero.mpr h1
-  obtain ⟨k2, hk2⟩ : ∃ q, Y u k * X k v + Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v) = 2 * q :=
-    Int.dvd_iff_emod_eq_zero.mpr h2
-  have htot : (X u k * Y k v - Y u k * X k v) + (X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) - Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v)) = 2 * (k1 - k2) := by
+  obtain ⟨axc, haxc⟩ : ∃ a, X u (compIdx k) - X (compIdx u) k = 2 * a := by
+    have := hX2 u (compIdx k); rw [compIdx_compIdx] at this; exact Int.dvd_iff_emod_eq_zero.mpr this
+  obtain ⟨byc, hbyc⟩ : ∃ b, Y (compIdx k) v - Y k (compIdx v) = 2 * b := by
+    have := hY2 (compIdx k) v; rw [compIdx_compIdx] at this; exact Int.dvd_iff_emod_eq_zero.mpr this
+  obtain ⟨ayc, hayc⟩ : ∃ a, Y u (compIdx k) - Y (compIdx u) k = 2 * a := by
+    have := hY2 u (compIdx k); rw [compIdx_compIdx] at this; exact Int.dvd_iff_emod_eq_zero.mpr this
+  obtain ⟨bxc, hbxc⟩ : ∃ b, X (compIdx k) v - X k (compIdx v) = 2 * b := by
+    have := hX2 (compIdx k) v; rw [compIdx_compIdx] at this; exact Int.dvd_iff_emod_eq_zero.mpr this
+  have hXceq : X u (compIdx k) = X (compIdx u) k + 2 * axc := by omega
+  have hYceq : Y (compIdx k) v = Y k (compIdx v) + 2 * byc := by omega
+  have hYceq2 : Y u (compIdx k) = Y (compIdx u) k + 2 * ayc := by omega
+  have hXceq2 : X (compIdx k) v = X k (compIdx v) + 2 * bxc := by omega
+  have dc1 := mul_mod2_diff (X (compIdx u) k) axc (Y k (compIdx v)) byc
+  have dc2 := mul_mod2_diff (Y (compIdx u) k) ayc (X k (compIdx v)) bxc
+  rw [← hXceq, ← hYceq] at dc1
+  rw [← hYceq2, ← hXceq2] at dc2
+  obtain ⟨q1, hq1⟩ : ∃ q, X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr d1
+  obtain ⟨q2, hq2⟩ : ∃ q, Y u k * X k v - Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr d2
+  obtain ⟨qc1, hqc1⟩ : ∃ q, X u (compIdx k) * Y (compIdx k) v - X (compIdx u) k * Y k (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr dc1
+  obtain ⟨qc2, hqc2⟩ : ∃ q, Y u (compIdx k) * X (compIdx k) v - Y (compIdx u) k * X k (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr dc2
+  have htot :
+      ((X u k * Y k v - Y u k * X k v) - (X (compIdx u) k * Y k (compIdx v) - Y (compIdx u) k * X k (compIdx v))) +
+      ((X u (compIdx k) * Y (compIdx k) v - Y u (compIdx k) * X (compIdx k) v) -
+       (X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) - Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v))) =
+      2 * (q1 - q2 + qc1 - qc2) := by
     omega
   omega
-
