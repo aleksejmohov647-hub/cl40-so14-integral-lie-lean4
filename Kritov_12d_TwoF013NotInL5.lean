@@ -282,6 +282,191 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   rw [hc8] at h8; rw [hc9] at h9; rw [hc10] at h10; rw [hc11] at h11
   rw [hc12] at h12; rw [hc13] at h13
   omega
+/-! ### Part 4b-3: Closure of Invariant9 under Lie bracket & main obstruction theorem -/
+
+theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
+    Invariant9 (matComm X Y) := by
+  rcases hX with ⟨hX1, hX2, hX3, _⟩
+  rcases hY with ⟨hY1, hY2, hY3, _⟩
+  refine ⟨matComm_skew X Y hX1 hY1, ?_, ?_, ?_⟩
+  · intro u v
+    have h1 := matMul_compIdx_symm X Y hX2 hY2 u v
+    have h2 := matMul_compIdx_symm Y X hY2 hX2 u v
+    simp only [matComm, matSub]
+    omega
+  · intro u
+    simp only [matComm, matSub, matMul, sum14]
+    have hterm : ∀ k : Idx,
+        (X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) % 2 = 0 := by
+      intro k
+      have hx_diff : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
+      have hy_diff : (Y k (compIdx u) - Y (compIdx k) u) % 2 = 0 := by
+        have := hY2 k (compIdx u)
+        rwa [compIdx_compIdx u] at this
+      have hx_pair : (X k (compIdx u) - X (compIdx k) u) % 2 = 0 := by
+        have := hX2 k (compIdx u)
+        rwa [compIdx_compIdx u] at this
+      have hy_pair : (Y u k - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
+      have hx_s1 : X (compIdx u) (compIdx k) = -X (compIdx k) (compIdx u) :=
+        hX1 (compIdx u) (compIdx k)
+      have hx_s2 : X (compIdx k) u = -X u (compIdx k) := hX1 (compIdx k) u
+      have hy_s1 : Y (compIdx k) u = -Y u (compIdx k) := hY1 (compIdx k) u
+      have hy_s2 : Y (compIdx u) (compIdx k) = -Y (compIdx k) (compIdx u) :=
+        hY1 (compIdx u) (compIdx k)
+      have hsplit : X u k * Y k (compIdx u) - Y u k * X k (compIdx u) =
+          (X u k - X (compIdx u) (compIdx k)) * Y k (compIdx u) +
+          X (compIdx u) (compIdx k) * (Y k (compIdx u) - Y (compIdx k) u) +
+          (Y u k - Y (compIdx u) (compIdx k)) * X k (compIdx u) +
+          Y (compIdx u) (compIdx k) * (X k (compIdx u) - X (compIdx k) u) := by
+        rw [Int.sub_mul, Int.mul_sub, Int.sub_mul, Int.mul_sub]
+        rw [hx_s1, hx_s2, hy_s1, hy_s2]
+        simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+        rw [Int.mul_comm (X (compIdx k) (compIdx u)) (Y u (compIdx k)),
+            Int.mul_comm (Y (compIdx k) (compIdx u)) (X u (compIdx k))]
+        omega
+      rw [hsplit]
+      have h1 : ((X u k - X (compIdx u) (compIdx k)) * Y k (compIdx u)) % 2 = 0 := by
+        rw [Int.mul_comm]; exact mul_emod_eq_zero _ _ 2 hx_diff
+      have h2 : (X (compIdx u) (compIdx k) * (Y k (compIdx u) - Y (compIdx k) u)) % 2 = 0 :=
+        mul_emod_eq_zero _ _ 2 hy_diff
+      have h3 : ((Y u k - Y (compIdx u) (compIdx k)) * X k (compIdx u)) % 2 = 0 := by
+        rw [Int.mul_comm]; exact mul_emod_eq_zero _ _ 2 hy_pair
+      have h4 : (Y (compIdx u) (compIdx k) * (X k (compIdx u) - X (compIdx k) u)) % 2 = 0 :=
+        mul_emod_eq_zero _ _ 2 hx_pair
+      omega
+    have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
+    have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
+    have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
+    have h12 := hterm i12; have h13 := hterm i13
+    omega
+  · simp only [tau, matComm, matSub, matMul, sum14]
+    have hpair : ∀ u k : Idx,
+        ((X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+         (X (compIdx u) (compIdx k) * Y (compIdx k) u -
+          Y (compIdx u) (compIdx k) * X (compIdx k) u)) % 4 = 0 := by
+      intro u k
+      have hx2 : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
+      have hy2 : (Y u k - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
+      have hxk2 : (X k (compIdx u) - X (compIdx k) u) % 2 = 0 := by
+        have := hX2 k (compIdx u); rwa [compIdx_compIdx u] at this
+      have hyk2 : (Y k (compIdx u) - Y (compIdx k) u) % 2 = 0 := by
+        have := hY2 k (compIdx u); rwa [compIdx_compIdx u] at this
+      have hx_s1 : X (compIdx k) u = -X u (compIdx k) := hX1 (compIdx k) u
+      have hx_s2 : X (compIdx u) (compIdx k) = -X (compIdx k) (compIdx u) :=
+        hX1 (compIdx u) (compIdx k)
+      have hy_s1 : Y (compIdx k) u = -Y u (compIdx k) := hY1 (compIdx k) u
+      have hy_s2 : Y (compIdx u) (compIdx k) = -Y (compIdx k) (compIdx u) :=
+        hY1 (compIdx u) (compIdx k)
+      rcases Int.emod_eq_zero_iff_dvd.mp hx2 with ⟨dx, hdx⟩
+      rcases Int.emod_eq_zero_iff_dvd.mp hy2 with ⟨dy, hdy⟩
+      rcases Int.emod_eq_zero_iff_dvd.mp hxk2 with ⟨dxk, hdxk⟩
+      rcases Int.emod_eq_zero_iff_dvd.mp hyk2 with ⟨dyk, hdyk⟩
+      have hX_rel : X u k = X (compIdx u) (compIdx k) + 2 * dx := by omega
+      have hY_rel : Y u k = Y (compIdx u) (compIdx k) + 2 * dy := by omega
+      have hXk_rel : X k (compIdx u) = X (compIdx k) u + 2 * dxk := by omega
+      have hYk_rel : Y k (compIdx u) = Y (compIdx k) u + 2 * dyk := by omega
+      have hid : (X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+          (X (compIdx u) (compIdx k) * Y (compIdx k) u -
+           Y (compIdx u) (compIdx k) * X (compIdx k) u) =
+          4 * (dx * dyk - dy * dxk) := by
+        rw [hX_rel, hY_rel, hXk_rel, hYk_rel]
+        rw [Int.add_mul, Int.mul_add, Int.mul_add,
+            Int.add_mul, Int.mul_add, Int.mul_add]
+        rw [hx_s1, hx_s2, hy_s1, hy_s2]
+        simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg, Int.mul_sub]
+        rw [Int.mul_comm (X (compIdx k) (compIdx u)) (Y (compIdx k) u),
+            Int.mul_comm (Y (compIdx k) (compIdx u)) (X (compIdx k) u),
+            Int.mul_comm (X (compIdx k) (compIdx u)) (2 * dyk),
+            Int.mul_comm (Y (compIdx k) (compIdx u)) (2 * dxk),
+            Int.mul_assoc 2 dx (Y (compIdx k) u),
+            Int.mul_assoc 2 dy (X (compIdx k) u),
+            Int.mul_assoc 2 dyk (X (compIdx k) (compIdx u)),
+            Int.mul_assoc 2 dxk (Y (compIdx k) (compIdx u)),
+            Int.mul_assoc 2 dx (2 * dyk),
+            Int.mul_assoc 2 dy (2 * dxk),
+            ← Int.mul_assoc 2 2 dyk,
+            ← Int.mul_assoc 2 2 dxk]
+        omega
+      rw [hid]
+      exact Int.mul_emod_right 4 _
+    have hp00 := hpair i0 i0; have hp01 := hpair i0 i1; have hp02 := hpair i0 i2
+    have hp03 := hpair i0 i3; have hp04 := hpair i0 i4; have hp05 := hpair i0 i5
+    have hp06 := hpair i0 i6
+    have hp10 := hpair i1 i0; have hp11 := hpair i1 i1; have hp12 := hpair i1 i2
+    have hp13 := hpair i1 i3; have hp14 := hpair i1 i4; have hp15 := hpair i1 i5
+    have hp16 := hpair i1 i6
+    have hp20 := hpair i2 i0; have hp21 := hpair i2 i1; have hp22 := hpair i2 i2
+    have hp23 := hpair i2 i3; have hp24 := hpair i2 i4; have hp25 := hpair i2 i5
+    have hp26 := hpair i2 i6
+    have hp30 := hpair i3 i0; have hp31 := hpair i3 i1; have hp32 := hpair i3 i2
+    have hp33 := hpair i3 i3; have hp34 := hpair i3 i4; have hp35 := hpair i3 i5
+    have hp36 := hpair i3 i6
+    have hp40 := hpair i4 i0; have hp41 := hpair i4 i1; have hp42 := hpair i4 i2
+    have hp43 := hpair i4 i3; have hp44 := hpair i4 i4; have hp45 := hpair i4 i5
+    have hp46 := hpair i4 i6
+    have hp50 := hpair i5 i0; have hp51 := hpair i5 i1; have hp52 := hpair i5 i2
+    have hp53 := hpair i5 i3; have hp54 := hpair i5 i4; have hp55 := hpair i5 i5
+    have hp56 := hpair i5 i6
+    have hp60 := hpair i6 i0; have hp61 := hpair i6 i1; have hp62 := hpair i6 i2
+    have hp63 := hpair i6 i3; have hp64 := hpair i6 i4; have hp65 := hpair i6 i5
+    have hp66 := hpair i6 i6
+    have hc0 : compIdx i0 = i13 := by decide
+    have hc1 : compIdx i1 = i12 := by decide
+    have hc2 : compIdx i2 = i11 := by decide
+    have hc3 : compIdx i3 = i10 := by decide
+    have hc4 : compIdx i4 = i9 := by decide
+    have hc5 : compIdx i5 = i8 := by decide
+    have hc6 : compIdx i6 = i7 := by decide
+    have hc7 : compIdx i7 = i6 := by decide
+    have hc8 : compIdx i8 = i5 := by decide
+    have hc9 : compIdx i9 = i4 := by decide
+    have hc10 : compIdx i10 = i3 := by decide
+    have hc11 : compIdx i11 = i2 := by decide
+    have hc12 : compIdx i12 = i1 := by decide
+    have hc13 : compIdx i13 = i0 := by decide
+    simp only [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13] at
+      hp00 hp01 hp02 hp03 hp04 hp05 hp06
+      hp10 hp11 hp12 hp13 hp14 hp15 hp16
+      hp20 hp21 hp22 hp23 hp24 hp25 hp26
+      hp30 hp31 hp32 hp33 hp34 hp35 hp36
+      hp40 hp41 hp42 hp43 hp44 hp45 hp46
+      hp50 hp51 hp52 hp53 hp54 hp55 hp56
+      hp60 hp61 hp62 hp63 hp64 hp65 hp66 ⊢
+    omega
+
+inductive InLieClosure : Mat14 → Prop where
+  | genA0 : InLieClosure A0
+  | genA1 : InLieClosure A1
+  | genA2 : InLieClosure A2
+  | genA3 : InLieClosure A3
+  | genB0 : InLieClosure B0
+  | genB1 : InLieClosure B1
+  | genB2 : InLieClosure B2
+  | genB3 : InLieClosure B3
+  | add {X Y : Mat14} : InLieClosure X → InLieClosure Y → InLieClosure (matAdd X Y)
+  | smul (c : Int) {X : Mat14} : InLieClosure X → InLieClosure (matSmul c X)
+  | comm {X Y : Mat14} : InLieClosure X → InLieClosure Y → InLieClosure (matComm X Y)
+
+theorem in_lie_closure_inv9 {X : Mat14} (h : InLieClosure X) : Invariant9 X := by
+  rcases inv9_gens with ⟨hA0, hA1, hA2, hA3, hB0, hB1, hB2, hB3⟩
+  induction h with
+  | genA0 => exact hA0
+  | genA1 => exact hA1
+  | genA2 => exact hA2
+  | genA3 => exact hA3
+  | genB0 => exact hB0
+  | genB1 => exact hB1
+  | genB2 => exact hB2
+  | genB3 => exact hB3
+  | add _ _ ihX ihY => exact inv9_add ihX ihY
+  | smul c _ ihX => exact inv9_smul c ihX
+  | comm _ _ ihX ihY => exact inv9_comm ihX ihY
+
+theorem two_F013_not_in_L5 : ¬ InLieClosure (matSmul 2 F013) := by
+  intro h
+  exact two_F013_not_inv9 (in_lie_closure_inv9 h)
 
 end Cl40GenCheck
+
+
 
