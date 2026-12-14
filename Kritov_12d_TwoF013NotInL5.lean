@@ -581,122 +581,31 @@ private theorem cross_pair_mod4
   have hA2 : A2 = A1 - 2 * dA := by omega
   have hB2 : B2 = B1 - 2 * dB := by omega
   rw [ha2, hb2, hA2, hB2]
-  simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, two_mul_left, two_mul_right]
+  simp only [Int.mul_add, Int.sub_mul, Int.mul_sub, two_mul_left, two_mul_right]
   omega
 
-private theorem comm_tau_mod4 {X Y : Mat14}
-    (hX1 : ∀ u v, X u v = - X v u)
-    (hY1 : ∀ u v, Y u v = - Y v u)
-    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
-    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
-    (u v : Idx) :
-    (matComm X Y u v - matComm X Y (compIdx u) (compIdx v)) % 4 = 0 := by
-  simp only [matComm, matSub, matMul, ← sum14_sub]
-  apply sum14_pair_mod4
-  intro k
-  obtain ⟨ax, hax⟩ : ∃ a, X u k - X (compIdx u) (compIdx k) = 2 * a :=
-    Int.dvd_iff_emod_eq_zero.mpr (hX2 u k)
-  obtain ⟨by_, hby⟩ : ∃ b, Y k v - Y (compIdx k) (compIdx v) = 2 * b :=
-    Int.dvd_iff_emod_eq_zero.mpr (hY2 k v)
-  obtain ⟨ay, hay⟩ : ∃ a, Y u k - Y (compIdx u) (compIdx k) = 2 * a :=
-    Int.dvd_iff_emod_eq_zero.mpr (hY2 u k)
-  obtain ⟨bx, hbx⟩ : ∃ b, X k v - X (compIdx k) (compIdx v) = 2 * b :=
-    Int.dvd_iff_emod_eq_zero.mpr (hX2 k v)
-  have hXuk : X u k = X (compIdx u) (compIdx k) + 2 * ax := by omega
-  have hYkv : Y k v = Y (compIdx k) (compIdx v) + 2 * by_ := by omega
-  have hYuk : Y u k = Y (compIdx u) (compIdx k) + 2 * ay := by omega
-  have hXkv : X k v = X (compIdx k) (compIdx v) + 2 * bx := by omega
-  have hX2_uck : (X u (compIdx k) - X (compIdx u) k) % 2 = 0 := by
-    have h := hX2 u (compIdx k); simp only [compIdx_compIdx] at h; exact h
-  have hY2_ckv : (Y (compIdx k) v - Y k (compIdx v)) % 2 = 0 := by
-    have h := hY2 (compIdx k) v; simp only [compIdx_compIdx] at h; exact h
-  have hY2_uck : (Y u (compIdx k) - Y (compIdx u) k) % 2 = 0 := by
-    have h := hY2 u (compIdx k); simp only [compIdx_compIdx] at h; exact h
-  have hX2_ckv : (X (compIdx k) v - X k (compIdx v)) % 2 = 0 := by
-    have h := hX2 (compIdx k) v; simp only [compIdx_compIdx] at h; exact h
-  obtain ⟨ax', hax'⟩ : ∃ a, X u (compIdx k) - X (compIdx u) k = 2 * a :=
-    Int.dvd_iff_emod_eq_zero.mpr hX2_uck
-  obtain ⟨by', hby'⟩ : ∃ b, Y (compIdx k) v - Y k (compIdx v) = 2 * b :=
-    Int.dvd_iff_emod_eq_zero.mpr hY2_ckv
-  obtain ⟨ay', hay'⟩ : ∃ a, Y u (compIdx k) - Y (compIdx u) k = 2 * a :=
-    Int.dvd_iff_emod_eq_zero.mpr hY2_uck
-  obtain ⟨bx', hbx'⟩ : ∃ b, X (compIdx k) v - X k (compIdx v) = 2 * b :=
-    Int.dvd_iff_emod_eq_zero.mpr hX2_ckv
-  have hXuck : X u (compIdx k) = X (compIdx u) k + 2 * ax' := by omega
-  have hYckv : Y (compIdx k) v = Y k (compIdx v) + 2 * by' := by omega
-  have hYuck : Y u (compIdx k) = Y (compIdx u) k + 2 * ay' := by omega
-  have hXckv : X (compIdx k) v = X k (compIdx v) + 2 * bx' := by omega
-  have m1 := mul_mod4_even_diff (X (compIdx u) (compIdx k)) ax (Y (compIdx k) (compIdx v)) by_
-  have m2 := mul_mod4_even_diff (Y (compIdx u) (compIdx k)) ay (X (compIdx k) (compIdx v)) bx
-  have m3 := mul_mod4_even_diff (X (compIdx u) k) ax' (Y k (compIdx v)) by'
-  have m4 := mul_mod4_even_diff (Y (compIdx u) k) ay' (X k (compIdx v)) bx'
-  rw [← hXuk, ← hYkv] at m1
-  rw [← hYuk, ← hXkv] at m2
-  rw [← hXuck, ← hYckv] at m3
-  rw [← hYuck, ← hXckv] at m4
-  have h_par_X : (ax + ax') % 2 = 0 := by
-    have h1 := hX2 k u
-    have h2 := hX2 (compIdx k) u
-    have e1 : X k u = - X u k := hX1 _ _
-    have e2 : X (compIdx k) (compIdx u) = - X (compIdx u) (compIdx k) := hX1 _ _
-    have e3 : X (compIdx k) u = - X u (compIdx k) := hX1 _ _
-    have e4 : X (compIdx (compIdx k)) (compIdx u) = - X (compIdx u) k := by
-      rw [compIdx_compIdx]; exact hX1 _ _
-    omega
-  have h_par_Y : (by_ + by') % 2 = 0 := by
-    have h1 := hY2 k v
-    have h2 := hY2 (compIdx k) v
-    have e1 : Y v k = - Y k v := hY1 _ _
-    have e2 : Y (compIdx v) (compIdx k) = - Y (compIdx k) (compIdx v) := hY1 _ _
-    have e3 : Y v (compIdx k) = - Y (compIdx k) v := hY1 _ _
-    have e4 : Y (compIdx v) (compIdx (compIdx k)) = - Y k (compIdx v) := by
-      rw [compIdx_compIdx]; exact hY1 _ _
-    omega
-  have h_par_Y2 : (ay + ay') % 2 = 0 := by
-    have h1 := hY2 k u
-    have h2 := hY2 (compIdx k) u
-    have e1 : Y k u = - Y u k := hY1 _ _
-    have e2 : Y (compIdx k) (compIdx u) = - Y (compIdx u) (compIdx k) := hY1 _ _
-    have e3 : Y (compIdx k) u = - Y u (compIdx k) := hY1 _ _
-    have e4 : Y (compIdx (compIdx k)) (compIdx u) = - Y (compIdx u) k := by
-      rw [compIdx_compIdx]; exact hY1 _ _
-    omega
-  have h_par_X2 : (bx + bx') % 2 = 0 := by
-    have h1 := hX2 k v
-    have h2 := hX2 (compIdx k) v
-    have e1 : X v k = - X k v := hX1 _ _
-    have e2 : X (compIdx v) (compIdx k) = - X (compIdx k) (compIdx v) := hX1 _ _
-    have e3 : X v (compIdx k) = - X (compIdx k) v := hX1 _ _
-    have e4 : X (compIdx v) (compIdx (compIdx k)) = - X k (compIdx v) := by
-      rw [compIdx_compIdx]; exact hX1 _ _
-    omega
-  have h_diff_X : (X (compIdx u) (compIdx k) - X (compIdx u) k) % 2 = 0 := by
-    have e1 : X (compIdx u) (compIdx k) = - X (compIdx k) (compIdx u) := hX1 _ _
-    have e2 : X u (compIdx k) = - X (compIdx k) u := hX1 _ _
-    have e3 : X (compIdx u) k = - X k (compIdx u) := hX1 _ _
-    have e4 : X u k = - X k u := hX1 _ _
-    have h1 := hX2 k u
-    have h2 := hX2 (compIdx k) u
-    simp only [compIdx_compIdx] at h2
-    omega
-  have h_diff_Y : (Y (compIdx k) (compIdx v) - Y k (compIdx v)) % 2 = 0 := by
-    have e1 : Y (compIdx k) (compIdx v) = - Y (compIdx v) (compIdx k) := hY1 _ _
-    have e2 : Y k (compIdx v) = - Y (compIdx v) k := hY1 _ _
-    have e3 : Y (compIdx k) v = - Y v (compIdx k) := hY1 _ _
-    have e4 : Y k v = - Y v k := hY1 _ _
-    have h1 := hY2 k v
-    have h2 := hY2 (compIdx k) v
-    simp only [compIdx_compIdx] at h2
-    omega
-  have sum1_mod4 := cross_pair_mod4
-    (X (compIdx u) (compIdx k)) (X (compIdx u) k)
-    (Y (compIdx k) (compIdx v)) (Y k (compIdx v))
-    ax ax' by_ by' h_par_X h_par_Y h_diff_X h_diff_Y
-  have sum2_mod4 := cross_pair_mod4
-    (Y (compIdx u) (compIdx k)) (Y (compIdx u) k)
-    (X (compIdx k) (compIdx v)) (X k (compIdx v))
-    ay ay' bx bx' h_par_Y2 h_par_X2 h_diff_Y h_diff_X
+private theorem par_index_pair {M : Mat14}
+    (hM1 : ∀ u v, M u v = - M v u)
+    (hM2 : ∀ u v, (M u v - M (compIdx u) (compIdx v)) % 2 = 0)
+    (p q : Idx) (d1 d2 : Int)
+    (hd1 : M p q - M (compIdx p) (compIdx q) = 2 * d1)
+    (hd2 : M p (compIdx q) - M (compIdx p) q = 2 * d2) :
+    (d1 + d2) % 2 = 0 := by
+  have h1 := hM2 q p
+  have h2 := hM2 (compIdx q) p
+  rw [hM1 q p, hM1 (compIdx q) (compIdx p)] at h1
+  rw [hM1 (compIdx q) p, compIdx_compIdx, hM1 q (compIdx p)] at h2
+  obtain ⟨k1, hk1⟩ := Int.dvd_iff_emod_eq_zero.mpr h1
+  obtain ⟨k2, hk2⟩ := Int.dvd_iff_emod_eq_zero.mpr h2
   omega
 
+private theorem diff_index_pair {M : Mat14}
+    (hM2 : ∀ u v, (M u v - M (compIdx u) (compIdx v)) % 2 = 0)
+    (p q : Idx) :
+    (M (compIdx p) (compIdx q) - M (compIdx p) q) % 2 = 0 := by
+  have h1 := hM2 (compIdx p) q
+  simp only [compIdx_compIdx] at h1
+  obtain ⟨k1, hk1⟩ := Int.dvd_iff_emod_eq_zero.mpr h1
+  omega
 
 end Cl40GenCheck
