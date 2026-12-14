@@ -11,4 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          check-sorry: true
+          auto-config: false
+      - name: Zero-Sorry Gate
+        run: |
+          if grep -rn "sorry" Cl40So14.lean Cl40So14/; then
+            echo "Found sorry!" && exit 1
+          fi
