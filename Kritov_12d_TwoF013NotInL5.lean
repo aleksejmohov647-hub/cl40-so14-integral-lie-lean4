@@ -555,4 +555,5 @@ private theorem sum14_pair_mod4 (f : Idx → Int)
 
 
 
+
 end Cl40GenCheck
