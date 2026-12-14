@@ -277,8 +277,12 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
   have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
   have h12 := hterm i12; have h13 := hterm i13
-  rw [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13]
-    at h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+  rw [hc0] at h0; rw [hc1] at h1; rw [hc2] at h2; rw [hc3] at h3
+  rw [hc4] at h4; rw [hc5] at h5; rw [hc6] at h6; rw [hc7] at h7
+  rw [hc8] at h8; rw [hc9] at h9; rw [hc10] at h10; rw [hc11] at h11
+  rw [hc12] at h12; rw [hc13] at h13
   omega
+
+end Cl40GenCheck
 
 end Cl40GenCheck
