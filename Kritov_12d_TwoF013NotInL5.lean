@@ -284,6 +284,10 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   omega
 /-! ### Part 4b-3: Closure of Invariant9 under Lie bracket & main obstruction theorem -/
 
+private theorem add_emod4_zero {a b : Int} (ha : a % 4 = 0) (hb : b % 4 = 0) :
+    (a + b) % 4 = 0 := by
+  omega
+
 theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
     Invariant9 (matComm X Y) := by
   rcases hX with ⟨hX1, hX2, hX3, _⟩
@@ -315,8 +319,8 @@ theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
         hY1 (compIdx u) (compIdx k)
       have hsplit : X u k * Y k (compIdx u) - Y u k * X k (compIdx u) =
           (X u k - X (compIdx u) (compIdx k)) * Y k (compIdx u) +
-          X (compIdx u) (compIdx k) * (Y k (compIdx u) - Y (compIdx k) u) +
-          (Y u k - Y (compIdx u) (compIdx k)) * X k (compIdx u) +
+          X (compIdx u) (compIdx k) * (Y k (compIdx u) - Y (compIdx k) u) -
+          (Y u k - Y (compIdx u) (compIdx k)) * X k (compIdx u) -
           Y (compIdx u) (compIdx k) * (X k (compIdx u) - X (compIdx k) u) := by
         rw [Int.sub_mul, Int.mul_sub, Int.sub_mul, Int.mul_sub]
         rw [hx_s1, hx_s2, hy_s1, hy_s2]
@@ -357,10 +361,14 @@ theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
       have hy_s1 : Y (compIdx k) u = -Y u (compIdx k) := hY1 (compIdx k) u
       have hy_s2 : Y (compIdx u) (compIdx k) = -Y (compIdx k) (compIdx u) :=
         hY1 (compIdx u) (compIdx k)
-      rcases Int.emod_eq_zero_iff_dvd.mp hx2 with ⟨dx, hdx⟩
-      rcases Int.emod_eq_zero_iff_dvd.mp hy2 with ⟨dy, hdy⟩
-      rcases Int.emod_eq_zero_iff_dvd.mp hxk2 with ⟨dxk, hdxk⟩
-      rcases Int.emod_eq_zero_iff_dvd.mp hyk2 with ⟨dyk, hdyk⟩
+      set dx := (X u k - X (compIdx u) (compIdx k)) / 2
+      set dy := (Y u k - Y (compIdx u) (compIdx k)) / 2
+      set dxk := (X k (compIdx u) - X (compIdx k) u) / 2
+      set dyk := (Y k (compIdx u) - Y (compIdx k) u) / 2
+      have hdiv_x := Int.ediv_add_emod (X u k - X (compIdx u) (compIdx k)) 2
+      have hdiv_y := Int.ediv_add_emod (Y u k - Y (compIdx u) (compIdx k)) 2
+      have hdiv_xk := Int.ediv_add_emod (X k (compIdx u) - X (compIdx k) u) 2
+      have hdiv_yk := Int.ediv_add_emod (Y k (compIdx u) - Y (compIdx k) u) 2
       have hX_rel : X u k = X (compIdx u) (compIdx k) + 2 * dx := by omega
       have hY_rel : Y u k = Y (compIdx u) (compIdx k) + 2 * dy := by omega
       have hXk_rel : X k (compIdx u) = X (compIdx k) u + 2 * dxk := by omega
@@ -369,26 +377,34 @@ theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
           (X (compIdx u) (compIdx k) * Y (compIdx k) u -
            Y (compIdx u) (compIdx k) * X (compIdx k) u) =
           4 * (dx * dyk - dy * dxk) := by
-        rw [hX_rel, hY_rel, hXk_rel, hYk_rel]
-        rw [Int.add_mul, Int.mul_add, Int.mul_add,
-            Int.add_mul, Int.mul_add, Int.mul_add]
-        rw [hx_s1, hx_s2, hy_s1, hy_s2]
-        simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg, Int.mul_sub]
-        rw [Int.mul_comm (X (compIdx k) (compIdx u)) (Y (compIdx k) u),
-            Int.mul_comm (Y (compIdx k) (compIdx u)) (X (compIdx k) u),
-            Int.mul_comm (X (compIdx k) (compIdx u)) (2 * dyk),
-            Int.mul_comm (Y (compIdx k) (compIdx u)) (2 * dxk),
-            Int.mul_assoc 2 dx (Y (compIdx k) u),
-            Int.mul_assoc 2 dy (X (compIdx k) u),
-            Int.mul_assoc 2 dyk (X (compIdx k) (compIdx u)),
-            Int.mul_assoc 2 dxk (Y (compIdx k) (compIdx u)),
-            Int.mul_assoc 2 dx (2 * dyk),
-            Int.mul_assoc 2 dy (2 * dxk),
-            ← Int.mul_assoc 2 2 dyk,
-            ← Int.mul_assoc 2 2 dxk]
+        rw [hX_rel, hY_rel, hXk_rel, hYk_rel, hx_s1, hx_s2, hy_s1, hy_s2]
+        simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub,
+                   Int.neg_mul, Int.mul_neg, Int.neg_neg, Int.mul_assoc]
+        have hc1 : X (compIdx k) (compIdx u) * Y (compIdx k) u =
+            Y (compIdx k) u * X (compIdx k) (compIdx u) := Int.mul_comm _ _
+        have hc2 : X (compIdx k) (compIdx u) * dyk =
+            dyk * X (compIdx k) (compIdx u) := Int.mul_comm _ _
+        have hc3 : Y (compIdx k) (compIdx u) * dxk =
+            dxk * Y (compIdx k) (compIdx u) := Int.mul_comm _ _
+        rw [hc1, hc2, hc3]
         omega
       rw [hid]
       exact Int.mul_emod_right 4 _
+    have hc0 : compIdx i0 = i13 := by decide
+    have hc1 : compIdx i1 = i12 := by decide
+    have hc2 : compIdx i2 = i11 := by decide
+    have hc3 : compIdx i3 = i10 := by decide
+    have hc4 : compIdx i4 = i9 := by decide
+    have hc5 : compIdx i5 = i8 := by decide
+    have hc6 : compIdx i6 = i7 := by decide
+    have hc7 : compIdx i7 = i6 := by decide
+    have hc8 : compIdx i8 = i5 := by decide
+    have hc9 : compIdx i9 = i4 := by decide
+    have hc10 : compIdx i10 = i3 := by decide
+    have hc11 : compIdx i11 = i2 := by decide
+    have hc12 : compIdx i12 = i1 := by decide
+    have hc13 : compIdx i13 = i0 := by decide
+    simp only [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13]
     have hp00 := hpair i0 i0; have hp01 := hpair i0 i1; have hp02 := hpair i0 i2
     have hp03 := hpair i0 i3; have hp04 := hpair i0 i4; have hp05 := hpair i0 i5
     have hp06 := hpair i0 i6
@@ -410,29 +426,8 @@ theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
     have hp60 := hpair i6 i0; have hp61 := hpair i6 i1; have hp62 := hpair i6 i2
     have hp63 := hpair i6 i3; have hp64 := hpair i6 i4; have hp65 := hpair i6 i5
     have hp66 := hpair i6 i6
-    have hc0 : compIdx i0 = i13 := by decide
-    have hc1 : compIdx i1 = i12 := by decide
-    have hc2 : compIdx i2 = i11 := by decide
-    have hc3 : compIdx i3 = i10 := by decide
-    have hc4 : compIdx i4 = i9 := by decide
-    have hc5 : compIdx i5 = i8 := by decide
-    have hc6 : compIdx i6 = i7 := by decide
-    have hc7 : compIdx i7 = i6 := by decide
-    have hc8 : compIdx i8 = i5 := by decide
-    have hc9 : compIdx i9 = i4 := by decide
-    have hc10 : compIdx i10 = i3 := by decide
-    have hc11 : compIdx i11 = i2 := by decide
-    have hc12 : compIdx i12 = i1 := by decide
-    have hc13 : compIdx i13 = i0 := by decide
-    simp only [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13] at
-      hp00 hp01 hp02 hp03 hp04 hp05 hp06
-      hp10 hp11 hp12 hp13 hp14 hp15 hp16
-      hp20 hp21 hp22 hp23 hp24 hp25 hp26
-      hp30 hp31 hp32 hp33 hp34 hp35 hp36
-      hp40 hp41 hp42 hp43 hp44 hp45 hp46
-      hp50 hp51 hp52 hp53 hp54 hp55 hp56
-      hp60 hp61 hp62 hp63 hp64 hp65 hp66 ⊢
-    omega
+    simp only [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13] at hp00 hp01 hp02 hp03 hp04 hp05 hp06 hp10 hp11 hp12 hp13 hp14 hp15 hp16 hp20 hp21 hp22 hp23 hp24 hp25 hp26 hp30 hp31 hp32 hp33 hp34 hp35 hp36 hp40 hp41 hp42 hp43 hp44 hp45 hp46 hp50 hp51 hp52 hp53 hp54 hp55 hp56 hp60 hp61 hp62 hp63 hp64 hp65 hp66
+    repeat (first | apply add_emod4_zero | assumption)
 
 inductive InLieClosure : Mat14 → Prop where
   | genA0 : InLieClosure A0
@@ -467,6 +462,3 @@ theorem two_F013_not_in_L5 : ¬ InLieClosure (matSmul 2 F013) := by
   exact two_F013_not_inv9 (in_lie_closure_inv9 h)
 
 end Cl40GenCheck
-
-
-
