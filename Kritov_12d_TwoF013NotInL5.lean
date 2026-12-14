@@ -448,4 +448,6 @@ private theorem comm_center_mod2 {X Y : Mat14}
   have d2 := mul_mod2_diff (Y (compIdx u) (compIdx k)) ay (X (compIdx k) (compIdx v)) bx
   rw [← hXeq, ← hYeq] at d1
   rw [← hYeq2, ← hXeq2] at d2
+  have h1 : (X u k * Y k v + X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by omega
+  have h2 : (Y u k * X k v + Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v)) % 2 = 0 := by omega
   omega
