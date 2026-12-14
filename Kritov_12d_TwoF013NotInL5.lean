@@ -436,7 +436,7 @@ private theorem comm_center_mod2 {X Y : Mat14}
   simp only [matComm, matSub, matMul, ← sum14_sub]
   apply sum14_pair_mod2
   intro k
-  simp only [compIdx_compIdx]
+  
   obtain ⟨ax, hax⟩ : ∃ a, X u k - X (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr (hX2 u k)
   obtain ⟨by_, hby⟩ : ∃ b, Y k v - Y (compIdx k) (compIdx v) = 2 * b := Int.dvd_iff_emod_eq_zero.mpr (hY2 k v)
   obtain ⟨ay, hay⟩ : ∃ a, Y u k - Y (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr (hY2 u k)
