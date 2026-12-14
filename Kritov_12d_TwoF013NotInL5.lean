@@ -229,8 +229,10 @@ theorem matComm_skew (X Y : Mat14)
     simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
     rw [Int.mul_comm (X k i) (Y j k), Int.mul_comm (Y k i) (X j k)]
     omega
-  rw [hterm i0, hterm i1, hterm i2, hterm i3, hterm i4, hterm i5, hterm i6,
-      hterm i7, hterm i8, hterm i9, hterm i10, hterm i11, hterm i12, hterm i13]
+  have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
+  have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
+  have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
+  have h12 := hterm i12; have h13 := hterm i13
   omega
 
 theorem matMul_compIdx_symm (X Y : Mat14)
@@ -256,30 +258,16 @@ theorem matMul_compIdx_symm (X Y : Mat14)
     have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
       mul_emod_eq_zero _ _ 2 hy
     omega
-  have hreidx :
-      X (compIdx u) i0 * Y i0 (compIdx v) + X (compIdx u) i1 * Y i1 (compIdx v) +
-      X (compIdx u) i2 * Y i2 (compIdx v) + X (compIdx u) i3 * Y i3 (compIdx v) +
-      X (compIdx u) i4 * Y i4 (compIdx v) + X (compIdx u) i5 * Y i5 (compIdx v) +
-      X (compIdx u) i6 * Y i6 (compIdx v) + X (compIdx u) i7 * Y i7 (compIdx v) +
-      X (compIdx u) i8 * Y i8 (compIdx v) + X (compIdx u) i9 * Y i9 (compIdx v) +
-      X (compIdx u) i10 * Y i10 (compIdx v) + X (compIdx u) i11 * Y i11 (compIdx v) +
-      X (compIdx u) i12 * Y i12 (compIdx v) + X (compIdx u) i13 * Y i13 (compIdx v) =
-      X (compIdx u) (compIdx i0) * Y (compIdx i0) (compIdx v) +
-      X (compIdx u) (compIdx i1) * Y (compIdx i1) (compIdx v) +
-      X (compIdx u) (compIdx i2) * Y (compIdx i2) (compIdx v) +
-      X (compIdx u) (compIdx i3) * Y (compIdx i3) (compIdx v) +
-      X (compIdx u) (compIdx i4) * Y (compIdx i4) (compIdx v) +
-      X (compIdx u) (compIdx i5) * Y (compIdx i5) (compIdx v) +
-      X (compIdx u) (compIdx i6) * Y (compIdx i6) (compIdx v) +
-      X (compIdx u) (compIdx i7) * Y (compIdx i7) (compIdx v) +
-      X (compIdx u) (compIdx i8) * Y (compIdx i8) (compIdx v) +
-      X (compIdx u) (compIdx i9) * Y (compIdx i9) (compIdx v) +
-      X (compIdx u) (compIdx i10) * Y (compIdx i10) (compIdx v) +
-      X (compIdx u) (compIdx i11) * Y (compIdx i11) (compIdx v) +
-      X (compIdx u) (compIdx i12) * Y (compIdx i12) (compIdx v) +
-      X (compIdx u) (compIdx i13) * Y (compIdx i13) (compIdx v) := by
-    simp only [compIdx_compIdx]
-  rw [hreidx]
+  have hcc : ∀ k : Idx,
+      X (compIdx u) k * Y k (compIdx v) =
+      X (compIdx u) (compIdx (compIdx k)) * Y (compIdx (compIdx k)) (compIdx v) := by
+    intro k
+    rw [compIdx_compIdx]
+  conv_lhs =>
+    arg 1
+    arg 2
+    rw [hcc i0, hcc i1, hcc i2, hcc i3, hcc i4, hcc i5, hcc i6,
+        hcc i7, hcc i8, hcc i9, hcc i10, hcc i11, hcc i12, hcc i13]
   have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
   have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
   have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
@@ -287,5 +275,3 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   omega
 
 end Cl40GenCheck
-
-
