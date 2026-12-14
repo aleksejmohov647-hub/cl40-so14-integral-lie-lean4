@@ -450,4 +450,11 @@ private theorem comm_center_mod2 {X Y : Mat14}
   rw [← hYeq2, ← hXeq2] at d2
   have h1 : (X u k * Y k v + X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by omega
   have h2 : (Y u k * X k v + Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v)) % 2 = 0 := by omega
+    obtain ⟨k1, hk1⟩ : ∃ q, X u k * Y k v + X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr h1
+  obtain ⟨k2, hk2⟩ : ∃ q, Y u k * X k v + Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v) = 2 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr h2
+  have htot : (X u k * Y k v - Y u k * X k v) + (X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) - Y (compIdx u) (compIdx k) * X (compIdx k) (compIdx v)) = 2 * (k1 - k2) := by
+    omega
   omega
+
