@@ -398,13 +398,20 @@ private theorem sum14_comm_symm (X Y : Mat14)
 private theorem sum14_pair_mod2 (f : Idx → Int)
     (hp : ∀ k : Idx, (f k - f (compIdx k)) % 2 = 0) :
     sum14 f % 2 = 0 := by
-  have h0 : (f i0 + f i13) % 2 = 0 := by have := hp i0; simp [compIdx, i0, i13] at this ⊢; omega
-  have h1 : (f i1 + f i12) % 2 = 0 := by have := hp i1; simp [compIdx, i1, i12] at this ⊢; omega
-  have h2 : (f i2 + f i11) % 2 = 0 := by have := hp i2; simp [compIdx, i2, i11] at this ⊢; omega
-  have h3 : (f i3 + f i10) % 2 = 0 := by have := hp i3; simp [compIdx, i3, i10] at this ⊢; omega
-  have h4 : (f i4 + f i9) % 2 = 0 := by have := hp i4; simp [compIdx, i4, i9] at this ⊢; omega
-  have h5 : (f i5 + f i8) % 2 = 0 := by have := hp i5; simp [compIdx, i5, i8] at this ⊢; omega
-  have h6 : (f i6 + f i7) % 2 = 0 := by have := hp i6; simp [compIdx, i6, i7] at this ⊢; omega
+  have c0 : compIdx i0 = i13 := by decide
+  have c1 : compIdx i1 = i12 := by decide
+  have c2 : compIdx i2 = i11 := by decide
+  have c3 : compIdx i3 = i10 := by decide
+  have c4 : compIdx i4 = i9  := by decide
+  have c5 : compIdx i5 = i8  := by decide
+  have c6 : compIdx i6 = i7  := by decide
+  have h0 : (f i0 + f i13) % 2 = 0 := by have := hp i0; rw [c0] at this; omega
+  have h1 : (f i1 + f i12) % 2 = 0 := by have := hp i1; rw [c1] at this; omega
+  have h2 : (f i2 + f i11) % 2 = 0 := by have := hp i2; rw [c2] at this; omega
+  have h3 : (f i3 + f i10) % 2 = 0 := by have := hp i3; rw [c3] at this; omega
+  have h4 : (f i4 + f i9) % 2 = 0 := by have := hp i4; rw [c4] at this; omega
+  have h5 : (f i5 + f i8) % 2 = 0 := by have := hp i5; rw [c5] at this; omega
+  have h6 : (f i6 + f i7) % 2 = 0 := by have := hp i6; rw [c6] at this; omega
   simp only [sum14]; omega
 
 private theorem comm_center_mod2 {X Y : Mat14}
@@ -415,7 +422,6 @@ private theorem comm_center_mod2 {X Y : Mat14}
   simp only [matComm, matSub, matMul, ← sum14_sub]
   apply sum14_pair_mod2
   intro k
-  rw [compIdx_compIdx]
   have hx1 : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
   have hy1 : (Y k v - Y (compIdx k) (compIdx v)) % 2 = 0 := hY2 k v
   have hy2 : (Y u k - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
@@ -444,7 +450,6 @@ private theorem comm_anti_mod2 {X Y : Mat14}
   simp only [matComm, matSub, matMul, ← sum14_sub]
   apply sum14_pair_mod2
   intro k
-  rw [compIdx_compIdx]
   have hx1 : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
   have hy1 : (Y k (compIdx u) - Y (compIdx k) u) % 2 = 0 := by
     have := hY2 k (compIdx u); rwa [compIdx_compIdx] at this
