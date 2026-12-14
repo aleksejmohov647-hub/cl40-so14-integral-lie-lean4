@@ -13,12 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install elan & Lean 4
-        run: |
-          curl -sSfL https://github.com -o elan.tar.gz
-          tar -xzf elan.tar.gz
-          ./elan-init -y --default-toolchain leanprover/lean4:stable
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Install Lean 4
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
 
       - name: Check for sorry, axiom, admit
         run: |
