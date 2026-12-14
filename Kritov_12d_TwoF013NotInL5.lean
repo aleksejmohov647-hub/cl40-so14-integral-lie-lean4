@@ -587,9 +587,10 @@ private theorem par_index_pair {M : Mat14}
       _ = -(2 * k1 + 2 * k2) := by rw [hk1, hk2]
       _ = -2 * (k1 + k2) := by
           rw [← Int.mul_add 2 k1 k2, ← Int.neg_mul]
-  exact Int.dvd_iff_emod_eq_zero.mpr ⟨-(k1 + k2), by
-    have : 2 * -(k1 + k2) = -2 * (k1 + k2) := by rw [Int.mul_neg, Int.neg_mul]
-    rw [this, ← s]⟩
+  exact Int.dvd_iff_emod_eq_zero.mp ⟨-(k1 + k2), by
+    have hneg : 2 * -(k1 + k2) = -2 * (k1 + k2) := by rw [Int.mul_neg, Int.neg_mul]
+    have hmul : 2 * (d1 + d2) = 2 * -(k1 + k2) := s.trans hneg.symm
+    exact Int.eq_of_mul_eq_mul_left (by decide : (2 : Int) ≠ 0) hmul⟩
 
 private theorem diff_index_pair {M : Mat14}
     (hM2 : ∀ u v, (M u v - M (compIdx u) (compIdx v)) % 2 = 0)
@@ -598,12 +599,11 @@ private theorem diff_index_pair {M : Mat14}
   have h1 := hM2 (compIdx p) q
   simp only [compIdx_compIdx] at h1
   obtain ⟨k1, hk1⟩ := Int.dvd_iff_emod_eq_zero.mpr h1
-  exact Int.dvd_iff_emod_eq_zero.mpr ⟨-k1, by
+  exact Int.dvd_iff_emod_eq_zero.mp ⟨-k1, by
     calc M (compIdx p) (compIdx q) - M (compIdx p) q
         = -(M (compIdx p) q - M (compIdx p) (compIdx q)) := (Int.neg_sub _ _).symm
       _ = -(2 * k1) := by rw [hk1]
       _ = 2 * -k1 := (Int.mul_neg 2 k1).symm⟩
-
 
 
 
