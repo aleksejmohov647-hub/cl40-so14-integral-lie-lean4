@@ -305,10 +305,10 @@ private theorem comm_pair_mod4 {X Y : Mat14}
   have hy_s1 : Y (compIdx k) u = -Y u (compIdx k) := hY1 (compIdx k) u
   have hy_s2 : Y (compIdx u) (compIdx k) = -Y (compIdx k) (compIdx u) :=
     hY1 (compIdx u) (compIdx k)
-  set dx := (X u k - X (compIdx u) (compIdx k)) / 2
-  set dy := (Y u k - Y (compIdx u) (compIdx k)) / 2
-  set dxk := (X k (compIdx u) - X (compIdx k) u) / 2
-  set dyk := (Y k (compIdx u) - Y (compIdx k) u) / 2
+  let dx := (X u k - X (compIdx u) (compIdx k)) / 2
+  let dy := (Y u k - Y (compIdx u) (compIdx k)) / 2
+  let dxk := (X k (compIdx u) - X (compIdx k) u) / 2
+  let dyk := (Y k (compIdx u) - Y (compIdx k) u) / 2
   have hdiv_x := Int.ediv_add_emod (X u k - X (compIdx u) (compIdx k)) 2
   have hdiv_y := Int.ediv_add_emod (Y u k - Y (compIdx u) (compIdx k)) 2
   have hdiv_xk := Int.ediv_add_emod (X k (compIdx u) - X (compIdx k) u) 2
