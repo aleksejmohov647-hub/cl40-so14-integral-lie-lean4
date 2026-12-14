@@ -371,4 +371,162 @@ private theorem comm_quad_mod4 {X Y : Mat14}
   rw [hid]
   exact Int.mul_emod_right 4 _
 
+/-! ### Part 4b-3B: Commutator invariance of inv9 and main theorem two_F013_not_in_L5 -/
+
+private theorem comm_tau_mod4 {X Y : Mat14}
+    (hX : inv9 X = true) (hY : inv9 Y = true) :
+    tau (commMat X Y) % 4 = 0 := by
+  have hX1 : ∀ u v : Idx, X u v = -X v u := fun u v =>
+    of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+      (Bool.and_eq_true_iff.mp hX).1).1 u (List.mem_finRange u))
+      |> fun h => List.all_eq_true.mp h v (List.mem_finRange v))
+  have hY1 : ∀ u v : Idx, Y u v = -Y v u := fun u v =>
+    of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+      (Bool.and_eq_true_iff.mp hY).1).1 u (List.mem_finRange u))
+      |> fun h => List.all_eq_true.mp h v (List.mem_finRange v))
+  have hX2 : ∀ u v : Idx, (X u v - X (compIdx u) (compIdx v)) % 2 = 0 := fun u v =>
+    of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+      (Bool.and_eq_true_iff.mp hX).1).2 u (List.mem_finRange u))
+      |> fun h => List.all_eq_true.mp h v (List.mem_finRange v))
+  have hY2 : ∀ u v : Idx, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0 := fun u v =>
+    of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+      (Bool.and_eq_true_iff.mp hY).1).2 u (List.mem_finRange u))
+      |> fun h => List.all_eq_true.mp h v (List.mem_finRange v))
+  let term (u k : Idx) : Int :=
+    X u k * Y k (compIdx u) - Y u k * X k (compIdx u)
+  have htau : tau (commMat X Y) = ∑ u : Idx, ∑ k : Idx, term u k := by
+    unfold tau commMat term
+    apply Finset.sum_congr rfl
+    intro u _
+    rw [← Finset.sum_sub_distrib]
+  rw [htau]
+  have hsplit14 : ∀ g : Idx → Int,
+      (∑ x : Idx, g x) =
+      ∑ i : Fin 7,
+        (g ⟨i.1, Nat.lt_trans i.2 (by decide)⟩ +
+         g (compIdx ⟨i.1, Nat.lt_trans i.2 (by decide)⟩)) := by
+    intro g
+    rw [Fin.sum_univ_add, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    congr 1
+    ext
+    simp [compIdx]
+    omega
+  rw [hsplit14]
+  have hmod7 : ∀ s : Fin 7 → Int,
+      (∀ i : Fin 7, s i % 4 = 0) → (∑ i : Fin 7, s i) % 4 = 0 := by
+    intro s hs
+    induction s using Fin.consInduction with
+    | zero => simp
+    | cons x xs ih =>
+      rw [Fin.sum_univ_succ]
+      have hx0 : x % 4 = 0 := hs 0
+      have hxs0 : (∑ i : Fin _, xs i) % 4 = 0 := ih (fun i => hs i.succ)
+      omega
+  apply hmod7
+  intro i
+  let u : Idx := ⟨i.1, Nat.lt_trans i.2 (by decide)⟩
+  change ((∑ k : Idx, term u k) + (∑ k : Idx, term (compIdx u) k)) % 4 = 0
+  rw [hsplit14 (term u), hsplit14 (term (compIdx u)), ← Finset.sum_add_distrib]
+  apply hmod7
+  intro j
+  let k : Idx := ⟨j.1, Nat.lt_trans j.2 (by decide)⟩
+  change (((term u k + term u (compIdx k)) +
+           (term (compIdx u) k + term (compIdx u) (compIdx k)))) % 4 = 0
+  by_cases hij : i = j
+  · subst hij
+    -- u = k
+    have h1 : (term u u + term u (compIdx u)) % 4 = 0 :=
+      comm_diag_pair_mod4 hX1 hY1 u
+    have h2 : (term (compIdx u) u + term (compIdx u) (compIdx u)) % 4 = 0 := by
+      have hcomm :
+          term (compIdx u) u + term (compIdx u) (compIdx u) =
+          term u u + term u (compIdx u) := by
+        dsimp [term]
+        rw [compIdx_compIdx u]
+        have hx0 : X u u = 0 := by have := hX1 u u; omega
+        have hy0 : Y u u = 0 := by have := hY1 u u; omega
+        have hxc0 : X (compIdx u) (compIdx u) = 0 := by
+          have := hX1 (compIdx u) (compIdx u); omega
+        have hyc0 : Y (compIdx u) (compIdx u) = 0 := by
+          have := hY1 (compIdx u) (compIdx u); omega
+        have hXcu : X (compIdx u) u = -X u (compIdx u) := hX1 (compIdx u) u
+        have hYcu : Y (compIdx u) u = -Y u (compIdx u) := hY1 (compIdx u) u
+        rw [hx0, hy0, hxc0, hyc0, hXcu, hYcu]
+        simp only [Int.zero_mul, Int.mul_zero, Int.sub_zero, Int.zero_sub,
+                   Int.neg_mul, Int.mul_neg, Int.neg_neg]
+        omega
+      rw [hcomm]
+      exact h1
+    omega
+  · -- i ≠ j, so u, compIdx u, k, compIdx k are four distinct indices: apply comm_quad_mod4
+    exact comm_quad_mod4 hX1 hY1 hX2 hY2 u k
+
+private theorem inv9_comm {X Y : Mat14}
+    (hX : inv9 X = true) (hY : inv9 Y = true) :
+    inv9 (commMat X Y) = true := by
+  have hskew : ∀ u v : Idx, commMat X Y u v = -commMat X Y v u := by
+    intro u v
+    exact commMat_skew
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hX).1).1 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hY).1).1 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      u v
+  have hcent : ∀ u v : Idx, (commMat X Y u v - commMat X Y (compIdx u) (compIdx v)) % 2 = 0 := by
+    intro u v
+    exact commMat_center
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hX).1).1 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hY).1).1 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hX).1).2 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      (fun a b => of_decide_eq_true ((List.all_eq_true.mp (Bool.and_eq_true_iff.mp
+        (Bool.and_eq_true_iff.mp hY).1).2 a (List.mem_finRange a))
+        |> fun h => List.all_eq_true.mp h b (List.mem_finRange b)))
+      u v
+  have htau4 : tau (commMat X Y) % 4 = 0 := comm_tau_mod4 hX hY
+  unfold inv9
+  rw [Bool.and_eq_true, Bool.and_eq_true]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · rw [List.all_eq_true]
+    intro u _
+    rw [List.all_eq_true]
+    intro v _
+    exact decide_eq_true (hskew u v)
+  · rw [List.all_eq_true]
+    intro u _
+    rw [List.all_eq_true]
+    intro v _
+    exact decide_eq_true (hcent u v)
+  · exact decide_eq_true htau4
+
+private theorem inv9_of_inL5 {M : Mat14} (h : InL5 M) : inv9 M = true := by
+  induction h with
+  | of_gen i =>
+    fin_cases i <;> decide
+  | add _ _ ih1 ih2 =>
+    exact inv9_add ih1 ih2
+  | sub _ _ ih1 ih2 =>
+    exact inv9_sub ih1 ih2
+  | neg _ ih =>
+    exact inv9_neg ih
+  | comm _ _ ih1 ih2 =>
+    exact inv9_comm ih1 ih2
+
+theorem two_F013_not_in_L5 : ¬ InL5 twoF013Mat := by
+  intro h
+  have h1 : inv9 twoF013Mat = true := inv9_of_inL5 h
+  have h2 : inv9 twoF013Mat = false := twoF013_inv9_false
+  rw [h1] at h2
+  cases h2
+
 end Cl40GenCheck
+
