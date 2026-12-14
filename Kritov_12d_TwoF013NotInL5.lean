@@ -285,4 +285,3 @@ theorem matMul_compIdx_symm (X Y : Mat14)
 
 end Cl40GenCheck
 
-end Cl40GenCheck
