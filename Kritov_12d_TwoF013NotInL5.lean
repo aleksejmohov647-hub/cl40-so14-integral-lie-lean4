@@ -310,6 +310,7 @@ theorem matMul_compIdx_symm (X Y : Mat14)
         a * c7 + a * c8 + a * c9 + a * c10 + a * c11 + a * c12 + a * c13 := by
       simp only [Int.mul_add]
     rw [← hd, hc, Int.mul_one]
+
 /-! ### Part 4b-2: 2 * F013 fails Invariant9 & skew-symmetry of Lie bracket -/
 
 theorem two_F013_not_inv9 : ¬ Invariant9 (matSmul 2 F013) := by
@@ -381,5 +382,6 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   omega
 
 end Cl40GenCheck
+
 
 
