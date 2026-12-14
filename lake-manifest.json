@@ -1,7 +1,0 @@
-{
-  "version": "1.1.0",
-  "packagesDir": ".lake/packages",
-  "packages": [],
-  "name": "cl40-so14-integral-lie-lean4",
-  "lakeDir": ".lake"
-}
