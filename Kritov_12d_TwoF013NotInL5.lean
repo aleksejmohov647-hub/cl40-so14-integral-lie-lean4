@@ -348,21 +348,6 @@ theorem matMul_compIdx_symm (X Y : Mat14)
     have hy := hY2 k v
     have hsplit : X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) =
         (X u k - X (compIdx u) (compIdx k)) * Y k v +
-        X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v)) := by
-      rw [Int.sub_mul, Int.mul_sub]
-      omega
-    rw [hsplit]
-    have h1 : ((X u k - X (compIdx u) (compIdx k)) * Y k v) % 2 = 0 := by
-      rw [Int.mul_comm]
-      exact mul_emod_eq_zero _ _ 2 hx
-    have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
-      mul_emod_eq_zero _ _ 2 hy
-    omega
-  have hc0 : compIdx i0 = i13 := by decide
-  have hc1 : compIdx i1 = i12 := by decide
-  have hc2 : compIdx i2 = i11 := by decide
-  have hc3 : compIdx i3 = i10 := by decide
-  have hc4 : compIdx i4 = i9 := by decide
   have hc5 : compIdx i5 = i8 := by decide
   have hc6 : compIdx i6 = i7 := by decide
   have hc7 : compIdx i7 = i6 := by decide
@@ -381,3 +366,4 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   omega
 
 end Cl40GenCheck
+
