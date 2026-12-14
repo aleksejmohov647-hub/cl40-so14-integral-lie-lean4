@@ -258,36 +258,95 @@ theorem matMul_compIdx_symm (X Y : Mat14)
     have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
       mul_emod_eq_zero _ _ 2 hy
     omega
-  have hcc : ∀ k : Idx,
-      X (compIdx u) k * Y k (compIdx v) =
-      X (compIdx u) (compIdx (compIdx k)) * Y (compIdx (compIdx k)) (compIdx v) := by
+  let f : Idx → Int := fun k => X (compIdx u) k * Y k (compIdx v)
+  let ind : Idx → Idx → Int := fun x y => if x = y then 1 else 0
+  have hind_comp : ∀ x k : Idx, ind x (compIdx k) = ind (compIdx x) k := by
+    intro x k
+    dsimp only [ind]
+    split
+    · next h =>
+      have h2 : compIdx x = k := by rw [h, compIdx_compIdx]
+      split
+      · rfl
+      · next hne => exact False.elim (hne h2)
+    · next hne =>
+      split
+      · next h2 =>
+        apply False.elim
+        apply hne
+        rw [← h2, compIdx_compIdx]
+      · rfl
+  have hind_sum : ∀ y : Idx,
+      ind i0 y + ind i1 y + ind i2 y + ind i3 y + ind i4 y + ind i5 y + ind i6 y +
+      ind i7 y + ind i8 y + ind i9 y + ind i10 y + ind i11 y + ind i12 y + ind i13 y = 1 := by
+    intro y
+    cases y <;> decide
+  have hcol : ∀ x : Idx,
+      ind x (compIdx i0) + ind x (compIdx i1) + ind x (compIdx i2) + ind x (compIdx i3) +
+      ind x (compIdx i4) + ind x (compIdx i5) + ind x (compIdx i6) + ind x (compIdx i7) +
+      ind x (compIdx i8) + ind x (compIdx i9) + ind x (compIdx i10) + ind x (compIdx i11) +
+      ind x (compIdx i12) + ind x (compIdx i13) = 1 := by
+    intro x
+    simp only [hind_comp]
+    exact hind_sum (compIdx x)
+  have hf_expand : ∀ k : Idx,
+      f k =
+      f i0 * ind i0 k + f i1 * ind i1 k + f i2 * ind i2 k + f i3 * ind i3 k +
+      f i4 * ind i4 k + f i5 * ind i5 k + f i6 * ind i6 k + f i7 * ind i7 k +
+      f i8 * ind i8 k + f i9 * ind i9 k + f i10 * ind i10 k + f i11 * ind i11 k +
+      f i12 * ind i12 k + f i13 * ind i13 k := by
     intro k
-    rw [compIdx_compIdx]
+    have hi : ∀ a b : Idx, ind a b = (if a = b then 1 else 0) := fun _ _ => rfl
+    rw [hi i0 k, hi i1 k, hi i2 k, hi i3 k, hi i4 k, hi i5 k, hi i6 k,
+        hi i7 k, hi i8 k, hi i9 k, hi i10 k, hi i11 k, hi i12 k, hi i13 k]
+    cases k <;> simp only [reduceCtorEq, ↓reduceIte, Int.mul_one, Int.mul_zero, Int.add_zero, Int.zero_add]
+  have hfactor : ∀ (a c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 : Int),
+      c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8 + c9 + c10 + c11 + c12 + c13 = 1 →
+      a * c0 + a * c1 + a * c2 + a * c3 + a * c4 + a * c5 + a * c6 +
+      a * c7 + a * c8 + a * c9 + a * c10 + a * c11 + a * c12 + a * c13 = a := by
+    intro a c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 hc
+    have hd : a * (c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8 + c9 + c10 + c11 + c12 + c13) =
+        a * c0 + a * c1 + a * c2 + a * c3 + a * c4 + a * c5 + a * c6 +
+        a * c7 + a * c8 + a * c9 + a * c10 + a * c11 + a * c12 + a * c13 := by
+      simp only [Int.mul_add]
+    rw [← hd, hc, Int.mul_one]
+  have hf0 := hf_expand (compIdx i0); have hf1 := hf_expand (compIdx i1)
+  have hf2 := hf_expand (compIdx i2); have hf3 := hf_expand (compIdx i3)
+  have hf4 := hf_expand (compIdx i4); have hf5 := hf_expand (compIdx i5)
+  have hf6 := hf_expand (compIdx i6); have hf7 := hf_expand (compIdx i7)
+  have hf8 := hf_expand (compIdx i8); have hf9 := hf_expand (compIdx i9)
+  have hf10 := hf_expand (compIdx i10); have hf11 := hf_expand (compIdx i11)
+  have hf12 := hf_expand (compIdx i12); have hf13 := hf_expand (compIdx i13)
+  have hs0 := hfactor (f i0) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i0)
+  have hs1 := hfactor (f i1) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i1)
+  have hs2 := hfactor (f i2) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i2)
+  have hs3 := hfactor (f i3) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i3)
+  have hs4 := hfactor (f i4) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i4)
+  have hs5 := hfactor (f i5) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i5)
+  have hs6 := hfactor (f i6) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i6)
+  have hs7 := hfactor (f i7) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i7)
+  have hs8 := hfactor (f i8) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i8)
+  have hs9 := hfactor (f i9) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i9)
+  have hs10 := hfactor (f i10) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i10)
+  have hs11 := hfactor (f i11) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i11)
+  have hs12 := hfactor (f i12) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i12)
+  have hs13 := hfactor (f i13) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i13)
   have hsum2 :
-      X (compIdx u) i0 * Y i0 (compIdx v) + X (compIdx u) i1 * Y i1 (compIdx v) +
-      X (compIdx u) i2 * Y i2 (compIdx v) + X (compIdx u) i3 * Y i3 (compIdx v) +
-      X (compIdx u) i4 * Y i4 (compIdx v) + X (compIdx u) i5 * Y i5 (compIdx v) +
-      X (compIdx u) i6 * Y i6 (compIdx v) + X (compIdx u) i7 * Y i7 (compIdx v) +
-      X (compIdx u) i8 * Y i8 (compIdx v) + X (compIdx u) i9 * Y i9 (compIdx v) +
-      X (compIdx u) i10 * Y i10 (compIdx v) + X (compIdx u) i11 * Y i11 (compIdx v) +
-      X (compIdx u) i12 * Y i12 (compIdx v) + X (compIdx u) i13 * Y i13 (compIdx v) =
-      X (compIdx u) (compIdx i0) * Y (compIdx i0) (compIdx v) +
-      X (compIdx u) (compIdx i1) * Y (compIdx i1) (compIdx v) +
-      X (compIdx u) (compIdx i2) * Y (compIdx i2) (compIdx v) +
-      X (compIdx u) (compIdx i3) * Y (compIdx i3) (compIdx v) +
-      X (compIdx u) (compIdx i4) * Y (compIdx i4) (compIdx v) +
-      X (compIdx u) (compIdx i5) * Y (compIdx i5) (compIdx v) +
-      X (compIdx u) (compIdx i6) * Y (compIdx i6) (compIdx v) +
-      X (compIdx u) (compIdx i7) * Y (compIdx i7) (compIdx v) +
-      X (compIdx u) (compIdx i8) * Y (compIdx i8) (compIdx v) +
-      X (compIdx u) (compIdx i9) * Y (compIdx i9) (compIdx v) +
-      X (compIdx u) (compIdx i10) * Y (compIdx i10) (compIdx v) +
-      X (compIdx u) (compIdx i11) * Y (compIdx i11) (compIdx v) +
-      X (compIdx u) (compIdx i12) * Y (compIdx i12) (compIdx v) +
-      X (compIdx u) (compIdx i13) * Y (compIdx i13) (compIdx v) := by
-    rw [hcc i0, hcc i1, hcc i2, hcc i3, hcc i4, hcc i5, hcc i6,
-        hcc i7, hcc i8, hcc i9, hcc i10, hcc i11, hcc i12, hcc i13]
+      f i0 + f i1 + f i2 + f i3 + f i4 + f i5 + f i6 +
+      f i7 + f i8 + f i9 + f i10 + f i11 + f i12 + f i13 =
+      f (compIdx i0) + f (compIdx i1) + f (compIdx i2) + f (compIdx i3) +
+      f (compIdx i4) + f (compIdx i5) + f (compIdx i6) + f (compIdx i7) +
+      f (compIdx i8) + f (compIdx i9) + f (compIdx i10) + f (compIdx i11) +
+      f (compIdx i12) + f (compIdx i13) := by
+    omega
+  change (X u i0 * Y i0 v + X u i1 * Y i1 v + X u i2 * Y i2 v + X u i3 * Y i3 v +
+      X u i4 * Y i4 v + X u i5 * Y i5 v + X u i6 * Y i6 v + X u i7 * Y i7 v +
+      X u i8 * Y i8 v + X u i9 * Y i9 v + X u i10 * Y i10 v + X u i11 * Y i11 v +
+      X u i12 * Y i12 v + X u i13 * Y i13 v -
+      (f i0 + f i1 + f i2 + f i3 + f i4 + f i5 + f i6 +
+       f i7 + f i8 + f i9 + f i10 + f i11 + f i12 + f i13)) % 2 = 0
   rw [hsum2]
+  dsimp only [f]
   have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
   have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
   have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
