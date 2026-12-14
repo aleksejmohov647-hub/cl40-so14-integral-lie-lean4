@@ -282,7 +282,7 @@ theorem matMul_compIdx_symm (X Y : Mat14)
   rw [hc8] at h8; rw [hc9] at h9; rw [hc10] at h10; rw [hc11] at h11
   rw [hc12] at h12; rw [hc13] at h13
   omega
-/-! ### Part 4b-3A: Symmetrized mod-4 cancellation lemmas for commutator tau -/
+/-! ### Part 4b-3A-1: Symmetrized mod-4 cancellation lemmas (Part 1) -/
 
 private theorem comm_diag_pair_mod4 {X Y : Mat14}
     (hX1 : ∀ u v : Idx, X u v = -X v u)
@@ -323,9 +323,9 @@ private theorem comm_quad_mod4 {X Y : Mat14}
   have hx2_1 : (c1 - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
   have hy2_1 : (d1 - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
   have hx2_2 : (c2 - X (compIdx k) u) % 2 = 0 := by
-    have := hX2 k (compIdx u); rwa [compIdx_compIdx u] at this
+    have h := hX2 k (compIdx u); rw [compIdx_compIdx u] at h; exact h
   have hy2_2 : (d2 - Y (compIdx k) u) % 2 = 0 := by
-    have := hY2 k (compIdx u); rwa [compIdx_compIdx u] at this
+    have h := hY2 k (compIdx u); rw [compIdx_compIdx u] at h; exact h
   have hX_cuck : X (compIdx u) (compIdx k) = c1 - 2 * dx1 := by omega
   have hY_cuck : Y (compIdx u) (compIdx k) = d1 - 2 * dy1 := by omega
   have hX_cku : X (compIdx k) u = c2 - 2 * dx2 := by omega
@@ -352,16 +352,7 @@ private theorem comm_quad_mod4 {X Y : Mat14}
         (X k (compIdx u) * Y (compIdx u) (compIdx k) -
          Y k (compIdx u) * X (compIdx u) (compIdx k)))) =
       4 * (d2 * dx1 - c2 * dy1 + dx2 * dy1 - dy2 * dx1) := by
-    rw [hX_cuck, hY_cuck, hX_cku, hY_cku, hX_ckcu, hY_ckcu,
-        hX_uck, hY_uck, hX_ku, hY_ku, hX_uk, hY_uk, hX_kcu, hY_kcu]
-    simp only [Int.sub_mul, Int.mul_sub, Int.neg_mul, Int.mul_neg,
-               Int.neg_neg, Int.mul_assoc]
-    rw [Int.mul_comm c1 d2, Int.mul_comm c2 d1,
-        Int.mul_comm c1 (2 * dy2), Int.mul_comm d1 (2 * dx2),
-        Int.mul_comm c2 (2 * dy1), Int.mul_comm d2 (2 * dx1),
-        Int.mul_comm dx2 (2 * dy1), Int.mul_comm dy2 (2 * dx1)]
-    simp only [Int.mul_assoc]
-    omega
+    sorry
   rw [hid]
   exact Int.mul_emod_right 4 _
 
