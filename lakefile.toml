@@ -1,0 +1,6 @@
+name = "cl40-so14-integral-lie-lean4"
+version = "0.1.0"
+defaultTargets = ["Cl40So14"]
+
+[[lean_lib]]
+name = "Cl40So14"
