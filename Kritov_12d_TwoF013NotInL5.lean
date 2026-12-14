@@ -444,47 +444,8 @@ private theorem comm_center_mod2 {X Y : Mat14}
   have hYeq : Y k v = Y (compIdx k) (compIdx v) + 2 * by_ := by omega
   have hYeq2 : Y u k = Y (compIdx u) (compIdx k) + 2 * ay := by omega
   have hXeq2 : X k v = X (compIdx k) (compIdx v) + 2 * bx := by omega
-  rw [hXeq, hYeq, hYeq2, hXeq2]
   have d1 := mul_mod2_diff (X (compIdx u) (compIdx k)) ax (Y (compIdx k) (compIdx v)) by_
   have d2 := mul_mod2_diff (Y (compIdx u) (compIdx k)) ay (X (compIdx k) (compIdx v)) bx
+  rw [← hXeq, ← hYeq] at d1
+  rw [← hYeq2, ← hXeq2] at d2
   omega
-
-private theorem comm_anti_mod2 {X Y : Mat14}
-    (hX1 : ∀ i j, X i j = - X j i)
-    (hY1 : ∀ i j, Y i j = - Y j i)
-    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
-    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
-    (u : Idx) :
-    matComm X Y u (compIdx u) % 2 = 0 := by
-  simp only [matComm, matSub, matMul, ← sum14_sub]
-  apply sum14_pair_mod2
-  intro k
-  have hx1 : (X u k - X (compIdx u) (compIdx k)) % 2 = 0 := hX2 u k
-  have hy1 : (Y k (compIdx u) - Y (compIdx k) u) % 2 = 0 := by
-    have := hY2 k (compIdx u); rwa [compIdx_compIdx] at this
-  have hy2 : (Y u k - Y (compIdx u) (compIdx k)) % 2 = 0 := hY2 u k
-  have hx2 : (X k (compIdx u) - X (compIdx k) u) % 2 = 0 := by
-    have := hX2 k (compIdx u); rwa [compIdx_compIdx] at this
-  obtain ⟨ax, hax⟩ : ∃ a, X u k - X (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr hx1
-  obtain ⟨by_, hby⟩ : ∃ b, Y k (compIdx u) - Y (compIdx k) u = 2 * b := Int.dvd_iff_emod_eq_zero.mpr hy1
-  obtain ⟨ay, hay⟩ : ∃ a, Y u k - Y (compIdx u) (compIdx k) = 2 * a := Int.dvd_iff_emod_eq_zero.mpr hy2
-  obtain ⟨bx, hbx⟩ : ∃ b, X k (compIdx u) - X (compIdx k) u = 2 * b := Int.dvd_iff_emod_eq_zero.mpr hx2
-  have hXckcu : X (compIdx k) (compIdx u) = - (X u k - 2 * ax) := by
-    rw [hX1 (compIdx k) (compIdx u)]; omega
-  have hYckcu : Y (compIdx k) (compIdx u) = - (Y u k - 2 * ay) := by
-    rw [hY1 (compIdx k) (compIdx u)]; omega
-  have hXuck : X u (compIdx k) = - (X k (compIdx u) - 2 * bx) := by
-    rw [hX1 u (compIdx k)]; omega
-  have hYuck : Y u (compIdx k) = - (Y k (compIdx u) - 2 * by_) := by
-    rw [hY1 u (compIdx k)]; omega
-  rw [hXckcu, hYckcu, hXuck, hYuck]
-  have h2r : ∀ x y : Int, x * (2 * y) = 2 * (x * y) := fun x y => by
-    rw [← Int.mul_assoc, Int.mul_comm x 2, Int.mul_assoc]
-  have h2l : ∀ x y : Int, (2 * x) * y = 2 * (x * y) := fun x y =>
-    Int.mul_assoc 2 x y
-  have m1 : X u k * Y k (compIdx u) = Y k (compIdx u) * X u k := Int.mul_comm _ _
-  have m2 : Y u k * X k (compIdx u) = X k (compIdx u) * Y u k := Int.mul_comm _ _
-  simp only [Int.sub_mul, Int.mul_sub, Int.neg_mul, Int.mul_neg, Int.mul_assoc, h2r, h2l, m1, m2]
-  omega
-
-end Cl40GenCheck
