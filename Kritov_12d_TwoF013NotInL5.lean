@@ -185,6 +185,12 @@ theorem inv9_sub {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
           ?_⟩
   simp only [tau, matSub] at hX4 hY4 ⊢; omega
 
+theorem mul_emod_eq_zero (c x m : Int) (h : x % m = 0) : (c * x) % m = 0 := by
+  rcases Int.dvd_iff_emod_eq_zero.mpr h with ⟨k, hk⟩
+  apply Int.dvd_iff_emod_eq_zero.mp
+  refine ⟨c * k, ?_⟩
+  rw [hk, Int.mul_left_comm]
+
 theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
     Invariant9 (matSmul c X) := by
   rcases hX with ⟨hX1, hX2, hX3, hX4⟩
@@ -193,22 +199,15 @@ theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
             simp only [matSmul]
             rw [h1, Int.mul_neg],
           fun u v => by
-            have h2 := hX2 u v
             simp only [matSmul, ← Int.mul_sub]
-            exact Int.dvd_iff_emod_eq_zero.mp
-              (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr h2)),
+            exact mul_emod_eq_zero c _ 2 (hX2 u v),
           fun u => by
-            have h3 := hX3 u
             simp only [matSmul]
-            exact Int.dvd_iff_emod_eq_zero.mp
-              (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr h3)),
+            exact mul_emod_eq_zero c _ 2 (hX3 u),
           ?_⟩
   have hsum : tau (matSmul c X) = c * tau X := by
     simp only [tau, matSmul, ← Int.mul_add]
   rw [hsum]
-  exact Int.dvd_iff_emod_eq_zero.mp
-    (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr hX4))
-
-
+  exact mul_emod_eq_zero c _ 4 hX4
 
 end Cl40GenCheck
