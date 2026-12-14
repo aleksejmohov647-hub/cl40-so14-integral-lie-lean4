@@ -352,8 +352,23 @@ private theorem comm_quad_mod4 {X Y : Mat14}
         (X k (compIdx u) * Y (compIdx u) (compIdx k) -
          Y k (compIdx u) * X (compIdx u) (compIdx k)))) =
       4 * (d2 * dx1 - c2 * dy1 + dx2 * dy1 - dy2 * dx1) := by
-    sorry
+    rw [hX_cuck, hY_cuck, hX_ckcu, hY_ckcu,
+        hX_uck, hY_uck, hX_ku, hY_ku, hX_uk, hY_uk, hX_kcu, hY_kcu]
+    have h22 : ∀ z : Int, 2 * (2 * z) = 4 * z := fun z => by omega
+    have m1 : c1 * d2 = d2 * c1 := Int.mul_comm _ _
+    have m2 : c2 * d1 = d1 * c2 := Int.mul_comm _ _
+    have m3 : c1 * dy2 = dy2 * c1 := Int.mul_comm _ _
+    have m4 : d1 * dx2 = dx2 * d1 := Int.mul_comm _ _
+    have m5 : c2 * dy1 = dy1 * c2 := Int.mul_comm _ _
+    have m6 : d2 * dx1 = dx1 * d2 := Int.mul_comm _ _
+    have m7 : dx2 * dy1 = dy1 * dx2 := Int.mul_comm _ _
+    have m8 : dy2 * dx1 = dx1 * dy2 := Int.mul_comm _ _
+    simp only [Int.sub_mul, Int.mul_sub, Int.neg_mul, Int.mul_neg,
+               Int.neg_neg, Int.mul_assoc, Int.mul_left_comm, h22,
+               m1, m2, m3, m4, m5, m6, m7, m8]
+    omega
   rw [hid]
   exact Int.mul_emod_right 4 _
 
 end Cl40GenCheck
+
