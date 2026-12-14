@@ -565,47 +565,26 @@ private theorem two_mul_left (a b : Int) : (2 * a) * b = 2 * (a * b) :=
 private theorem two_mul_right (a b : Int) : a * (2 * b) = 2 * (a * b) := by
   rw [← Int.mul_assoc, Int.mul_comm a 2, Int.mul_assoc]
 
-private theorem par_index_pair {M : Mat14}
-    (hM1 : ∀ u v, M u v = - M v u)
-    (hM2 : ∀ u v, (M u v - M (compIdx u) (compIdx v)) % 2 = 0)
-    (p q : Idx) (d1 d2 : Int)
-    (hd1 : M p q - M (compIdx p) (compIdx q) = 2 * d1)
-    (hd2 : M p (compIdx q) - M (compIdx p) q = 2 * d2) :
-    (d1 + d2) % 2 = 0 := by
-  have h1 := hM2 q p
-  have h2 := hM2 (compIdx q) p
-  rw [hM1 q p, hM1 (compIdx q) (compIdx p)] at h1
-  rw [hM1 (compIdx q) p, compIdx_compIdx, hM1 q (compIdx p)] at h2
-  obtain ⟨k1, hk1⟩ := Int.dvd_iff_emod_eq_zero.mpr h1
-  obtain ⟨k2, hk2⟩ := Int.dvd_iff_emod_eq_zero.mpr h2
-  have s : 2 * (d1 + d2) = -2 * (k1 + k2) := by
-    calc 2 * (d1 + d2) = 2 * d1 + 2 * d2 := Int.mul_add 2 d1 d2
-      _ = (M p q - M (compIdx p) (compIdx q)) + (M p (compIdx q) - M (compIdx p) q) := by
-          rw [hd1, hd2]
-      _ = -((- M p q - - M (compIdx p) (compIdx q)) + (- M p (compIdx q) - - M (compIdx p) q)) := by
-          simp only [Int.sub_eq_add_neg, Int.neg_add, Int.neg_neg]
-      _ = -(2 * k1 + 2 * k2) := by rw [hk1, hk2]
-      _ = -2 * (k1 + k2) := by
-          rw [← Int.mul_add 2 k1 k2, ← Int.neg_mul]
-  exact Int.dvd_iff_emod_eq_zero.mp ⟨-(k1 + k2), by
-    have hneg : 2 * -(k1 + k2) = -2 * (k1 + k2) := by rw [Int.mul_neg, Int.neg_mul]
-    exact s.trans hneg.symm⟩
-
-private theorem diff_index_pair {M : Mat14}
-    (hM2 : ∀ u v, (M u v - M (compIdx u) (compIdx v)) % 2 = 0)
+private theorem delta_gamma_mod4 {X Y : Mat14}
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY1 : ∀ u v, Y u v = - Y v u)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
     (p q : Idx) :
-    (M (compIdx p) (compIdx q) - M (compIdx p) q) % 2 = 0 := by
-  have h1 := hM2 p q
-  have h2 := hM2 (compIdx p) q
-  simp only [compIdx_compIdx] at h2
-  obtain ⟨k1, hk1⟩ := Int.dvd_iff_emod_eq_zero.mpr h1
-  obtain ⟨k2, hk2⟩ := Int.dvd_iff_emod_eq_zero.mpr h2
-  exact Int.dvd_iff_emod_eq_zero.mp ⟨-(k1 + k2), by
-    have s : M (compIdx p) (compIdx q) - M (compIdx p) q = -((M p q - M (compIdx p) (compIdx q)) + (M (compIdx p) q - M p (compIdx q))) := by
-      simp only [Int.sub_eq_add_neg, Int.neg_add, Int.neg_neg]
-      ac_rfl
-    rw [s, hk1, hk2, ← Int.mul_add, ← Int.neg_mul]
-    exact (Int.mul_neg 2 (k1 + k2)).symm⟩
+    ((X p q - X (compIdx p) (compIdx q)) * (Y q (compIdx p) - Y p (compIdx q))) % 4 = 0 := by
+  rcases Int.dvd_iff_emod_eq_zero.mpr (hX2 p q) with ⟨k, hk⟩
+  have hy := hY2 q (compIdx p)
+  rw [compIdx_compIdx, hY1 (compIdx q) p] at hy
+  rcases Int.dvd_iff_emod_eq_zero.mpr hy with ⟨m, hm⟩
+  rcases (⟨m - Y p (compIdx q), rfl⟩ : ∃ t : Int, t = m - Y p (compIdx q)) with ⟨t, ht⟩
+  have hGamma : Y q (compIdx p) - Y p (compIdx q) = 2 * t := by omega
+  exact Int.dvd_iff_emod_eq_zero.mp ⟨k * t, by
+    calc (X p q - X (compIdx p) (compIdx q)) * (Y q (compIdx p) - Y p (compIdx q))
+        = (2 * k) * (2 * t) := by rw [hk, hGamma]
+      _ = 2 * (k * (2 * t)) := Int.mul_assoc 2 k (2 * t)
+      _ = 2 * ((2 * t) * k) := by rw [Int.mul_comm k (2 * t)]
+      _ = 2 * (2 * (t * k)) := by rw [Int.mul_assoc 2 t k]
+      _ = (2 * 2) * (t * k) := (Int.mul_assoc 2 2 (t * k)).symm
+      _ = 4 * (k * t) := by rw [Int.mul_comm t k]; rfl⟩
 
 
 end Cl40GenCheck
