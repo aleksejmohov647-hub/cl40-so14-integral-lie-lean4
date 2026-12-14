@@ -335,4 +335,51 @@ theorem matComm_skew (X Y : Mat14)
   have h12 := hterm i12; have h13 := hterm i13
   omega
 
+theorem matMul_compIdx_symm (X Y : Mat14)
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
+    (u v : Idx) :
+    (matMul X Y u v - matMul X Y (compIdx u) (compIdx v)) % 2 = 0 := by
+  simp only [matMul, sum14]
+  have hterm : ∀ k : Idx,
+      (X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by
+    intro k
+    have hx := hX2 u k
+    have hy := hY2 k v
+    have hsplit : X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) =
+        (X u k - X (compIdx u) (compIdx k)) * Y k v +
+        X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v)) := by
+      rw [Int.sub_mul, Int.mul_sub]
+      omega
+    rw [hsplit]
+    have h1 : ((X u k - X (compIdx u) (compIdx k)) * Y k v) % 2 = 0 := by
+      rw [Int.mul_comm]
+      exact mul_emod_eq_zero _ _ 2 hx
+    have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
+      mul_emod_eq_zero _ _ 2 hy
+    omega
+  have hc0 : compIdx i0 = i13 := by decide
+  have hc1 : compIdx i1 = i12 := by decide
+  have hc2 : compIdx i2 = i11 := by decide
+  have hc3 : compIdx i3 = i10 := by decide
+  have hc4 : compIdx i4 = i9 := by decide
+  have hc5 : compIdx i5 = i8 := by decide
+  have hc6 : compIdx i6 = i7 := by decide
+  have hc7 : compIdx i7 = i6 := by decide
+  have hc8 : compIdx i8 = i5 := by decide
+  have hc9 : compIdx i9 = i4 := by decide
+  have hc10 : compIdx i10 = i3 := by decide
+  have hc11 : compIdx i11 = i2 := by decide
+  have hc12 : compIdx i12 = i1 := by decide
+  have hc13 : compIdx i13 = i0 := by decide
+  have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
+  have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
+  have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
+  have h12 := hterm i12; have h13 := hterm i13
+  rw [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13]
+    at h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+  omega
+
 end Cl40GenCheck
+
+
