@@ -518,5 +518,41 @@ private theorem comm_anti_mod2 {X Y : Mat14}
   have m2 : Y u k * X k (compIdx u) = X k (compIdx u) * Y u k := Int.mul_comm _ _
   simp only [Int.sub_mul, Int.mul_sub, Int.neg_mul, Int.mul_neg, h2r, h2l, m1, m2]
   omega
+private theorem mul_mod4_even_diff (a da b db : Int) :
+    ((a + 2 * da) * (b + 2 * db) - a * b) % 4 = (2 * (a * db + da * b)) % 4 := by
+  have h : (a + 2 * da) * (b + 2 * db) - a * b =
+      2 * (a * db + da * b) + 4 * (da * db) := by
+    simp only [Int.add_mul, Int.mul_add]
+    have h1 : a * (2 * db) = 2 * (a * db) := by
+      rw [← Int.mul_assoc, Int.mul_comm a 2, Int.mul_assoc]
+    have h2 : (2 * da) * b = 2 * (da * b) := Int.mul_assoc 2 da b
+    have h3 : (2 * da) * (2 * db) = 4 * (da * db) := by
+      rw [Int.mul_assoc 2 da (2 * db), ← Int.mul_assoc da 2 db, Int.mul_comm da 2,
+          Int.mul_assoc 2 da db, ← Int.mul_assoc 2 2 (da * db)]
+      rfl
+    rw [h1, h2, h3]
+    omega
+  rw [h]
+  omega
+
+private theorem pair_swap_mod4 (a da b db c dc d dd : Int) :
+    (((a + 2 * da) * (b + 2 * db) - (c + 2 * dc) * (d + 2 * dd)) +
+     ((c + 2 * dc) * (d + 2 * dd) - (a + 2 * da) * (b + 2 * db))) % 4 = 0 := by
+  omega
+
+private theorem sum14_pair_mod4 (f : Idx → Int)
+    (hp : ∀ k : Idx, (f k + f (compIdx k)) % 4 = 0) :
+    sum14 f % 4 = 0 := by
+  have hdup : 2 * sum14 f = sum14 f + sum14 f := by omega
+  have hre : sum14 f + sum14 f = sum14 (fun k => f k + f (compIdx k)) := by
+    rw [sum14_compIdx]
+    exact sum14_add f (fun k => f (compIdx k))
+  have h0 : sum14 (fun k => f k + f (compIdx k)) % 4 = 0 := by
+    apply sum14_mod4_zero
+    intro k
+    exact hp k
+  obtain ⟨q, hq⟩ : ∃ q, sum14 (fun k => f k + f (compIdx k)) = 4 * q :=
+    Int.dvd_iff_emod_eq_zero.mpr h0
+  omega
 
 end Cl40GenCheck
