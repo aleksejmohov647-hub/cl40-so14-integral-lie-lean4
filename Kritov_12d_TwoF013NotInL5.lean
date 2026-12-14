@@ -189,22 +189,26 @@ theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
     Invariant9 (matSmul c X) := by
   rcases hX with ⟨hX1, hX2, hX3, hX4⟩
   refine ⟨fun i j => by
-            have := hX1 i j
+            have h1 := hX1 i j
             simp only [matSmul]
-            rw [this, Int.mul_neg],
+            rw [h1, Int.mul_neg],
           fun u v => by
             have h2 := hX2 u v
             simp only [matSmul, ← Int.mul_sub]
-            exact Int.dvd_iff_emod_eq_zero.mp (Int.dvd_mul_of_dvd_right (Int.dvd_iff_emod_eq_zero.mpr h2) c),
+            exact Int.dvd_iff_emod_eq_zero.mp
+              (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr h2)),
           fun u => by
             have h3 := hX3 u
             simp only [matSmul]
-            exact Int.dvd_iff_emod_eq_zero.mp (Int.dvd_mul_of_dvd_right (Int.dvd_iff_emod_eq_zero.mpr h3) c),
+            exact Int.dvd_iff_emod_eq_zero.mp
+              (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr h3)),
           ?_⟩
   have hsum : tau (matSmul c X) = c * tau X := by
-    simp only [tau, matSmul, Int.mul_add]
+    simp only [tau, matSmul, ← Int.mul_add]
   rw [hsum]
-  exact Int.dvd_iff_emod_eq_zero.mp (Int.dvd_mul_of_dvd_right (Int.dvd_iff_emod_eq_zero.mpr hX4) c)
+  exact Int.dvd_iff_emod_eq_zero.mp
+    (Int.dvd_mul_of_dvd_right c (Int.dvd_iff_emod_eq_zero.mpr hX4))
+
 
 
 end Cl40GenCheck
