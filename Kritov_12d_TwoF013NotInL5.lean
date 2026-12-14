@@ -310,47 +310,74 @@ theorem matMul_compIdx_symm (X Y : Mat14)
         a * c7 + a * c8 + a * c9 + a * c10 + a * c11 + a * c12 + a * c13 := by
       simp only [Int.mul_add]
     rw [← hd, hc, Int.mul_one]
-  have hf0 := hf_expand (compIdx i0); have hf1 := hf_expand (compIdx i1)
-  have hf2 := hf_expand (compIdx i2); have hf3 := hf_expand (compIdx i3)
-  have hf4 := hf_expand (compIdx i4); have hf5 := hf_expand (compIdx i5)
-  have hf6 := hf_expand (compIdx i6); have hf7 := hf_expand (compIdx i7)
-  have hf8 := hf_expand (compIdx i8); have hf9 := hf_expand (compIdx i9)
-  have hf10 := hf_expand (compIdx i10); have hf11 := hf_expand (compIdx i11)
-  have hf12 := hf_expand (compIdx i12); have hf13 := hf_expand (compIdx i13)
-  have hs0 := hfactor (f i0) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i0)
-  have hs1 := hfactor (f i1) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i1)
-  have hs2 := hfactor (f i2) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i2)
-  have hs3 := hfactor (f i3) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i3)
-  have hs4 := hfactor (f i4) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i4)
-  have hs5 := hfactor (f i5) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i5)
-  have hs6 := hfactor (f i6) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i6)
-  have hs7 := hfactor (f i7) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i7)
-  have hs8 := hfactor (f i8) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i8)
-  have hs9 := hfactor (f i9) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i9)
-  have hs10 := hfactor (f i10) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i10)
-  have hs11 := hfactor (f i11) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i11)
-  have hs12 := hfactor (f i12) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i12)
-  have hs13 := hfactor (f i13) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcol i13)
-  have hsum2 :
-      f i0 + f i1 + f i2 + f i3 + f i4 + f i5 + f i6 +
-      f i7 + f i8 + f i9 + f i10 + f i11 + f i12 + f i13 =
-      f (compIdx i0) + f (compIdx i1) + f (compIdx i2) + f (compIdx i3) +
-      f (compIdx i4) + f (compIdx i5) + f (compIdx i6) + f (compIdx i7) +
-      f (compIdx i8) + f (compIdx i9) + f (compIdx i10) + f (compIdx i11) +
-      f (compIdx i12) + f (compIdx i13) := by
+/-! ### Part 4b-2: 2 * F013 fails Invariant9 & skew-symmetry of Lie bracket -/
+
+theorem two_F013_not_inv9 : ¬ Invariant9 (matSmul 2 F013) := by
+  intro ⟨_, _, _, htau⟩
+  revert htau
+  decide
+
+theorem matComm_skew (X Y : Mat14)
+    (hX : ∀ i j, X i j = -X j i) (hY : ∀ i j, Y i j = -Y j i) :
+    ∀ i j, matComm X Y i j = -matComm X Y j i := by
+  intro i j
+  simp only [matComm, matSub, matMul, sum14]
+  have hterm : ∀ k : Idx,
+      X i k * Y k j - Y i k * X k j = -(X j k * Y k i - Y j k * X k i) := by
+    intro k
+    rw [hX i k, hY k j, hY i k, hX k j]
+    simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+    rw [Int.mul_comm (X k i) (Y j k), Int.mul_comm (Y k i) (X j k)]
     omega
-  change (X u i0 * Y i0 v + X u i1 * Y i1 v + X u i2 * Y i2 v + X u i3 * Y i3 v +
-      X u i4 * Y i4 v + X u i5 * Y i5 v + X u i6 * Y i6 v + X u i7 * Y i7 v +
-      X u i8 * Y i8 v + X u i9 * Y i9 v + X u i10 * Y i10 v + X u i11 * Y i11 v +
-      X u i12 * Y i12 v + X u i13 * Y i13 v -
-      (f i0 + f i1 + f i2 + f i3 + f i4 + f i5 + f i6 +
-       f i7 + f i8 + f i9 + f i10 + f i11 + f i12 + f i13)) % 2 = 0
-  rw [hsum2]
-  dsimp only [f]
   have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
   have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
   have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
   have h12 := hterm i12; have h13 := hterm i13
+  omega
+
+theorem matMul_compIdx_symm (X Y : Mat14)
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
+    (u v : Idx) :
+    (matMul X Y u v - matMul X Y (compIdx u) (compIdx v)) % 2 = 0 := by
+  simp only [matMul, sum14]
+  have hterm : ∀ k : Idx,
+      (X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v)) % 2 = 0 := by
+    intro k
+    have hx := hX2 u k
+    have hy := hY2 k v
+    have hsplit : X u k * Y k v - X (compIdx u) (compIdx k) * Y (compIdx k) (compIdx v) =
+        (X u k - X (compIdx u) (compIdx k)) * Y k v +
+        X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v)) := by
+      rw [Int.sub_mul, Int.mul_sub]
+      omega
+    rw [hsplit]
+    have h1 : ((X u k - X (compIdx u) (compIdx k)) * Y k v) % 2 = 0 := by
+      rw [Int.mul_comm]
+      exact mul_emod_eq_zero _ _ 2 hx
+    have h2 : (X (compIdx u) (compIdx k) * (Y k v - Y (compIdx k) (compIdx v))) % 2 = 0 :=
+      mul_emod_eq_zero _ _ 2 hy
+    omega
+  have hc0 : compIdx i0 = i13 := by decide
+  have hc1 : compIdx i1 = i12 := by decide
+  have hc2 : compIdx i2 = i11 := by decide
+  have hc3 : compIdx i3 = i10 := by decide
+  have hc4 : compIdx i4 = i9 := by decide
+  have hc5 : compIdx i5 = i8 := by decide
+  have hc6 : compIdx i6 = i7 := by decide
+  have hc7 : compIdx i7 = i6 := by decide
+  have hc8 : compIdx i8 = i5 := by decide
+  have hc9 : compIdx i9 = i4 := by decide
+  have hc10 : compIdx i10 = i3 := by decide
+  have hc11 : compIdx i11 = i2 := by decide
+  have hc12 : compIdx i12 = i1 := by decide
+  have hc13 : compIdx i13 = i0 := by decide
+  have h0 := hterm i0; have h1 := hterm i1; have h2 := hterm i2; have h3 := hterm i3
+  have h4 := hterm i4; have h5 := hterm i5; have h6 := hterm i6; have h7 := hterm i7
+  have h8 := hterm i8; have h9 := hterm i9; have h10 := hterm i10; have h11 := hterm i11
+  have h12 := hterm i12; have h13 := hterm i13
+  rw [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13]
+    at h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
   omega
 
 end Cl40GenCheck
