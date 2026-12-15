@@ -115,7 +115,6 @@ theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠
   all_goals simp_all [fin_beq_false, b2i]
   all_goals omega
 
-end EvenClifford01a
 
 
 end EvenClifford01a
