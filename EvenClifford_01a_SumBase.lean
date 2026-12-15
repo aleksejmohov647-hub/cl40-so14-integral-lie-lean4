@@ -411,18 +411,18 @@ theorem F_antidiag_zero (m : Nat) (u v : Fin (2 * m)) (hvcu : v ≠ comp u)
     (k : Nat) (hk : k < 2 * m) :
     F u v ⟨k, hk⟩ ⟨2 * m - 1 - k, by omega⟩ = 0 := by
   unfold F
-  have h1 : ((u == (⟨k, hk⟩ : Fin (2 * m))) && (v == ⟨2 * m - 1 - k, by omega⟩)) = false := by
+  have h1 : b2i ((u != v) && (u == (⟨k, hk⟩ : Fin (2 * m))) && (v == ⟨2 * m - 1 - k, by omega⟩)) = 0 := by
     by_cases hu : u = ⟨k, hk⟩
     · have hv : v ≠ ⟨2 * m - 1 - k, by omega⟩ := by
         intro h; apply hvcu; rw [hu, h]; ext; simp [comp]; omega
-      rw [fin_beq_false hv]; cases (u == (⟨k, hk⟩ : Fin (2 * m))) <;> rfl
-    · rw [fin_beq_false hu]; rfl
-  have h2 : ((v == (⟨k, hk⟩ : Fin (2 * m))) && (u == ⟨2 * m - 1 - k, by omega⟩)) = false := by
+      rw [fin_beq_false hv, bool_and_false]
+    · rw [fin_beq_false hu, bool_and_false]; rfl
+  have h2 : b2i ((u != v) && (v == (⟨k, hk⟩ : Fin (2 * m))) && (u == ⟨2 * m - 1 - k, by omega⟩)) = 0 := by
     by_cases hv : v = ⟨k, hk⟩
     · have hu : u ≠ ⟨2 * m - 1 - k, by omega⟩ := by
         intro h; apply hvcu; rw [hv, h]; ext; simp [comp]; omega
-      rw [fin_beq_false hu]; cases (v == (⟨k, hk⟩ : Fin (2 * m))) <;> rfl
-    · rw [fin_beq_false hv]; rfl
-  rw [Bool.and_assoc, h1, bool_and_false, Bool.and_assoc, h2, bool_and_false]; rfl
+      rw [fin_beq_false hu, bool_and_false]
+    · rw [fin_beq_false hv, bool_and_false]; rfl
+  rw [h1, h2]; rfl
 
 end EvenClifford01a
