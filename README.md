@@ -1,7 +1,5 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
 
-# Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
-
 [![Lean 4 Verification](https://github.com)](https://github.com)
 
 > [!TIP]
