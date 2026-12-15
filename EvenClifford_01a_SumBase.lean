@@ -1055,15 +1055,17 @@ theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
     (bracket_isSkew hAsP hBsP) (bracket_isSkew hAsM hBsM) hP1 hP2_one
   have ⟨hM_s, hM_p⟩ := skew_and_parity_add
     (bracket_isSkew hAsP hBsM) (bracket_isSkew hAsM hBsP) hM1 hM2
+  have hskew_mat : bracket Am Bp = matSmul (-1) (bracket Bp Am) := by
+    funext i j; unfold bracket matSub matSmul; dsimp only; omega
   refine ⟨matAdd (bracket Ap Bp) (bracket Am Bm),
           matAdd (bracket Ap Bm) (bracket Am Bp),
           hbilin, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
   · unfold matAdd
     have h1 := bracket_antidiag_opp Ap Bm u hAsP hBsM hApP hBpM
     have h2 : bracket Am Bp u (comp u) = - 2 * matMul Bp Am u (comp u) := by
-      have hskew := bracket_isSkew hAsM hBsP (comp u) u
       have hopp := bracket_antidiag_opp Bp Am u hBsP hAsM hBpP hApM
-      have hpar := hM2 u (comp u); rw [comp_comp u] at hpar
+      have hneg : bracket Am Bp u (comp u) = - bracket Bp Am u (comp u) := by
+        rw [hskew_mat]; unfold matSmul; dsimp only; omega
       omega
     omega
   · unfold TauMod4M at *
@@ -1071,11 +1073,50 @@ theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
     have ht1 : TauMod4M m (bracket Ap Bm) := tauM_bracket_opp_mod4 m Ap Bm hAsP hBsM hApP hBpM
     have ht2 : TauMod4M m (bracket Am Bp) := by
       have hopp : TauMod4M m (bracket Bp Am) := tauM_bracket_opp_mod4 m Bp Am hBsP hAsM hBpP hApM
-      have hskew_mat : bracket Am Bp = matSmul (-1) (bracket Bp Am) := by
-        funext i j; unfold bracket matSub matSmul; omega
       unfold TauMod4M at hopp ⊢
       rw [hskew_mat, tauM_smul]; omega
     unfold TauMod4M at ht1 ht2; omega
+
+/-- Связь базисного элемента `F_{0, 2m - 1}` с матрицей `K0 m`. -/
+theorem F_zero_last_eq_K0 (m : Nat) (hm : 1 ≤ m) :
+    F (⟨0, by omega⟩ : Fin (2 * m)) ⟨2 * m - 1, by omega⟩ = K0 m := by
+  funext i j
+  unfold F K0 b2i
+  have hne : (⟨0, by omega⟩ : Fin (2 * m)) ≠ ⟨2 * m - 1, by omega⟩ := by
+    intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
+  rw [fin_bne_true hne]
+  by_cases hi0 : i.val = 0 <;> by_cases hjL : j.val = 2 * m - 1 <;>
+    by_cases hiL : i.val = 2 * m - 1 <;> by_cases hj0 : j.val = 0
+  all_goals try (
+    have h0i : ((⟨0, by omega⟩ : Fin (2 * m)) == i) = true := fin_beq_true (Fin.ext hi0.symm)
+    try rw [h0i])
+  all_goals try (
+    have h0i' : ((⟨0, by omega⟩ : Fin (2 * m)) == i) = false :=
+      fin_beq_false (fun h => hi0 (congrArg Fin.val h).symm)
+    try rw [h0i'])
+  all_goals try (
+    have hLj : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == j) = true := fin_beq_true (Fin.ext hjL.symm)
+    try rw [hLj])
+  all_goals try (
+    have hLj' : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == j) = false :=
+      fin_beq_false (fun h => hjL (congrArg Fin.val h).symm)
+    try rw [hLj'])
+  all_goals try (
+    have hLi : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == i) = true := fin_beq_true (Fin.ext hiL.symm)
+    try rw [hLi])
+  all_goals try (
+    have hLi' : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == i) = false :=
+      fin_beq_false (fun h => hiL (congrArg Fin.val h).symm)
+    try rw [hLi'])
+  all_goals try (
+    have h0j : ((⟨0, by omega⟩ : Fin (2 * m)) == j) = true := fin_beq_true (Fin.ext hj0.symm)
+    try rw [h0j])
+  all_goals try (
+    have h0j' : ((⟨0, by omega⟩ : Fin (2 * m)) == j) = false :=
+      fin_beq_false (fun h => hj0 (congrArg Fin.val h).symm)
+    try rw [h0j'])
+  all_goals simp_all
+  all_goals omega
 
 /-- Итоговый сертификат для произвольной чётной размерности `2 * m` (`m ≥ 1`):
     ни одна матрица `X`, удовлетворяющая инварианту `InLatticeInv m` (в частности, ни один
@@ -1086,8 +1127,7 @@ theorem two_K0_not_in_lattice_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
     X ≠ matSmul 2 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) := by
   intro heq
   have hMod4 : TauMod4M m X := tauMod4M_of_inLatticeInv m X hInv
-  rw [heq] at hMod4
-  exact two_K0_not_TauMod4M m hm hMod4
+  rw [heq, F_zero_last_eq_K0 m hm] at hMod4
+  exact two_K0_fails_tauM m hm hMod4
 
 end EvenClifford01a
-
