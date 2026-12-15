@@ -742,8 +742,8 @@ theorem matMul_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
     · rename_i hk1 hk2
       have hcomp : comp ⟨k, hk2⟩ = ⟨N - 1 - k, hk1⟩ := by ext; simp [comp]
       rw [hcomp]
-    · omega
-    · omega
+    · exfalso; omega
+    · exfalso; omega
     · rfl
   change sumNat N f = _
   rw [hrev, sumNat_mul_comp σA σB A B i j hAp hBp N]
@@ -758,3 +758,4 @@ theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
   rw [h1, h2, Int.mul_comm σB σA, Int.mul_sub]
 
 end EvenClifford01a
+
