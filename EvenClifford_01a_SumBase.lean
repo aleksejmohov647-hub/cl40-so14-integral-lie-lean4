@@ -76,14 +76,14 @@ theorem F_skew {N : Nat} (u v i j : Fin N) : F u v j i = - F u v i j := by
     all_goals try (subst hvj)
     all_goals try (subst huj)
     all_goals try (subst hvi)
-    all_goals simp_all [fin_beq_true, fin_beq_false, bool_and_false, b2i]
+    all_goals simp_all [fin_beq_false, b2i]
 
 theorem matMul_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     matMul (F a b) (F b c) i j = b2i ((a == i) && (c == j)) := by
   unfold matMul
   have hsingle : sumNat N (fun m => if hm : m < N then F a b i ⟨m, hm⟩ * F b c ⟨m, hm⟩ j else 0) =
       (if hm : b.val < N then F a b i ⟨b.val, hm⟩ * F b c ⟨b.val, hm⟩ j else 0) := by
-    apply sumNat_single N b.val _ b.isLt; intro m hm hmb; rw [dif_pos hm]
+    apply sumNat_single N b.val _ b.isLt; intro m hm hmb; rw [dite_eq_left hm]
     have hmb_fin : b ≠ ⟨m, hm⟩ := fun h => hmb (congrArg Fin.val h).symm
     by_cases ham : a = ⟨m, hm⟩
     · have h2 : F b c ⟨m, hm⟩ j = 0 := by
@@ -92,7 +92,7 @@ theorem matMul_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ 
     · have h1 : F a b i ⟨m, hm⟩ = 0 := by
         unfold F; rw [fin_bne_true hab, fin_beq_false ham, fin_beq_false hmb_fin, bool_and_false, bool_and_false]; rfl
       rw [h1, Int.zero_mul]
-  rw [hsingle, dif_pos b.isLt]
+  rw [hsingle, dite_eq_left b.isLt, Fin.eta b]
   unfold F; rw [fin_bne_true hab, fin_bne_true hbc, fin_beq_true rfl, fin_beq_true rfl,
                   fin_beq_false hab, fin_beq_false (Ne.symm hbc), bool_and_false]
   cases (a == i) <;> cases (c == j) <;> rfl
@@ -102,7 +102,7 @@ theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠
   unfold bracket matSub
   have hrev : matMul (F b c) (F a b) i j = matMul (F a b) (F b c) j i := by
     unfold matMul; apply sumNat_congr; intro m hm
-    rw [dif_pos hm, dif_pos hm, F_skew b c i ⟨m, hm⟩, F_skew a b ⟨m, hm⟩ j, Int.neg_mul_neg, Int.mul_comm]
+    rw [dite_eq_left hm, dite_eq_left hm, F_skew b c i ⟨m, hm⟩, F_skew a b ⟨m, hm⟩ j, Int.neg_mul_neg, Int.mul_comm]
   rw [hrev, matMul_F_adj a b c i j hab hbc hac, matMul_F_adj a b c j i hab hbc hac]
   unfold F; rw [fin_bne_true hac]
   by_cases hai : a = i <;> by_cases hcj : c = j <;> by_cases hci : c = i <;> by_cases haj : a = j
@@ -110,9 +110,8 @@ theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠
   all_goals try (subst hcj)
   all_goals try (subst hci)
   all_goals try (subst haj)
-  all_goals simp_all [fin_beq_true, fin_beq_false, bool_and_false, b2i]
+  all_goals simp_all [fin_beq_false, b2i]
   all_goals omega
-
 
 
 end EvenClifford01a
