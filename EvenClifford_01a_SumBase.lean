@@ -612,6 +612,16 @@ theorem inLatticeInv_H_minus (m : Nat) (x y : Fin (2 * m)) (hycx : y ≠ comp x)
         rw [hcomp, H_antidiag_zero (-1) x y hycx ⟨k, hk⟩]; rfl
       · rfl
 
+/-- Кососимметричность и отражательная чётность сохраняются при сложении матриц. -/
+theorem skew_and_parity_add {N : Nat} {σ : Int} {A B : Mat N}
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity σ A) (hBp : HasCompParity σ B) :
+    IsSkew (matAdd A B) ∧ HasCompParity σ (matAdd A B) := by
+  refine ⟨fun i j => ?_, fun i j => ?_⟩
+  · unfold matAdd; rw [hAs i j, hBs i j]; omega
+  · unfold matAdd; rw [hAp i j, hBp i j, Int.mul_add]
+
 end EvenClifford01a
+
 
 
