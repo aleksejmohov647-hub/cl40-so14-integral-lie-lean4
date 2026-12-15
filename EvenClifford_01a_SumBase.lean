@@ -116,7 +116,6 @@ theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠
   all_goals omega
 
 
-
 theorem bracket_F_disjoint {N : Nat} (a b c d i j : Fin N)
     (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
     bracket (F a b) (F c d) i j = 0 := by
@@ -126,7 +125,7 @@ theorem bracket_F_disjoint {N : Nat} (a b c d i j : Fin N)
     intro r; induction r with
     | zero => rfl
     | succ m ih =>
-      unfold sumNat; rw [ih, Int.zero_add]; split
+      unfold sumNat; rw [ih, Int.zero_add]; dsimp only; split
       · rename_i hm
         by_cases hmu : ⟨m, hm⟩ = u
         · have h2 : F p q ⟨m, hm⟩ j = 0 := by
@@ -151,12 +150,12 @@ theorem bracket_add_left {N : Nat} (A B C : Mat N) (i j : Fin N) :
   have h1 : sumNat N (fun k => if hk : k < N then (A i ⟨k, hk⟩ + B i ⟨k, hk⟩) * C ⟨k, hk⟩ j else 0) =
             sumNat N (fun k => (if hk : k < N then A i ⟨k, hk⟩ * C ⟨k, hk⟩ j else 0) +
                                (if hk : k < N then B i ⟨k, hk⟩ * C ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.add_mul]
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.add_mul]
   have h2 : sumNat N (fun k => if hk : k < N then C i ⟨k, hk⟩ * (A ⟨k, hk⟩ j + B ⟨k, hk⟩ j) else 0) =
             sumNat N (fun k => (if hk : k < N then C i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0) +
                                (if hk : k < N then C i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.mul_add]
-  rw [h1, h2, sumNat_add, sumNat_add]; dsimp only; omega
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.mul_add]
+  rw [h1, h2, sumNat_add, sumNat_add]; omega
 
 theorem bracket_add_right {N : Nat} (A B C : Mat N) (i j : Fin N) :
     bracket A (matAdd B C) i j = bracket A B i j + bracket A C i j := by
@@ -164,65 +163,68 @@ theorem bracket_add_right {N : Nat} (A B C : Mat N) (i j : Fin N) :
   have h1 : sumNat N (fun k => if hk : k < N then A i ⟨k, hk⟩ * (B ⟨k, hk⟩ j + C ⟨k, hk⟩ j) else 0) =
             sumNat N (fun k => (if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0) +
                                (if hk : k < N then A i ⟨k, hk⟩ * C ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.mul_add]
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.mul_add]
   have h2 : sumNat N (fun k => if hk : k < N then (B i ⟨k, hk⟩ + C i ⟨k, hk⟩) * A ⟨k, hk⟩ j else 0) =
             sumNat N (fun k => (if hk : k < N then B i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0) +
                                (if hk : k < N then C i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.add_mul]
-  rw [h1, h2, sumNat_add, sumNat_add]; dsimp only; omega
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm, Int.add_mul]
+  rw [h1, h2, sumNat_add, sumNat_add]; omega
 
 theorem bracket_smul_left {N : Nat} (c : Int) (A B : Mat N) (i j : Fin N) :
     bracket (matSmul c A) B i j = c * bracket A B i j := by
   unfold bracket matSub matSmul matMul
   have h1 : sumNat N (fun k => if hk : k < N then (c * A i ⟨k, hk⟩) * B ⟨k, hk⟩ j else 0) =
             sumNat N (fun k => c * (if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, Int.mul_assoc]
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, Int.mul_assoc]
   have h2 : sumNat N (fun k => if hk : k < N then B i ⟨k, hk⟩ * (c * A ⟨k, hk⟩ j) else 0) =
             sumNat N (fun k => c * (if hk : k < N then B i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only
+    apply sumNat_congr; intro m hm
     rw [dite_eq_left hm, dite_eq_left hm, ← Int.mul_assoc, Int.mul_comm (B i ⟨m, hm⟩) c, Int.mul_assoc]
-  rw [h1, h2, sumNat_smul, sumNat_smul]; dsimp only; rw [Int.mul_sub]
+  rw [h1, h2, sumNat_smul, sumNat_smul, Int.mul_sub]
 
 theorem bracket_smul_right {N : Nat} (c : Int) (A B : Mat N) (i j : Fin N) :
     bracket A (matSmul c B) i j = c * bracket A B i j := by
   unfold bracket matSub matSmul matMul
   have h1 : sumNat N (fun k => if hk : k < N then A i ⟨k, hk⟩ * (c * B ⟨k, hk⟩ j) else 0) =
             sumNat N (fun k => c * (if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only
+    apply sumNat_congr; intro m hm
     rw [dite_eq_left hm, dite_eq_left hm, ← Int.mul_assoc, Int.mul_comm (A i ⟨m, hm⟩) c, Int.mul_assoc]
   have h2 : sumNat N (fun k => if hk : k < N then (c * B i ⟨k, hk⟩) * A ⟨k, hk⟩ j else 0) =
             sumNat N (fun k => c * (if hk : k < N then B i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0)) := by
-    apply sumNat_congr; intro m hm; dsimp only; rw [dite_eq_left hm, dite_eq_left hm, Int.mul_assoc]
-  rw [h1, h2, sumNat_smul, sumNat_smul]; dsimp only; rw [Int.mul_sub]
+    apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, Int.mul_assoc]
+  rw [h1, h2, sumNat_smul, sumNat_smul, Int.mul_sub]
 
 def comp {N : Nat} (x : Fin N) : Fin N := ⟨N - 1 - x.val, by omega⟩
 theorem comp_comp {N : Nat} (x : Fin N) : comp (comp x) = x := by ext; simp [comp]; omega
 theorem comp_inj {N : Nat} {x y : Fin N} (h : comp x = comp y) : x = y := by
   have := congrArg comp h; rwa [comp_comp, comp_comp] at this
+theorem comp_ne_self {N : Nat} (hEven : N % 2 = 0) (x : Fin N) : comp x ≠ x := by
+  intro h; have hv := congrArg Fin.val h; simp [comp] at hv; omega
 
 def H {N : Nat} (s : Int) (x y : Fin N) : Mat N := matAdd (F x y) (matSmul s (F (comp x) (comp y)))
 
-theorem bracket_H_path {N : Nat} (s t : Int) (x y z : Fin N)
+theorem bracket_H_path {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y z : Fin N)
     (hxy : x ≠ y) (hxyc : x ≠ comp y) (hyz : y ≠ z) (hyzc : y ≠ comp z) (hxz : x ≠ z) (hxzc : x ≠ comp z) (i j : Fin N) :
     bracket (H s x y) (H t y z) i j = H (s * t) x z i j := by
   have hcxy : comp x ≠ comp y := fun h => hxy (comp_inj h)
   have hcyz : comp y ≠ comp z := fun h => hyz (comp_inj h)
   have hcxz : comp x ≠ comp z := fun h => hxz (comp_inj h)
-  have hxy_c : comp x ≠ y := fun h => hxyc (by rw [← comp_comp y, ← h])
-  have hyz_c : comp y ≠ z := fun h => hyzc (by rw [← comp_comp z, ← h])
-  have hxz_c : comp x ≠ z := fun h => hxzc (by rw [← comp_comp z, ← h])
+  have hxy_c : comp x ≠ y := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'.symm
+  have hxz_c : comp x ≠ z := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxzc h'.symm
+  have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
   unfold H
   rw [bracket_add_left, bracket_add_right, bracket_add_right,
       bracket_smul_right, bracket_smul_left, bracket_smul_left, bracket_smul_right,
       bracket_F_adj x y z i j hxy hyz hxz,
-      bracket_F_disjoint x y (comp y) (comp z) i j hxyc hxzc hyz_c hyzc,
-      bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hyz hyzc,
+      bracket_F_disjoint x y (comp y) (comp z) i j hxyc hxzc hy_cy hyzc,
+      bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hy_cy.symm hyzc,
       bracket_F_adj (comp x) (comp y) (comp z) i j hcxy hcyz hcxz]
-  unfold matAdd matSmul; dsimp only; omega
+  unfold matAdd matSmul; omega
 
 theorem H_plus_add_H_minus {N : Nat} (x y i j : Fin N) :
     matAdd (H 1 x y) (H (-1) x y) i j = matSmul 2 (F x y) i j := by
-  unfold H matAdd matSmul; dsimp only; omega
+  unfold H matAdd matSmul; omega
 
 end EvenClifford01a
-
