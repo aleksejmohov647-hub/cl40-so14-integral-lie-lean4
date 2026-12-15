@@ -27,8 +27,19 @@ Mathematical Scope
 Local Build & Automated Verification
 
 Every commit is automatically checked via GitHub Actions using the standalone lean compiler with strict zero-sorry and zero-axiom enforcement. To verify locally:
+
 lean EvenClifford_01a_SumBase.lean
-lean -o Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
-lean -o Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
+
+lean -o 
+
+Kritov_11_IntegralLatticeCl40.olean
+
+Kritov_11_IntegralLatticeCl40.lean
+
+lean -o Kritov_12d_TwoF013NotInL5.olean 
+
+Kritov_12d_TwoF013NotInL5.lean
+
 LEAN_PATH=. lean Cl40_Exact_F013.lean
+
 LEAN_PATH=. lean Cl40_Tree256.lean
