@@ -916,6 +916,7 @@ theorem double_sumNat_parity (g : Nat → Nat → Int) (r : Nat) :
           rw [ihj, hsym j k]
       rw [hcol_aux k]
       omega
+
 /-- Разбиение суммы на отрезке `[0, 2 * m)` на верхнюю половину `[0, m)`
     и отражённую нижнюю половину `2 * m - 1 - v` (`v < m`). -/
 theorem sumNat_two_mul_split (f : Nat → Int) (m : Nat) :
@@ -926,15 +927,22 @@ theorem sumNat_two_mul_split (f : Nat → Int) (m : Nat) :
     | succ k ih =>
       have h1 : a + (k + 1) = (a + k) + 1 := by omega
       rw [h1]; simp only [sumNat]; rw [ih]; omega
+  have hcongr : ∀ {g₁ g₂ : Nat → Int} {n : Nat},
+      (∀ v, v < n → g₁ v = g₂ v) → sumNat n g₁ = sumNat n g₂ := by
+    intro g₁ g₂ n
+    induction n with
+    | zero => intro _; rfl
+    | succ k ih =>
+      intro h
+      simp only [sumNat]
+      rw [ih (fun i hi => h i (by omega)), h k (by omega)]
   have h2m : 2 * m = m + m := by omega
   rw [h2m, hadd m m]
   congr 1
   rw [← sumNat_rev (fun v => f (m + v)) m]
-  congr 1; funext v
-  exact congrArg f (by omega)
+  exact hcongr (fun v hv => congrArg f (by omega))
 
 end EvenClifford01a
-
 
 
 
