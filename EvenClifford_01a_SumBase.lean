@@ -733,23 +733,20 @@ theorem matMul_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
     HasCompParity (σA * σB) (matMul A B) := by
   intro i j
   unfold matMul
-  rw [sumNat_mul_comp σA σB A B i j hAp hBp N]
-  congr 1
-  let f : Nat → Int := fun k => if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0
-  have heq : (fun k => if hk : k < N then A i (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) j else 0) =
-      (fun k => f (N - 1 - k)) := by
-    funext k
-    dsimp only [f]
-    split
-    · rename_i hk
-      have hk' : N - 1 - k < N := by omega
-      rw [dif_pos hk']
-      have hcomp : comp ⟨k, hk⟩ = ⟨N - 1 - k, hk'⟩ := rfl
+  let f : Nat → Int := fun k => if hk : k < N then A (comp i) ⟨k, hk⟩ * B ⟨k, hk⟩ (comp j) else 0
+  have hrev : sumNat N f = sumNat N (fun k => if hk : k < N then
+      A (comp i) (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) (comp j) else 0) := by
+    rw [← sumNat_rev f N]
+    congr 1; funext k; dsimp only [f]
+    split <;> split
+    · rename_i hk1 hk2
+      have hcomp : comp ⟨k, hk2⟩ = ⟨N - 1 - k, hk1⟩ := by ext; simp [comp]
       rw [hcomp]
-    · rename_i hk
-      have hk' : ¬ (N - 1 - k < N) := by omega
-      rw [dif_neg hk']
-  rw [heq, sumNat_rev f N]
+    · omega
+    · omega
+    · rfl
+  change sumNat N f = _
+  rw [hrev, sumNat_mul_comp σA σB A B i j hAp hBp N]
 
 theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
     (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) :
