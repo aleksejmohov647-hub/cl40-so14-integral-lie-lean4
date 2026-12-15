@@ -968,7 +968,7 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
         intro r hr; induction r with
         | zero => rfl
         | succ k ih =>
-          simp only [sumNat]; rw [ih (by omega), dif_pos (by omega)]
+          simp only [sumNat]; rw [ih (by omega), dite_eq_left (by omega)]
           rw [sumNat_two_mul_split _ m]
           have hs1 : sumNat m (fun v => if hv : v < 2 * m then
               A ⟨k, by omega⟩ ⟨v, hv⟩ * B ⟨v, hv⟩ ⟨2 * m - 1 - k, by omega⟩ else 0) =
@@ -979,8 +979,8 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
             intro j hj; induction j with
             | zero => rfl
             | succ l ihl =>
-              simp only [sumNat]; rw [ihl (by omega), dif_pos (by omega)]
-              dsimp only [g1]; rw [dif_pos (by omega), dif_pos (by omega)]
+              simp only [sumNat]; rw [ihl (by omega), dite_eq_left (by omega)]
+              dsimp only [g1]; rw [dite_eq_left (by omega), dite_eq_left (by omega)]
               have hc : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, by omega⟩ := rfl
               rw [hc]
           have hs2 : sumNat m (fun v => if hv : 2 * m - 1 - v < 2 * m then
@@ -992,8 +992,8 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
             intro j hj; induction j with
             | zero => rfl
             | succ l ihl =>
-              simp only [sumNat]; rw [ihl (by omega), dif_pos (by omega)]
-              dsimp only [g2]; rw [dif_pos (by omega), dif_pos (by omega)]
+              simp only [sumNat]; rw [ihl (by omega), dite_eq_left (by omega)]
+              dsimp only [g2]; rw [dite_eq_left (by omega), dite_eq_left (by omega)]
               have hc1 : (⟨2 * m - 1 - l, by omega⟩ : Fin (2 * m)) = comp ⟨l, by omega⟩ := rfl
               have hc2 : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, by omega⟩ := rfl
               rw [hc1, hc2]
@@ -1003,28 +1003,28 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
       refine (double_sumNat_parity g1 m).1 (fun u v => ?_) (fun u => ?_)
       · dsimp only [g1]
         by_cases hu : u < m <;> by_cases hv : v < m
-        · rw [dif_pos hv, dif_pos hu, dif_pos hu, dif_pos hv]
+        · rw [dite_eq_left hv, dite_eq_left hu, dite_eq_left hu, dite_eq_left hv]
           exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨v, by omega⟩ hAs hBs hAp hBp).1
-        · rw [dif_neg hv]; simp [hu, hv]
-        · rw [dif_neg hu]; simp [hu, hv]
-        · rw [dif_neg hu, dif_neg hv]; rfl
+        · simp [hu, hv]
+        · simp [hu, hv]
+        · simp [hu, hv]
       · dsimp only [g1]; by_cases hu : u < m
-        · rw [dif_pos hu, dif_pos hu]
+        · rw [dite_eq_left hu, dite_eq_left hu]
           exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨u, by omega⟩ hAs hBs hAp hBp).2.1
-        · rw [dif_neg hu]; rfl
+        · simp [hu]
     have hg2_even : sumNat m (fun u => sumNat m (g2 u)) % 2 = 0 := by
       refine (double_sumNat_parity g2 m).2 (fun u v => ?_) (fun u => ?_)
       · dsimp only [g2]
         by_cases hu : u < m <;> by_cases hv : v < m
-        · rw [dif_pos hv, dif_pos hu, dif_pos hu, dif_pos hv]
+        · rw [dite_eq_left hv, dite_eq_left hu, dite_eq_left hu, dite_eq_left hv]
           exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨v, by omega⟩ hAs hBs hAp hBp).2.2.1
-        · rw [dif_neg hv]; simp [hu, hv]
-        · rw [dif_neg hu]; simp [hu, hv]
-        · rw [dif_neg hu, dif_neg hv]; rfl
+        · simp [hu, hv]
+        · simp [hu, hv]
+        · simp [hu, hv]
       · dsimp only [g2]; by_cases hu : u < m
-        · rw [dif_pos hu, dif_pos hu]
+        · rw [dite_eq_left hu, dite_eq_left hu]
           exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨u, by omega⟩ hAs hBs hAp hBp).2.2.2
-        · rw [dif_neg hu]; rfl
+        · simp [hu]
     rw [hsplit_tau, hg1_zero, Int.zero_add]
     exact hg2_even
   unfold TauMod4M
@@ -1032,7 +1032,3 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
   omega
 
 end EvenClifford01a
-
-
-
-
