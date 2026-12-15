@@ -314,90 +314,27 @@ theorem F_antisymm {N : Nat} (u v i j : Fin N) : F v u i j = - F u v i j := by
 /-- Базисный антидиагональный элемент `K_x = F_{x, comp x}` для произвольной чётной размерности `N`. -/
 def K {N : Nat} (x : Fin N) : Mat N := F x (comp x)
 
-/-- Перекрёстная скобка `[F_{x, y}, F_{comp y, x}] = - K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
+theorem bracket_antisymm {N : Nat} (A B : Mat N) (i j : Fin N) :
+    bracket A B i j = - bracket B A i j := by
+  unfold bracket matSub; omega
+
+/-- Перекрёстная скобка `[F_{x, y}, F_{comp y, x}] = K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
 theorem bracket_F_cross1 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
     (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
-    bracket (F x y) (F (comp y) x) i j = - K y i j := by
+    bracket (F x y) (F (comp y) x) i j = K y i j := by
   have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
-  have hadj := bracket_F_adj (comp y) x y i j hxyc.symm hxy hy_cy.symm
-  unfold bracket matSub matMul at hadj ⊢
-  have hm1 : sumNat N (fun k => if hk : k < N then F x y i ⟨k, hk⟩ * F (comp y) x ⟨k, hk⟩ j else 0) =
-      - sumNat N (fun k => if hk : k < N then F y x i ⟨k, hk⟩ * F (comp y) x ⟨k, hk⟩ j else 0) := by
-    have : sumNat N (fun k => if hk : k < N then F x y i ⟨k, hk⟩ * F (comp y) x ⟨k, hk⟩ j else 0) =
-        sumNat N (fun k => (-1 : Int) * (if hk : k < N then F y x i ⟨k, hk⟩ * F (comp y) x ⟨k, hk⟩ j else 0)) := by
-      apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm y x, Int.neg_mul]; omega
-    rw [this, sumNat_smul]; omega
-  have hm2 : sumNat N (fun k => if hk : k < N then F (comp y) x i ⟨k, hk⟩ * F x y ⟨k, hk⟩ j else 0) =
-      - sumNat N (fun k => if hk : k < N then F (comp y) x i ⟨k, hk⟩ * F y x ⟨k, hk⟩ j else 0) := by
-    have : sumNat N (fun k => if hk : k < N then F (comp y) x i ⟨k, hk⟩ * F x y ⟨k, hk⟩ j else 0) =
-        sumNat N (fun k => (-1 : Int) * (if hk : k < N then F (comp y) x i ⟨k, hk⟩ * F y x ⟨k, hk⟩ j else 0)) := by
-      apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm y x, Int.mul_neg]; omega
-    rw [this, sumNat_smul]; omega
-  unfold K; rw [F_antisymm y (comp y) i j] at hadj; rw [hm1, hm2]; omega
+  rw [bracket_antisymm, bracket_F_adj (comp y) x y i j hxyc.symm hxy hy_cy.symm]
+  unfold K; rw [F_antisymm y (comp y) i j]; omega
 
-/-- Перекрёстная скобка `[F_{comp x, comp y}, F_{y, comp x}] = K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
+/-- Перекрёстная скобка `[F_{comp x, comp y}, F_{y, comp x}] = - K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
 theorem bracket_F_cross2 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
     (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
-    bracket (F (comp x) (comp y)) (F y (comp x)) i j = K y i j := by
+    bracket (F (comp x) (comp y)) (F y (comp x)) i j = - K y i j := by
   have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
-  have hcxy : comp x ≠ comp y := fun h => hxy (comp_inj h)
   have hxy_c : comp x ≠ y := fun h => by
     have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
-  have hadj := bracket_F_adj (comp y) (comp x) y i j hcxy.symm hxy_c hy_cy.symm
-  unfold bracket matSub matMul at hadj ⊢
-  have hm1 : sumNat N (fun k => if hk : k < N then F (comp x) (comp y) i ⟨k, hk⟩ * F y (comp x) ⟨k, hk⟩ j else 0) =
-      - sumNat N (fun k => if hk : k < N then F (comp y) (comp x) i ⟨k, hk⟩ * F y (comp x) ⟨k, hk⟩ j else 0) := by
-    have : sumNat N (fun k => if hk : k < N then F (comp x) (comp y) i ⟨k, hk⟩ * F y (comp x) ⟨k, hk⟩ j else 0) =
-        sumNat N (fun k => (-1 : Int) * (if hk : k < N then F (comp y) (comp x) i ⟨k, hk⟩ * F y (comp x) ⟨k, hk⟩ j else 0)) := by
-      apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm (comp y) (comp x), Int.neg_mul]; omega
-    rw [this, sumNat_smul]; omega
-  have hm2 : sumNat N (fun k => if hk : k < N then F y (comp x) i ⟨k, hk⟩ * F (comp x) (comp y) ⟨k, hk⟩ j else 0) =
-      - sumNat N (fun k => if hk : k < N then F y (comp x) i ⟨k, hk⟩ * F (comp y) (comp x) ⟨k, hk⟩ j else 0) := by
-    have : sumNat N (fun k => if hk : k < N then F y (comp x) i ⟨k, hk⟩ * F (comp x) (comp y) ⟨k, hk⟩ j else 0) =
-        sumNat N (fun k => (-1 : Int) * (if hk : k < N then F y (comp x) i ⟨k, hk⟩ * F (comp y) (comp x) ⟨k, hk⟩ j else 0)) := by
-      apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm (comp y) (comp x), Int.mul_neg]; omega
-    rw [this, sumNat_smul]; omega
-  unfold K; rw [F_antisymm y (comp y) i j] at hadj; rw [hm1, hm2]; omega
-
-/-- Уравнение (4) в матричной форме:
-    `[H_s(x, y), H_t(y, comp x)] = (1 - s * t) K_x + (s - t) K_y`
-    при условии, что `x, y, comp x, comp y` попарно различны. -/
-theorem bracket_H_opp {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y : Fin N)
-    (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
-    bracket (H s x y) (H t y (comp x)) i j =
-      matAdd (matSmul (1 - s * t) (K x)) (matSmul (s - t) (K y)) i j := by
-  have hx_cx : x ≠ comp x := (comp_ne_self hEven x).symm
-  have hcxy : comp x ≠ comp y := fun h => hxy (comp_inj h)
-  have hxy_c : comp x ≠ y := fun h => by
-    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
-  unfold H
-  rw [comp_comp x]
-  rw [bracket_add_left, bracket_add_right, bracket_add_right,
-      bracket_smul_right, bracket_smul_left, bracket_smul_left, bracket_smul_right,
-      bracket_F_adj x y (comp x) i j hxy hxy_c.symm hx_cx,
-      bracket_F_cross1 hEven x y hxy hxyc i j,
-      bracket_F_cross2 hEven x y hxy hxyc i j,
-      bracket_F_adj (comp x) (comp y) x i j hcxy hxyc.symm hx_cx.symm]
-  unfold K matAdd matSmul
-  rw [F_antisymm x (comp x) i j]
-  have h1 : (1 - s * t) * F x (comp x) i j = F x (comp x) i j + s * (t * -F x (comp x) i j) := by
-    rw [Int.sub_mul, Int.one_mul, Int.mul_assoc, Int.mul_neg, Int.mul_neg]; omega
-  have h2 : (s - t) * F y (comp y) i j = t * -F y (comp y) i j + s * F y (comp y) i j := by
-    rw [Int.sub_mul, Int.mul_neg]; omega
-  omega
-
-/-- Матричный вывод точного элемента `4 * K_x` из суммы двух скобок при `(s, t) = (1, -1)` и `(-1, 1)`. -/
-theorem four_K_from_H_brackets {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
-    (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
-    matAdd
-      (bracket (H 1 x y) (H (-1) y (comp x)))
-      (bracket (H (-1) x y) (H 1 y (comp x))) i j =
-    matSmul 4 (K x) i j := by
-  unfold matAdd
-  rw [bracket_H_opp hEven 1 (-1) x y hxy hxyc i j,
-      bracket_H_opp hEven (-1) 1 x y hxy hxyc i j]
-  unfold matAdd matSmul
-  omega
+  rw [bracket_antisymm, bracket_F_adj y (comp x) (comp y) i j hxy_c.symm hxyc hy_cy.symm]
+  unfold K; omega
 
 end EvenClifford01a
 
