@@ -1437,22 +1437,22 @@ theorem trivec013_inLatticeInv : InLatticeInv 8 trivec013 := by
 
 theorem trivec023_inLatticeInv : InLatticeInv 8 trivec023 := by
   have hs : matEqBool (fun i j => trivec023 j i) (matSmul (-1) trivec023) = true := by decide
-  have hp : matEqBool (fun i j => trivec023 (comp i) (comp j)) (matSmul 1 trivec023) = true := by decide
-  refine ⟨trivec023, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
-    ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
-  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
-  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
-
-theorem trivec123_inLatticeInv : InLatticeInv 8 trivec123 := by
-  have hs : matEqBool (fun i j => trivec123 j i) (matSmul (-1) trivec123) = true := by decide
-  have hp : matEqBool (fun i j => trivec123 (comp i) (comp j)) (matSmul (-1) trivec123) = true := by decide
-  have ha : (List.finRange 16).all (fun u => trivec123 u (comp u) % 2 == 0) = true := by decide
-  have ht : (tauM 8 trivec123 % 4 == 0) = true := by decide
-  refine ⟨fun _ _ => 0, trivec123, fun i j => (Int.zero_add _).symm,
+  have hp : matEqBool (fun i j => trivec023 (comp i) (comp j)) (matSmul (-1) trivec023) = true := by decide
+  have ha : (List.finRange 16).all (fun u => trivec023 u (comp u) % 2 == 0) = true := by decide
+  have ht : (tauM 8 trivec023 % 4 == 0) = true := by decide
+  refine ⟨fun _ _ => 0, trivec023, fun i j => (Int.zero_add _).symm,
     fun _ _ => rfl, ?_, fun _ _ => rfl, ?_, ?_, beq_iff_eq.mp ht⟩
   · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
   · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
   · intro u; rw [List.all_eq_true] at ha; exact beq_iff_eq.mp (ha u (List.mem_finRange u))
+
+theorem trivec123_inLatticeInv : InLatticeInv 8 trivec123 := by
+  have hs : matEqBool (fun i j => trivec123 j i) (matSmul (-1) trivec123) = true := by decide
+  have hp : matEqBool (fun i j => trivec123 (comp i) (comp j)) (matSmul 1 trivec123) = true := by decide
+  refine ⟨trivec123, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
+    ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
+  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
+  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
 
 /-- Полный набор из 10 кососимметрических базисных генераторов целочисленной решётки Ли
     `so(5) ⊂ Cl(4, 0)` на `Z^{16}`: 6 бивекторов `[Γ_a, Γ_b]` и 4 тривектора `2 * Γ_a * Γ_b * Γ_c`. -/
