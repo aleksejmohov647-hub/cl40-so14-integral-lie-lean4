@@ -1110,4 +1110,73 @@ theorem two_K0_not_in_lattice_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
   rw [heq, F_zero_last_eq_K0 m hm] at hMod4
   exact two_K0_fails_tauM m hm hMod4
 
+/-- Индуктивное определение целочисленной решётки Ли `L_H(m)`, порождённой
+    некомплементарными парными вращениями `H 1 x y` и `H (-1) x y` (`y ≠ comp x`). -/
+inductive InGeneratedLattice (m : Nat) : Mat (2 * m) → Prop where
+  | gen_plus (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
+      InGeneratedLattice m (H 1 x y)
+  | gen_minus (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
+      InGeneratedLattice m (H (-1) x y)
+  | add {A B : Mat (2 * m)} :
+      InGeneratedLattice m A → InGeneratedLattice m B → InGeneratedLattice m (matAdd A B)
+  | smul (c : Int) {A : Mat (2 * m)} :
+      InGeneratedLattice m A → InGeneratedLattice m (matSmul c A)
+  | bracket {A B : Mat (2 * m)} :
+      InGeneratedLattice m A → InGeneratedLattice m B → InGeneratedLattice m (bracket A B)
+
+/-- Вся порождённая решётка `InGeneratedLattice m` содержится в инварианте `InLatticeInv m`. -/
+theorem inGeneratedLattice_subset_inv (m : Nat) {X : Mat (2 * m)}
+    (hGen : InGeneratedLattice m X) : InLatticeInv m X := by
+  induction hGen with
+  | gen_plus x y _ => exact inLatticeInv_H_plus m x y
+  | gen_minus x y hycx => exact inLatticeInv_H_minus m x y hycx
+  | add _ _ ihA ihB => exact inLatticeInv_add m _ _ ihA ihB
+  | smul c _ ihA => exact inLatticeInv_smul m c _ ihA
+  | bracket _ _ ihA ihB => exact inLatticeInv_bracket m _ _ ihA ihB
+
+/-- Верхняя граница для решётки `InGeneratedLattice m` при `m ≥ 2` (размерность `2 * m ≥ 4`):
+    элемент `4 * K_0 = 4 * F_{0, 2m - 1}` конструктивно принадлежит порождённой решётке Ли. -/
+theorem four_K0_in_generated_lattice (m : Nat) (hm : 2 ≤ m) :
+    InGeneratedLattice m (matSmul 4 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩)) := by
+  let x : Fin (2 * m) := ⟨0, by omega⟩
+  let y : Fin (2 * m) := ⟨1, by omega⟩
+  have hxy : x ≠ y := by intro h; have hv := congrArg Fin.val h; dsimp [x, y] at hv; omega
+  have hxyc : x ≠ comp y := by
+    intro h; have hv := congrArg Fin.val h; dsimp [x, y, comp] at hv; omega
+  have hycx : y ≠ comp x := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
+  have hyccx : comp x ≠ comp y := fun h => hxy (comp_inj h)
+  have h1 : InGeneratedLattice m (H 1 x y) := InGeneratedLattice.gen_plus x y hycx
+  have h2 : InGeneratedLattice m (H (-1) y (comp x)) := InGeneratedLattice.gen_minus y (comp x) hyccx
+  have h3 : InGeneratedLattice m (H (-1) x y) := InGeneratedLattice.gen_minus x y hycx
+  have h4 : InGeneratedLattice m (H 1 y (comp x)) := InGeneratedLattice.gen_plus y (comp x) hyccx
+  have hsum : InGeneratedLattice m
+      (matAdd (bracket (H 1 x y) (H (-1) y (comp x)))
+              (bracket (H (-1) x y) (H 1 y (comp x)))) :=
+    InGeneratedLattice.add (InGeneratedLattice.bracket h1 h2) (InGeneratedLattice.bracket h3 h4)
+  have heq : matAdd (bracket (H 1 x y) (H (-1) y (comp x)))
+                    (bracket (H (-1) x y) (H 1 y (comp x))) =
+             matSmul 4 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) := by
+    funext i j
+    have hK := four_K_from_H_brackets (by omega : (2 * m) % 2 = 0) x y hxy hxyc i j
+    exact hK
+  rwa [← heq]
+
+/-- Строгая нижняя граница и неделимость на 2 во всех чётных размерностях `2 * m` (`m ≥ 1`):
+    1) `2 * K_0` не принадлежит порождённой решётке Ли `InGeneratedLattice m`;
+    2) ни один элемент `X ∈ InGeneratedLattice m` не удовлетворяет `2 * X = 4 * K_0`. -/
+theorem two_K0_not_in_generated_lattice (m : Nat) (hm : 1 ≤ m) {X : Mat (2 * m)}
+    (hGen : InGeneratedLattice m X) :
+    X ≠ matSmul 2 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) :=
+  two_K0_not_in_lattice_even m hm X (inGeneratedLattice_subset_inv m hGen)
+
+theorem four_K0_not_divisible_by_two_in_lattice (m : Nat) (hm : 1 ≤ m) {X : Mat (2 * m)}
+    (hGen : InGeneratedLattice m X) :
+    matSmul 2 X ≠ matSmul 4 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) := by
+  intro h2
+  apply two_K0_not_in_generated_lattice m hm hGen
+  funext i j
+  have hij := congrFun (congrFun h2 i) j
+  unfold matSmul at hij ⊢
+  omega
 end EvenClifford01a
