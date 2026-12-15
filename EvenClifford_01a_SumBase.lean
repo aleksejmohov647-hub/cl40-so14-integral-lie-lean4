@@ -1144,7 +1144,7 @@ theorem four_K0_in_generated_lattice (m : Nat) (hm : 2 ≤ m) :
   have hxyc : x ≠ comp y := by
     intro h; have hv := congrArg Fin.val h; dsimp [x, y, comp] at hv; omega
   have hycx : y ≠ comp x := fun h => by
-    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'.symm
   have hyccx : comp x ≠ comp y := fun h => hxy (comp_inj h)
   have h1 : InGeneratedLattice m (H 1 x y) := InGeneratedLattice.gen_plus x y hycx
   have h2 : InGeneratedLattice m (H (-1) y (comp x)) := InGeneratedLattice.gen_minus y (comp x) hyccx
@@ -1158,8 +1158,7 @@ theorem four_K0_in_generated_lattice (m : Nat) (hm : 2 ≤ m) :
                     (bracket (H (-1) x y) (H 1 y (comp x))) =
              matSmul 4 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) := by
     funext i j
-    have hK := four_K_from_H_brackets (by omega : (2 * m) % 2 = 0) x y hxy hxyc i j
-    exact hK
+    exact four_K_from_H_brackets (by omega : (2 * m) % 2 = 0) x y hxy hxyc i j
   rwa [← heq]
 
 /-- Строгая нижняя граница и неделимость на 2 во всех чётных размерностях `2 * m` (`m ≥ 1`):
@@ -1179,4 +1178,5 @@ theorem four_K0_not_divisible_by_two_in_lattice (m : Nat) (hm : 1 ≤ m) {X : Ma
   have hij := congrFun (congrFun h2 i) j
   unfold matSmul at hij ⊢
   omega
+
 end EvenClifford01a
