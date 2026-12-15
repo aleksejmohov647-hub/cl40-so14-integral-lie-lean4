@@ -216,18 +216,21 @@ theorem bracket_H_path {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y z : Fin N)
   have hyz_c : comp y ≠ z := fun h => by
     have h' := congrArg comp h; rw [comp_comp] at h'; exact hyzc h'
   have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
-  unfold H
+    unfold H
   rw [bracket_add_left, bracket_add_right, bracket_add_right,
       bracket_smul_right, bracket_smul_left, bracket_smul_left, bracket_smul_right,
       bracket_F_adj x y z i j hxy hyz hxz,
       bracket_F_disjoint x y (comp y) (comp z) i j hxyc hxzc hy_cy hyzc,
       bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hy_cy.symm hyz_c,
       bracket_F_adj (comp x) (comp y) (comp z) i j hcxy hcyz hcxz]
-    unfold matAdd matSmul; rw [Int.mul_assoc]; omega
+  unfold matAdd matSmul
+  rw [Int.mul_assoc]
+  omega
 
 theorem H_plus_add_H_minus {N : Nat} (x y i j : Fin N) :
     matAdd (H 1 x y) (H (-1) x y) i j = matSmul 2 (F x y) i j := by
-  unfold H matAdd matSmul; omega
+  unfold H matAdd matSmul
+  omega
 
 end EvenClifford01a
 
