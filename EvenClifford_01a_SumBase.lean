@@ -514,7 +514,21 @@ def InLatticeInv (m : Nat) (X : Mat (2 * m)) : Prop :=
     (∀ u : Fin (2 * m), Xm u (comp u) % 2 = 0) ∧
     TauMod4M m Xm
 
+/-- Усиленный инвариант решётки `L_n` для чётной размерности `2 * m`:
+    1) `X = Xp + Xm`, где `Xp` имеет чётность `+1`, а `Xm` — чётность `-1`;
+    2) обе компоненты кососимметричны;
+    3) антидиагональные элементы `Xm` чётны (`Xm u (comp u) % 2 = 0`);
+    4) антидиагональный след `tauM m Xm` делится на 4. -/
+def InLatticeInv (m : Nat) (X : Mat (2 * m)) : Prop :=
+  ∃ (Xp Xm : Mat (2 * m)),
+    (∀ i j, X i j = Xp i j + Xm i j) ∧
+    IsSkew Xp ∧ IsSkew Xm ∧
+    HasCompParity 1 Xp ∧ HasCompParity (-1) Xm ∧
+    (∀ u : Fin (2 * m), Xm u (comp u) % 2 = 0) ∧
+    TauMod4M m Xm
+
 end EvenClifford01a
+
 
 
 
