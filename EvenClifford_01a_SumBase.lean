@@ -724,7 +724,7 @@ theorem sumNat_rev (f : Nat → Int) (r : Nat) :
     rw [sumNat_succ_shift (fun j => f (k + 1 - 1 - j)) k]
     have h0 : f (k + 1 - 1 - 0) = f k := by congr 1; omega
     have hsh : (fun j => f (k + 1 - 1 - (j + 1))) = (fun j => f (k - 1 - j)) := by
-      funext j; congr 1; omega
-    rw [h0, hsh, ih, Int.add_comm]
+      funext j; congr 1
+    rw [h0, hsh, ih, Int.add_comm]; rfl
 
 end EvenClifford01a
