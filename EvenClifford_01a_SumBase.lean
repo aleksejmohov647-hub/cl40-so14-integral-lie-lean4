@@ -555,5 +555,18 @@ theorem H_skew_and_parity {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) :
     rw [F_comp_symm x y i j, F_comp_symm (comp x) (comp y) i j, comp_comp x, comp_comp y]
     rw [Int.mul_add, ← Int.mul_assoc s s, hs, Int.one_mul, Int.add_comm]
 
+/-- База индукции (чётный знак): генератор `H 1 x y` принадлежит инварианту `InLatticeInv m`. -/
+theorem inLatticeInv_H_plus (m : Nat) (x y : Fin (2 * m)) :
+    InLatticeInv m (H 1 x y) := by
+  have ⟨hSkew, hPar⟩ := H_skew_and_parity 1 rfl x y
+  refine ⟨H 1 x y, fun _ _ => 0, fun i j => (Int.add_zero _).symm, hSkew, ?_, hPar, ?_, ?_, ?_⟩
+  · intro i j; rfl
+  · intro i j; rfl
+  · intro u; rfl
+  · unfold TauMod4M tauM
+    suffices ∀ r, sumNat r (fun _ => (0 : Int)) = 0 by rw [this m]; rfl
+    intro r; induction r with | zero => rfl | succ k ih => unfold sumNat; rw [ih]; rfl
+
 end EvenClifford01a
+
 
