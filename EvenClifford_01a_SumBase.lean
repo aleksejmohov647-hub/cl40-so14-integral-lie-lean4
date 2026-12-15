@@ -441,5 +441,30 @@ theorem tauM_H_eq_zero (m : Nat) (s : Int) (x y : Fin (2 * m))
       omega
     · rfl
 
+/-- Единичная матрица размера `N × N`. -/
+def matOne (N : Nat) : Mat N := fun i j => if i = j then 1 else 0
+
+/-- Антикоммутатор `{A, B} = A * B + B * A`. -/
+def anticommutator {N : Nat} (A B : Mat N) : Mat N := matAdd (matMul A B) (matMul B A)
+
+/-- Предикат: набор из `k` матриц порождает представление алгебры Клиффорда `Cl(k, 0)`. -/
+def IsCliffordRep {N k : Nat} (Gamma : Fin k → Mat N) : Prop :=
+  ∀ a b : Fin k, ∀ i j : Fin N,
+    anticommutator (Gamma a) (Gamma b) i j =
+      if a = b then matSmul 2 (matOne N) i j else 0
+
+/-- Связь чётной подалгебры `Cl^0(k, 0)` с коммутаторами:
+    произведение двух различных генераторов Клиффорда пропорционально их скобке Ли
+    `2 * (Γ_a * Γ_b) = [Γ_a, Γ_b]` (без деления на 2). -/
+theorem clifford_even_is_bracket {N k : Nat} (Gamma : Fin k → Mat N)
+    (hCl : IsCliffordRep Gamma) (a b : Fin k) (hab : a ≠ b) (i j : Fin N) :
+    matSmul 2 (matMul (Gamma a) (Gamma b)) i j = bracket (Gamma a) (Gamma b) i j := by
+  have hanti := hCl a b i j
+  split at hanti
+  · contradiction
+  · unfold anticommutator bracket matAdd matSub matSmul at hanti ⊢
+    omega
+
 end EvenClifford01a
+
 
