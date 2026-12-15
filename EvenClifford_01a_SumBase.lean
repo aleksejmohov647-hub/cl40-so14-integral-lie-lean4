@@ -551,6 +551,24 @@ theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
     rw [h1, h2, h3]
   rw [h a b, h b a]
 
+/-- Симметрия элементарного генератора относительно инволюции `comp`. -/
+theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
+    F a b (comp i) (comp j) = F (comp a) (comp b) i j := by
+  unfold F
+  have h1 : ∀ u : Fin N, (u == comp i) = (comp u == i) := by
+    intro u; by_cases hu : u = comp i
+    · subst hu; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
+    · rw [fin_beq_false hu, fin_beq_false (fun h => hu (by rw [← h, comp_comp]))]
+  have h2 : ∀ v : Fin N, (v == comp j) = (comp v == j) := by
+    intro v; by_cases hv : v = comp j
+    · subst hv; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
+    · rw [fin_beq_false hv, fin_beq_false (fun h => hv (by rw [← h, comp_comp]))]
+  have h3 : (a != b) = (comp a != comp b) := by
+    by_cases hab : a = b
+    · subst hab; change (!(a == a)) = (!(comp a == comp a)); rw [fin_beq_true rfl, fin_beq_true rfl]
+    · rw [fin_bne_true hab, fin_bne_true (fun h => hab (comp_inj h))]
+  rw [h1 a, h2 b, h1 b, h2 a, h3]
+
 /-- Базовые свойства матрицы `H s x y` при `s ∈ {1, -1}`: кососимметричность и отражательная чётность. -/
 theorem H_skew_and_parity {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) :
     IsSkew (H s x y) ∧ HasCompParity s (H s x y) := by
