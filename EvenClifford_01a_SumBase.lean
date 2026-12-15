@@ -635,7 +635,16 @@ theorem inLatticeInv_add (m : Nat) (A B : Mat (2 * m))
   · unfold TauMod4M at hAtM hBtM ⊢
     rw [tauM_add]; omega
 
+/-- Кососимметричность и отражательная чётность сохраняются при умножении на целое число. -/
+theorem skew_and_parity_smul {N : Nat} {σ : Int} (c : Int) {A : Mat N}
+    (hAs : IsSkew A) (hAp : HasCompParity σ A) :
+    IsSkew (matSmul c A) ∧ HasCompParity σ (matSmul c A) := by
+  refine ⟨fun i j => ?_, fun i j => ?_⟩
+  · unfold matSmul; rw [hAs i j, Int.mul_neg]
+  · unfold matSmul; rw [hAp i j, ← Int.mul_assoc, Int.mul_comm σ c, Int.mul_assoc]
+
 end EvenClifford01a
+
 
 
 
