@@ -942,7 +942,97 @@ theorem sumNat_two_mul_split (f : Nat → Int) (m : Nat) :
   rw [← sumNat_rev (fun v => f (m + v)) m]
   exact hcongr (fun v hv => congrArg f (by omega))
 
+/-- След антидиагонального произведения `tauM m (A * B)` чётен, а след смешанного коммутатора
+    `tauM m [A, B]` делится на 4 (`TauMod4M m (bracket A B)`). -/
+theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity 1 A) (hBp : HasCompParity (-1) B) :
+    TauMod4M m (bracket A B) := by
+  have heven : tauM m (matMul A B) % 2 = 0 := by
+    let g1 : Nat → Nat → Int := fun u v =>
+      if hu : u < m then if hv : v < m then
+        A ⟨u, by omega⟩ ⟨v, by omega⟩ * B ⟨v, by omega⟩ (comp ⟨u, by omega⟩)
+      else 0 else 0
+    let g2 : Nat → Nat → Int := fun u v =>
+      if hu : u < m then if hv : v < m then
+        A ⟨u, by omega⟩ (comp ⟨v, by omega⟩) * B (comp ⟨v, by omega⟩) (comp ⟨u, by omega⟩)
+      else 0 else 0
+    have hsplit_tau : tauM m (matMul A B) =
+        sumNat m (fun u => sumNat m (g1 u)) + sumNat m (fun u => sumNat m (g2 u)) := by
+      unfold tauM matMul
+      have hrow : ∀ r, r ≤ m →
+          sumNat r (fun u => if hu : u < 2 * m then
+            sumNat (2 * m) (fun k => if hk : k < 2 * m then
+              A ⟨u, hu⟩ ⟨k, hk⟩ * B ⟨k, hk⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) else 0) =
+          sumNat r (fun u => sumNat m (g1 u)) + sumNat r (fun u => sumNat m (g2 u)) := by
+        intro r hr; induction r with
+        | zero => rfl
+        | succ k ih =>
+          simp only [sumNat]; rw [ih (by omega), dif_pos (by omega)]
+          rw [sumNat_two_mul_split _ m]
+          have hs1 : sumNat m (fun v => if hv : v < 2 * m then
+              A ⟨k, by omega⟩ ⟨v, hv⟩ * B ⟨v, hv⟩ ⟨2 * m - 1 - k, by omega⟩ else 0) =
+              sumNat m (g1 k) := by
+            suffices ∀ j, j ≤ m → sumNat j (fun v => if hv : v < 2 * m then
+                A ⟨k, by omega⟩ ⟨v, hv⟩ * B ⟨v, hv⟩ ⟨2 * m - 1 - k, by omega⟩ else 0) =
+                sumNat j (g1 k) from this m (Nat.le_refl m)
+            intro j hj; induction j with
+            | zero => rfl
+            | succ l ihl =>
+              simp only [sumNat]; rw [ihl (by omega), dif_pos (by omega)]
+              dsimp only [g1]; rw [dif_pos (by omega), dif_pos (by omega)]
+              have hc : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, by omega⟩ := rfl
+              rw [hc]
+          have hs2 : sumNat m (fun v => if hv : 2 * m - 1 - v < 2 * m then
+              A ⟨k, by omega⟩ ⟨2 * m - 1 - v, hv⟩ * B ⟨2 * m - 1 - v, hv⟩ ⟨2 * m - 1 - k, by omega⟩ else 0) =
+              sumNat m (g2 k) := by
+            suffices ∀ j, j ≤ m → sumNat j (fun v => if hv : 2 * m - 1 - v < 2 * m then
+                A ⟨k, by omega⟩ ⟨2 * m - 1 - v, hv⟩ * B ⟨2 * m - 1 - v, hv⟩ ⟨2 * m - 1 - k, by omega⟩ else 0) =
+                sumNat j (g2 k) from this m (Nat.le_refl m)
+            intro j hj; induction j with
+            | zero => rfl
+            | succ l ihl =>
+              simp only [sumNat]; rw [ihl (by omega), dif_pos (by omega)]
+              dsimp only [g2]; rw [dif_pos (by omega), dif_pos (by omega)]
+              have hc1 : (⟨2 * m - 1 - l, by omega⟩ : Fin (2 * m)) = comp ⟨l, by omega⟩ := rfl
+              have hc2 : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, by omega⟩ := rfl
+              rw [hc1, hc2]
+          rw [hs1, hs2]; omega
+      exact hrow m (Nat.le_refl m)
+    have hg1_zero : sumNat m (fun u => sumNat m (g1 u)) = 0 := by
+      refine (double_sumNat_parity g1 m).1 (fun u v => ?_) (fun u => ?_)
+      · dsimp only [g1]
+        by_cases hu : u < m <;> by_cases hv : v < m
+        · rw [dif_pos hv, dif_pos hu, dif_pos hu, dif_pos hv]
+          exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨v, by omega⟩ hAs hBs hAp hBp).1
+        · rw [dif_neg hv]; simp [hu, hv]
+        · rw [dif_neg hu]; simp [hu, hv]
+        · rw [dif_neg hu, dif_neg hv]; rfl
+      · dsimp only [g1]; by_cases hu : u < m
+        · rw [dif_pos hu, dif_pos hu]
+          exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨u, by omega⟩ hAs hBs hAp hBp).2.1
+        · rw [dif_neg hu]; rfl
+    have hg2_even : sumNat m (fun u => sumNat m (g2 u)) % 2 = 0 := by
+      refine (double_sumNat_parity g2 m).2 (fun u v => ?_) (fun u => ?_)
+      · dsimp only [g2]
+        by_cases hu : u < m <;> by_cases hv : v < m
+        · rw [dif_pos hv, dif_pos hu, dif_pos hu, dif_pos hv]
+          exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨v, by omega⟩ hAs hBs hAp hBp).2.2.1
+        · rw [dif_neg hv]; simp [hu, hv]
+        · rw [dif_neg hu]; simp [hu, hv]
+        · rw [dif_neg hu, dif_neg hv]; rfl
+      · dsimp only [g2]; by_cases hu : u < m
+        · rw [dif_pos hu, dif_pos hu]
+          exact (term_antidiag_identities A B ⟨u, by omega⟩ ⟨u, by omega⟩ hAs hBs hAp hBp).2.2.2
+        · rw [dif_neg hu]; rfl
+    rw [hsplit_tau, hg1_zero, Int.zero_add]
+    exact hg2_even
+  unfold TauMod4M
+  rw [tauM_bracket_opp m A B hAs hBs hAp hBp]
+  omega
+
 end EvenClifford01a
+
 
 
 
