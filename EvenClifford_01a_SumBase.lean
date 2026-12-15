@@ -528,49 +528,7 @@ theorem tauMod4M_of_inLatticeInv (m : Nat) (X : Mat (2 * m))
   exact hTauM
 
 /-- Симметрия элементарного генератора относительно инволюции `comp`. -/
-theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
-    F a b (comp i) (comp j) = F (comp a) (comp b) i j := by
-  unfold F
-  have h : ∀ u v : Fin N, ((u != v) && (u == comp i) && (v == comp j)) =
-      ((comp u != comp v) && (comp u == i) && (comp v == j)) := by
-    intro u v
-    have h1 : (u == comp i) = (comp u == i) := by
-      by_cases hu : u = comp i
-      · subst hu; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
-      · have hcu : comp u ≠ i := fun h => hu (by rw [← h, comp_comp])
-        rw [fin_beq_false hu, fin_beq_false hcu]
-    have h2 : (v == comp j) = (comp v == j) := by
-      by_cases hv : v = comp j
-      · subst hv; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
-      · have hcv : comp v ≠ j := fun h => hv (by rw [← h, comp_comp])
-        rw [fin_beq_false hv, fin_beq_false hcv]
-    have h3 : (u != v) = (comp u != comp v) := by
-      by_cases huv : u = v
-      · subst huv; change (!(u == u)) = (!(comp u == comp u)); rw [fin_beq_true rfl, fin_beq_true rfl]
-      · rw [fin_bne_true huv, fin_bne_true (fun h => huv (comp_inj h))]
-    rw [h1, h2, h3]
-  rw [h a b, h b a]
-
-/-- Симметрия элементарного генератора относительно инволюции `comp`. -/
-theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
-    F a b (comp i) (comp j) = F (comp a) (comp b) i j := by
-  unfold F
-  have h1 : ∀ u : Fin N, (u == comp i) = (comp u == i) := by
-    intro u; by_cases hu : u = comp i
-    · subst hu; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
-    · rw [fin_beq_false hu, fin_beq_false (fun h => hu (by rw [← h, comp_comp]))]
-  have h2 : ∀ v : Fin N, (v == comp j) = (comp v == j) := by
-    intro v; by_cases hv : v = comp j
-    · subst hv; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
-    · rw [fin_beq_false hv, fin_beq_false (fun h => hv (by rw [← h, comp_comp]))]
-  have h3 : (a != b) = (comp a != comp b) := by
-    by_cases hab : a = b
-    · subst hab; change (!(a == a)) = (!(comp a == comp a)); rw [fin_beq_true rfl, fin_beq_true rfl]
-    · rw [fin_bne_true hab, fin_bne_true (fun h => hab (comp_inj h))]
-  rw [h1 a, h2 b, h1 b, h2 a, h3]
-
-/-- Симметрия элементарного генератора относительно инволюции `comp`. -/
-theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
+theorem F_comp_symm {N : Nat} (a b i j : Fin N) :
     F a b (comp i) (comp j) = F (comp a) (comp b) i j := by
   unfold F
   have h1 : ∀ u : Fin N, (u == comp i) = (comp u == i) := by
