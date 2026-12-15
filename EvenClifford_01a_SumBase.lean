@@ -641,9 +641,10 @@ theorem skew_and_parity_smul {N : Nat} {σ : Int} (c : Int) {A : Mat N}
     IsSkew (matSmul c A) ∧ HasCompParity σ (matSmul c A) := by
   refine ⟨fun i j => ?_, fun i j => ?_⟩
   · unfold matSmul; rw [hAs i j, Int.mul_neg]
-  · unfold matSmul; rw [hAp i j, ← Int.mul_assoc, Int.mul_comm σ c, Int.mul_assoc]
+  · unfold matSmul; rw [hAp i j, ← Int.mul_assoc, Int.mul_comm c σ, Int.mul_assoc]
 
 end EvenClifford01a
+
 
 
 
