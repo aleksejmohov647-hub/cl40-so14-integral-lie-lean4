@@ -462,8 +462,8 @@ theorem clifford_even_is_bracket {N k : Nat} (Gamma : Fin k → Mat N)
   have hanti := hCl a b i j
   split at hanti
   · contradiction
-  · unfold anticommutator at hanti
-    unfold bracket matAdd matSub matSmul at hanti ⊢
+  · unfold anticommutator matAdd at hanti
+    unfold bracket matSub matSmul
     omega
 
 end EvenClifford01a
