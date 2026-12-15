@@ -413,15 +413,13 @@ theorem F_antidiag_zero (m : Nat) (u v : Fin (2 * m)) (hvcu : v ≠ comp u)
   unfold F
   have h1 : b2i ((u != v) && (u == (⟨k, hk⟩ : Fin (2 * m))) && (v == ⟨2 * m - 1 - k, by omega⟩)) = 0 := by
     by_cases hu : u = ⟨k, hk⟩
-    · have hv : v ≠ ⟨2 * m - 1 - k, by omega⟩ := by
-        intro h; apply hvcu; rw [hu, h]; ext; simp [comp]; omega
-      rw [fin_beq_false hv, bool_and_false]
+    · have hv : v ≠ ⟨2 * m - 1 - k, by omega⟩ := by intro h; apply hvcu; rw [hu, h]; ext; simp [comp]; omega
+      rw [fin_beq_false hv, bool_and_false]; rfl
     · rw [fin_beq_false hu, bool_and_false]; rfl
   have h2 : b2i ((u != v) && (v == (⟨k, hk⟩ : Fin (2 * m))) && (u == ⟨2 * m - 1 - k, by omega⟩)) = 0 := by
     by_cases hv : v = ⟨k, hk⟩
-    · have hu : u ≠ ⟨2 * m - 1 - k, by omega⟩ := by
-        intro h; apply hvcu; rw [hv, h]; ext; simp [comp]; omega
-      rw [fin_beq_false hu, bool_and_false]
+    · have hu : u ≠ ⟨2 * m - 1 - k, by omega⟩ := by intro h; apply hvcu; rw [hv, h]; ext; simp [comp]; omega
+      rw [fin_beq_false hu, bool_and_false]; rfl
     · rw [fin_beq_false hv, bool_and_false]; rfl
   rw [h1, h2]; rfl
 
