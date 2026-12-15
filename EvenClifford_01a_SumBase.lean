@@ -223,10 +223,11 @@ theorem bracket_H_path {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y z : Fin N)
       bracket_F_disjoint x y (comp y) (comp z) i j hxyc hxzc hy_cy hyzc,
       bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hy_cy.symm hyz_c,
       bracket_F_adj (comp x) (comp y) (comp z) i j hcxy hcyz hcxz]
-  unfold matAdd matSmul; omega
+    unfold matAdd matSmul; rw [Int.mul_assoc]; omega
 
 theorem H_plus_add_H_minus {N : Nat} (x y i j : Fin N) :
     matAdd (H 1 x y) (H (-1) x y) i j = matSmul 2 (F x y) i j := by
   unfold H matAdd matSmul; omega
 
 end EvenClifford01a
+
