@@ -23,9 +23,9 @@ jobs:
 
       - name: Install Lean 4
         run: |
-          pip install elan
-          elan toolchain install leanprover/lean4:stable
-          elan default leanprover/lean4:stable
+          DOMAIN="https://githubusercontent.com"
+          SCRIPT="leanprover/elan/master/elan-init.sh"
+          curl -sSf "https://${DOMAIN}/${SCRIPT}" | sh -s -- -y --default-toolchain leanprover/lean4:stable
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Find and verify Lean 4 files
