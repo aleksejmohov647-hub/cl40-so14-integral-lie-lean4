@@ -1031,4 +1031,63 @@ theorem tauM_bracket_opp_mod4 (m : Nat) (A B : Mat (2 * m))
   rw [tauM_bracket_opp m A B hAs hBs hAp hBp]
   omega
 
+/-- Главная теорема замкнутости: инвариант `InLatticeInv m` сохраняется при взятии
+    коммутатора Ли `[A, B]` для любой чётной размерности `2 * m`. -/
+theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
+    (hA : InLatticeInv m A) (hB : InLatticeInv m B) :
+    InLatticeInv m (bracket A B) := by
+  rcases hA with ⟨Ap, Am, hAd, hAsP, hAsM, hApP, hApM, _, _⟩
+  rcases hB with ⟨Bp, Bm, hBd, hBsP, hBsM, hBpP, hBpM, _, _⟩
+  have hAeq : A = matAdd Ap Am := by funext i j; exact hAd i j
+  have hBeq : B = matAdd Bp Bm := by funext i j; exact hBd i j
+  have hbilin : ∀ i j, bracket A B i j =
+      matAdd (bracket Ap Bp) (bracket Am Bm) i j +
+      matAdd (bracket Ap Bm) (bracket Am Bp) i j := by
+    intro i j; rw [hAeq, hBeq, bracket_add_left, bracket_add_right, bracket_add_right]
+    unfold matAdd; omega
+  have hP1 := bracket_hasCompParity hApP hBpP; rw [Int.one_mul] at hP1
+  have hP2 := bracket_hasCompParity hApM hBpM
+  have hP2_one : HasCompParity 1 (bracket Am Bm) := by
+    intro i j; have h := hP2 i j; omega
+  have hM1 := bracket_hasCompParity hApP hBpM; rw [Int.one_mul] at hM1
+  have hM2 := bracket_hasCompParity hApM hBpP; rw [Int.mul_one] at hM2
+  have ⟨hP_s, hP_p⟩ := skew_and_parity_add
+    (bracket_isSkew hAsP hBsP) (bracket_isSkew hAsM hBsM) hP1 hP2_one
+  have ⟨hM_s, hM_p⟩ := skew_and_parity_add
+    (bracket_isSkew hAsP hBsM) (bracket_isSkew hAsM hBsP) hM1 hM2
+  refine ⟨matAdd (bracket Ap Bp) (bracket Am Bm),
+          matAdd (bracket Ap Bm) (bracket Am Bp),
+          hbilin, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
+  · unfold matAdd
+    have h1 := bracket_antidiag_opp Ap Bm u hAsP hBsM hApP hBpM
+    have h2 : bracket Am Bp u (comp u) = - 2 * matMul Bp Am u (comp u) := by
+      have hskew := bracket_isSkew hAsM hBsP (comp u) u
+      have hopp := bracket_antidiag_opp Bp Am u hBsP hAsM hBpP hApM
+      have hpar := hM2 u (comp u); rw [comp_comp u] at hpar
+      omega
+    omega
+  · unfold TauMod4M at *
+    rw [tauM_add]
+    have ht1 : TauMod4M m (bracket Ap Bm) := tauM_bracket_opp_mod4 m Ap Bm hAsP hBsM hApP hBpM
+    have ht2 : TauMod4M m (bracket Am Bp) := by
+      have hopp : TauMod4M m (bracket Bp Am) := tauM_bracket_opp_mod4 m Bp Am hBsP hAsM hBpP hApM
+      have hskew_mat : bracket Am Bp = matSmul (-1) (bracket Bp Am) := by
+        funext i j; unfold bracket matSub matSmul; omega
+      unfold TauMod4M at hopp ⊢
+      rw [hskew_mat, tauM_smul]; omega
+    unfold TauMod4M at ht1 ht2; omega
+
+/-- Итоговый сертификат для произвольной чётной размерности `2 * m` (`m ≥ 1`):
+    ни одна матрица `X`, удовлетворяющая инварианту `InLatticeInv m` (в частности, ни один
+    элемент целочисленной решётки Ли `L_n`), не может равняться удвоенному антидиагональному
+    генератору `2 * K_0 = 2 * F_{0, 2m - 1}`. -/
+theorem two_K0_not_in_lattice_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
+    (hInv : InLatticeInv m X) :
+    X ≠ matSmul 2 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) := by
+  intro heq
+  have hMod4 : TauMod4M m X := tauMod4M_of_inLatticeInv m X hInv
+  rw [heq] at hMod4
+  exact two_K0_not_TauMod4M m hm hMod4
+
 end EvenClifford01a
+
