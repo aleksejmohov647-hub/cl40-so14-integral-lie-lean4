@@ -610,4 +610,62 @@ private theorem mod4_add {a b : Int} (ha : a % 4 = 0) (hb : b % 4 = 0) :
     (a + b) % 4 = 0 := by
   omega
 
+theorem tau_comm_mod4 {X Y : Mat14}
+    (hX1 : ∀ i j, X i j = - X j i)
+    (hY1 : ∀ i j, Y i j = - Y j i)
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0) :
+    tau (matComm X Y) % 4 = 0 := by
+  have hd : ∀ u : Idx, pairRow X Y u u % 4 = 0 :=
+    fun u => comm_diag_pair_mod4 hX1 hY1 u
+  have hq : ∀ u k : Idx, (pairRow X Y u k + pairRow X Y k u) % 4 = 0 :=
+    fun u k => comm_quad_mod4 hX1 hY1 hX2 hY2 u k
+  let diagSum :=
+    pairRow X Y i0 i0 + pairRow X Y i1 i1 + pairRow X Y i2 i2 + pairRow X Y i3 i3 +
+    pairRow X Y i4 i4 + pairRow X Y i5 i5 + pairRow X Y i6 i6
+  let offSum :=
+    (pairRow X Y i0 i1 + pairRow X Y i1 i0) + (pairRow X Y i0 i2 + pairRow X Y i2 i0) +
+    (pairRow X Y i0 i3 + pairRow X Y i3 i0) + (pairRow X Y i0 i4 + pairRow X Y i4 i0) +
+    (pairRow X Y i0 i5 + pairRow X Y i5 i0) + (pairRow X Y i0 i6 + pairRow X Y i6 i0) +
+    (pairRow X Y i1 i2 + pairRow X Y i2 i1) + (pairRow X Y i1 i3 + pairRow X Y i3 i1) +
+    (pairRow X Y i1 i4 + pairRow X Y i4 i1) + (pairRow X Y i1 i5 + pairRow X Y i5 i1) +
+    (pairRow X Y i1 i6 + pairRow X Y i6 i1) + (pairRow X Y i2 i3 + pairRow X Y i3 i2) +
+    (pairRow X Y i2 i4 + pairRow X Y i4 i2) + (pairRow X Y i2 i5 + pairRow X Y i5 i2) +
+    (pairRow X Y i2 i6 + pairRow X Y i6 i2) + (pairRow X Y i3 i4 + pairRow X Y i4 i3) +
+    (pairRow X Y i3 i5 + pairRow X Y i5 i3) + (pairRow X Y i3 i6 + pairRow X Y i6 i3) +
+    (pairRow X Y i4 i5 + pairRow X Y i5 i4) + (pairRow X Y i4 i6 + pairRow X Y i6 i4) +
+    (pairRow X Y i5 i6 + pairRow X Y i6 i5)
+  have hdiag : diagSum % 4 = 0 :=
+    mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add
+      (hd i0) (hd i1)) (hd i2)) (hd i3)) (hd i4)) (hd i5)) (hd i6)
+  have hoff : offSum % 4 = 0 :=
+    mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add
+    (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add
+    (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add (mod4_add
+      (hq i0 i1) (hq i0 i2)) (hq i0 i3)) (hq i0 i4)) (hq i0 i5)) (hq i0 i6))
+      (hq i1 i2)) (hq i1 i3)) (hq i1 i4)) (hq i1 i5)) (hq i1 i6)) (hq i2 i3))
+      (hq i2 i4)) (hq i2 i5)) (hq i2 i6)) (hq i3 i4)) (hq i3 i5)) (hq i3 i6))
+      (hq i4 i5)) (hq i4 i6)) (hq i5 i6)
+  have heq : tau (matComm X Y) = diagSum + offSum := by
+    have c0 : compIdx i0 = i13 := by decide
+    have c1 : compIdx i1 = i12 := by decide
+    have c2 : compIdx i2 = i11 := by decide
+    have c3 : compIdx i3 = i10 := by decide
+    have c4 : compIdx i4 = i9  := by decide
+    have c5 : compIdx i5 = i8  := by decide
+    have c6 : compIdx i6 = i7  := by decide
+    have r0 := matComm_anti_decomp X Y i0; rw [c0] at r0
+    have r1 := matComm_anti_decomp X Y i1; rw [c1] at r1
+    have r2 := matComm_anti_decomp X Y i2; rw [c2] at r2
+    have r3 := matComm_anti_decomp X Y i3; rw [c3] at r3
+    have r4 := matComm_anti_decomp X Y i4; rw [c4] at r4
+    have r5 := matComm_anti_decomp X Y i5; rw [c5] at r5
+    have r6 := matComm_anti_decomp X Y i6; rw [c6] at r6
+    dsimp only [diagSum, offSum]
+    simp only [tau, r0, r1, r2, r3, r4, r5, r6]
+    omega
+  rw [heq]
+  exact mod4_add hdiag hoff
+
 end Cl40GenCheck
+
