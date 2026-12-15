@@ -667,5 +667,40 @@ theorem tau_comm_mod4 {X Y : Mat14}
   rw [heq]
   exact mod4_add hdiag hoff
 
+theorem inv9_comm {X Y : Mat14} (hX : Invariant9 X) (hY : Invariant9 Y) :
+    Invariant9 (matComm X Y) := by
+  rcases hX with ⟨hX1, hX2, _, _⟩
+  rcases hY with ⟨hY1, hY2, _, _⟩
+  exact ⟨sum14_comm_symm X Y hX1 hY1,
+         comm_center_mod2 hX2 hY2,
+         comm_anti_mod2 hX1 hY1 hX2 hY2,
+         tau_comm_mod4 hX1 hY1 hX2 hY2⟩
+
+inductive InL5 : Nat → Mat14 → Prop where
+
+  | gen0 : InL5 0 A0 | gen1 : InL5 0 A1 | gen2 : InL5 0 A2 | gen3 : InL5 0 A3
+  | gen4 : InL5 0 B0 | gen5 : InL5 0 B1 | gen6 : InL5 0 B2 | gen7 : InL5 0 B3
+  | lift {k : Nat} {X : Mat14} : InL5 k X → InL5 (k + 1) X
+  | add  {k : Nat} {X Y : Mat14} : InL5 k X → InL5 k Y → InL5 (k + 1) (matAdd X Y)
+  | sub  {k : Nat} {X Y : Mat14} : InL5 k X → InL5 k Y → InL5 (k + 1) (matSub X Y)
+  | smul {k : Nat} (c : Int) {X : Mat14} : InL5 k X → InL5 (k + 1) (matSmul c X)
+  | comm {k : Nat} {X Y : Mat14} : InL5 k X → InL5 k Y → InL5 (k + 1) (matComm X Y)
+
+theorem inL5_inv9 {k : Nat} {X : Mat14} (h : InL5 k X) : Invariant9 X := by
+  rcases inv9_gens with ⟨g0, g1, g2, g3, g4, g5, g6, g7⟩
+  induction h with
+
+  | gen0 => exact g0 | gen1 => exact g1 | gen2 => exact g2 | gen3 => exact g3
+  | gen4 => exact g4 | gen5 => exact g5 | gen6 => exact g6 | gen7 => exact g7
+  | lift _ ih => exact ih
+  | add _ _ ihX ihY => exact inv9_add ihX ihY
+  | sub _ _ ihX ihY => exact inv9_sub ihX ihY
+  | smul c _ ih => exact inv9_smul c ih
+  | comm _ _ ihX ihY => exact inv9_comm ihX ihY
+
+theorem two_F013_not_in_L5 : ¬ InL5 5 (matSmul 2 F013) :=
+  fun h => two_F013_not_inv9 (inL5_inv9 h)
+
 end Cl40GenCheck
+
 
