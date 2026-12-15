@@ -315,7 +315,6 @@ theorem F_antisymm {N : Nat} (u v i j : Fin N) : F v u i j = - F u v i j := by
 def K {N : Nat} (x : Fin N) : Mat N := F x (comp x)
 
 /-- Перекрёстная скобка `[F_{x, y}, F_{comp y, x}] = - K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
-/-- Перекрёстная скобка `[F_{x, y}, F_{comp y, x}] = - K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
 theorem bracket_F_cross1 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
     (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
     bracket (F x y) (F (comp y) x) i j = - K y i j := by
@@ -334,7 +333,7 @@ theorem bracket_F_cross1 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
         sumNat N (fun k => (-1 : Int) * (if hk : k < N then F (comp y) x i ⟨k, hk⟩ * F y x ⟨k, hk⟩ j else 0)) := by
       apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm y x, Int.mul_neg]; omega
     rw [this, sumNat_smul]; omega
-  unfold K; rw [F_antisymm (comp y) y i j, comp_comp] at hadj; omega
+  unfold K; rw [F_antisymm y (comp y) i j] at hadj; omega
 
 /-- Перекрёстная скобка `[F_{comp x, comp y}, F_{y, comp x}] = K_y` при `⟨x⟩ ≠ ⟨y⟩`. -/
 theorem bracket_F_cross2 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
@@ -358,7 +357,7 @@ theorem bracket_F_cross2 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
         sumNat N (fun k => (-1 : Int) * (if hk : k < N then F y (comp x) i ⟨k, hk⟩ * F (comp y) (comp x) ⟨k, hk⟩ j else 0)) := by
       apply sumNat_congr; intro m hm; rw [dite_eq_left hm, dite_eq_left hm, F_antisymm (comp y) (comp x), Int.mul_neg]; omega
     rw [this, sumNat_smul]; omega
-  unfold K; rw [F_antisymm (comp y) y i j, comp_comp] at hadj; omega
+  unfold K; rw [F_antisymm y (comp y) i j] at hadj; omega
 
 /-- Уравнение (4) в матричной форме:
     `[H_s(x, y), H_t(y, comp x)] = (1 - s * t) K_x + (s - t) K_y`
