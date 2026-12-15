@@ -545,4 +545,15 @@ theorem F_comp_symm {N : Nat} (a b i j : Fin N) :
     · rw [fin_bne_true hab, fin_bne_true (fun h => hab (comp_inj h))]
   rw [h1 a, h2 b, h1 b, h2 a, h3]
 
+/-- Базовые свойства матрицы `H s x y` при `s ∈ {1, -1}`: кососимметричность и отражательная чётность. -/
+theorem H_skew_and_parity {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) :
+    IsSkew (H s x y) ∧ HasCompParity s (H s x y) := by
+  refine ⟨fun i j => ?_, fun i j => ?_⟩
+  · unfold H matAdd matSmul
+    rw [F_skew x y i j, F_skew (comp x) (comp y) i j, Int.mul_neg]; omega
+  · unfold H matAdd matSmul
+    rw [F_comp_symm x y i j, F_comp_symm (comp x) (comp y) i j, comp_comp x, comp_comp y]
+    rw [Int.mul_add, ← Int.mul_assoc s s, hs, Int.one_mul, Int.add_comm]
+
 end EvenClifford01a
+
