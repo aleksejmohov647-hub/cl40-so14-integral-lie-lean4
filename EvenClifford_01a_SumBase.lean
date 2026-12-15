@@ -819,6 +819,33 @@ theorem tauM_bracket_opp (m : Nat) (A B : Mat (2 * m))
       rw [hcomp, bracket_antidiag_opp A B ⟨k, hk⟩ hAs hBs hAp hBp]
     · rw [Int.mul_zero]
 
+/-- Тождества для слагаемых `T(u, k) = A_{u, k} * B_{k, comp u}`:
+    1) антисимметрия на верхней половине: `T(v, u) = - T(u, v)` и `T(u, u) = 0`;
+    2) симметрия на нижней половине: `T(v, comp u) = T(u, comp v)` и `T(u, comp u) = 0`. -/
+theorem term_antidiag_identities {N : Nat} (A B : Mat N) (u v : Fin N)
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity 1 A) (hBp : HasCompParity (-1) B) :
+    (A v u * B u (comp v) = - (A u v * B v (comp u))) ∧
+    (A u u * B u (comp u) = 0) ∧
+    (A v (comp u) * B (comp u) (comp v) = A u (comp v) * B (comp v) (comp u)) ∧
+    (A u (comp u) * B (comp u) (comp u) = 0) := by
+  have hB1 : B u (comp v) = B v (comp u) := by
+    have hp := hBp v (comp u); rw [comp_comp u] at hp
+    have hs := hBs (comp v) u; omega
+  have h1 : A v u * B u (comp v) = - (A u v * B v (comp u)) := by
+    rw [hAs v u, hB1, Int.neg_mul]
+  have h2 : A u u * B u (comp u) = 0 := by
+    have h := hAs u u; have hu : A u u = 0 := by omega
+    rw [hu, Int.zero_mul]
+  have h3 : A v (comp u) * B (comp u) (comp v) = A u (comp v) * B (comp v) (comp u) := by
+    have hp := hAp u (comp v); rw [comp_comp v] at hp
+    rw [hp, hAs (comp u) v, hBs (comp v) (comp u), Int.one_mul, Int.neg_mul_neg]
+  have h4 : A u (comp u) * B (comp u) (comp u) = 0 := by
+    have h := hBs (comp u) (comp u); have hcu : B (comp u) (comp u) = 0 := by omega
+    rw [hcu, Int.mul_zero]
+  exact ⟨h1, h2, h3, h4⟩
+
 end EvenClifford01a
+
 
 
