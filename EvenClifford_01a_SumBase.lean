@@ -501,18 +501,18 @@ theorem even_clifford_theorem1_algebraic_certificate (m : Nat) (hm : 1 ≤ m) :
      tauM_H_eq_zero m s x y hycx,
    two_K0_fails_tauM m hm⟩
 
-/-- Из инварианта `InLatticeInv m X` следует, что `tauM m X % 4 = 0` (`TauMod4M m X`),
-    поскольку симметричная часть `Xp` даёт нулевой вклад (`tauM_eq_zero_of_skew_even`). -/
-theorem tauMod4M_of_inLatticeInv (m : Nat) (X : Mat (2 * m))
-    (hInv : InLatticeInv m X) :
-    TauMod4M m X := by
-  rcases hInv with ⟨Xp, Xm, hdecomp, hSkewP, _, hParP, _, _, hTauM⟩
-  have hXeq : X = matAdd Xp Xm := by
-    funext i j
-    exact hdecomp i j
-  unfold TauMod4M at hTauM ⊢
-  rw [hXeq, tauM_add, tauM_eq_zero_of_skew_even m Xp hSkewP hParP, Int.zero_add]
-  exact hTauM
+/-- Усиленный инвариант решётки `L_n` для чётной размерности `2 * m`:
+    1) `X = Xp + Xm`, где `Xp` имеет чётность `+1`, а `Xm` — чётность `-1`;
+    2) обе компоненты кососимметричны;
+    3) антидиагональные элементы `Xm` чётны (`Xm u (comp u) % 2 = 0`);
+    4) антидиагональный след `tauM m Xm` делится на 4. -/
+def InLatticeInv (m : Nat) (X : Mat (2 * m)) : Prop :=
+  ∃ (Xp Xm : Mat (2 * m)),
+    (∀ i j, X i j = Xp i j + Xm i j) ∧
+    IsSkew Xp ∧ IsSkew Xm ∧
+    HasCompParity 1 Xp ∧ HasCompParity (-1) Xm ∧
+    (∀ u : Fin (2 * m), Xm u (comp u) % 2 = 0) ∧
+    TauMod4M m Xm
 
 end EvenClifford01a
 
