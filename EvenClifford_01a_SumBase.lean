@@ -790,5 +790,35 @@ theorem matMul_antidiag_opp {N : Nat} (A B : Mat N) (u : Fin N)
   unfold matMul at h1 hdiff
   omega
 
+/-- Антидиагональ смешанного коммутатора: `[A, B]_{u, comp u} = 2 * (A * B)_{u, comp u}`. -/
+theorem bracket_antidiag_opp {N : Nat} (A B : Mat N) (u : Fin N)
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity 1 A) (hBp : HasCompParity (-1) B) :
+    bracket A B u (comp u) = 2 * matMul A B u (comp u) := by
+  have h := matMul_antidiag_opp A B u hAs hBs hAp hBp
+  unfold bracket matSub
+  omega
+
+/-- След по антидиагонали для смешанного коммутатора равен `2 * tauM m (A * B)`. -/
+theorem tauM_bracket_opp (m : Nat) (A B : Mat (2 * m))
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity 1 A) (hBp : HasCompParity (-1) B) :
+    tauM m (bracket A B) = 2 * tauM m (matMul A B) := by
+  unfold tauM
+  suffices ∀ r, sumNat r (fun u => if hu : u < 2 * m then
+      bracket A B ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) =
+    2 * sumNat r (fun u => if hu : u < 2 * m then
+      matMul A B ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) from this m
+  intro r; induction r with
+  | zero => unfold sumNat; rw [Int.mul_zero]
+  | succ k ih =>
+    unfold sumNat; rw [ih, Int.mul_add]; dsimp only; split
+    · rename_i hk
+      have hcomp : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, hk⟩ := by
+        ext; simp [comp]
+      rw [hcomp, bracket_antidiag_opp A B ⟨k, hk⟩ hAs hBs hAp hBp]
+    · rw [Int.mul_zero]
+
 end EvenClifford01a
+
 
