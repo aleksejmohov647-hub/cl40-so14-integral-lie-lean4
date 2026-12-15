@@ -14,12 +14,12 @@ theorem sumNat_congr : ∀ (k : Nat) (f g : Nat → Int),
 theorem sumNat_add : ∀ (k : Nat) (f g : Nat → Int),
     sumNat k (fun m => f m + g m) = sumNat k f + sumNat k g
   | 0, _, _ => rfl
-  | k + 1, f, g => by unfold sumNat; rw [sumNat_add k f g]; omega
+  | k + 1, f, g => by unfold sumNat; rw [sumNat_add k f g]; dsimp only; omega
 
 theorem sumNat_smul : ∀ (k : Nat) (c : Int) (f : Nat → Int),
     sumNat k (fun m => c * f m) = c * sumNat k f
   | 0, _, _ => by simp [sumNat]
-  | k + 1, c, f => by unfold sumNat; rw [sumNat_smul k c f, Int.mul_add]
+  | k + 1, c, f => by unfold sumNat; rw [sumNat_smul k c f]; dsimp only; rw [Int.mul_add]
 
 theorem sumNat_single (k target : Nat) (f : Nat → Int)
     (ht : target < k) (hzero : ∀ m, m < k → m ≠ target → f m = 0) :
