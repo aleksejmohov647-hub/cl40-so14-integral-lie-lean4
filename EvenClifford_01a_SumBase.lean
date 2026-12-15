@@ -708,4 +708,38 @@ theorem sumNat_rev (f : Nat → Int) (r : Nat) :
     rw [h0, hsh, ih, Int.add_comm]
     rfl
 
+/-- Отражательная чётность произведения и коммутатора матриц равна `σA * σB`. -/
+theorem matMul_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
+    (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) :
+    HasCompParity (σA * σB) (matMul A B) := by
+  intro i j
+  unfold matMul
+  rw [sumNat_mul_comp σA σB A B i j hAp hBp N (Nat.le_refl N)]
+  congr 1
+  let f : Nat → Int := fun k => if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0
+  have heq : (fun k => if hk : k < N then A i (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) j else 0) =
+      (fun k => f (N - 1 - k)) := by
+    funext k
+    dsimp only [f]
+    split
+    · rename_i hk
+      have hk' : N - 1 - k < N := by omega
+      rw [dif_pos hk']
+      have hcomp : comp ⟨k, hk⟩ = ⟨N - 1 - k, hk'⟩ := rfl
+      rw [hcomp]
+    · rename_i hk
+      have hk' : ¬ (N - 1 - k < N) := by omega
+      rw [dif_neg hk']
+  rw [heq, sumNat_rev f N]
+
+theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
+    (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) :
+    HasCompParity (σA * σB) (bracket A B) := by
+  intro i j
+  have h1 := matMul_hasCompParity hAp hBp i j
+  have h2 := matMul_hasCompParity hBp hAp i j
+  unfold bracket matSub
+  rw [h1, h2, Int.mul_comm σB σA, Int.mul_sub]
+
 end EvenClifford01a
+
