@@ -406,7 +406,33 @@ theorem tauM_eq_zero_of_skew_even (m : Nat) (C : Mat (2 * m))
       omega
     · rfl
 
+/-- Если `u ≠ comp v`, то антидиагональные элементы `F u v k (2m - 1 - k)` равны нулю. -/
+theorem F_antidiag_zero (m : Nat) (u v : Fin (2 * m)) (hvcu : v ≠ comp u)
+    (k : Nat) (hk : k < 2 * m) :
+    F u v ⟨k, hk⟩ ⟨2 * m - 1 - k, by omega⟩ = 0 := by
+  unfold F
+  have h1 : (u == (⟨k, hk⟩ : Fin (2 * m))) && (v == ⟨2 * m - 1 - k, by omega⟩) = false := by
+    cases hu : u == (⟨k, hk⟩ : Fin (2 * m))
+    · rfl
+    · cases hv : v == (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m))
+      · rfl
+      · exfalso; apply hvcu
+        have hu' : u.val = k := nat_eq_of_beq_true hu
+        have hv' : v.val = 2 * m - 1 - k := nat_eq_of_beq_true hv
+        ext; simp [comp]; omega
+  have h2 : (v == (⟨k, hk⟩ : Fin (2 * m))) && (u == ⟨2 * m - 1 - k, by omega⟩) = false := by
+    cases hv : v == (⟨k, hk⟩ : Fin (2 * m))
+    · rfl
+    · cases hu : u == (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m))
+      · rfl
+      · exfalso; apply hvcu
+        have hv' : v.val = k := nat_eq_of_beq_true hv
+        have hu' : u.val = 2 * m - 1 - k := nat_eq_of_beq_true hu
+        ext; simp [comp]; omega
+  rw [Bool.and_assoc, h1, bool_and_false, Bool.and_assoc, h2, bool_and_false]; rfl
+
 end EvenClifford01a
+
 
 
 
