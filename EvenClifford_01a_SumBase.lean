@@ -833,19 +833,24 @@ theorem term_antidiag_identities {N : Nat} (A B : Mat N) (u v : Fin N)
     have hp := hBp v (comp u); rw [comp_comp u] at hp
     have hs := hBs (comp v) u; omega
   have h1 : A v u * B u (comp v) = - (A u v * B v (comp u)) := by
-    rw [hAs v u, hB1, Int.neg_mul]
+    calc A v u * B u (comp v)
+      _ = (- A u v) * B v (comp u) := by rw [hAs v u, hB1]
+      _ = - (A u v * B v (comp u)) := Int.neg_mul _ _
   have h2 : A u u * B u (comp u) = 0 := by
     have h := hAs u u; have hu : A u u = 0 := by omega
     rw [hu, Int.zero_mul]
   have h3 : A v (comp u) * B (comp u) (comp v) = A u (comp v) * B (comp v) (comp u) := by
-    have hp := hAp u (comp v); rw [comp_comp v] at hp
-    rw [hp, hAs (comp u) v, hBs (comp v) (comp u), Int.one_mul, Int.neg_mul_neg]
+    have hp := hAp (comp v) u
+    rw [comp_comp v] at hp
+    have hA1 : A v (comp u) = - A u (comp v) := by
+      have hs := hAs (comp v) (comp u)
+      omega
+    calc A v (comp u) * B (comp u) (comp v)
+      _ = (- A u (comp v)) * (- B (comp v) (comp u)) := by rw [hA1, hBs (comp u) (comp v)]
+      _ = A u (comp v) * B (comp v) (comp u) := Int.neg_mul_neg _ _
   have h4 : A u (comp u) * B (comp u) (comp u) = 0 := by
     have h := hBs (comp u) (comp u); have hcu : B (comp u) (comp u) = 0 := by omega
     rw [hcu, Int.mul_zero]
   exact ⟨h1, h2, h3, h4⟩
 
 end EvenClifford01a
-
-
-
