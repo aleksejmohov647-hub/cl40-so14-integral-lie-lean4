@@ -621,7 +621,22 @@ theorem skew_and_parity_add {N : Nat} {σ : Int} {A B : Mat N}
   · unfold matAdd; rw [hAs i j, hBs i j]; omega
   · unfold matAdd; rw [hAp i j, hBp i j, Int.mul_add]
 
+/-- Замкнутость инварианта `InLatticeInv m` относительно сложения матриц. -/
+theorem inLatticeInv_add (m : Nat) (A B : Mat (2 * m))
+    (hA : InLatticeInv m A) (hB : InLatticeInv m B) :
+    InLatticeInv m (matAdd A B) := by
+  rcases hA with ⟨Ap, Am, hAd, hAsP, hAsM, hApP, hApM, hAeM, hAtM⟩
+  rcases hB with ⟨Bp, Bm, hBd, hBsP, hBsM, hBpP, hBpM, hBeM, hBtM⟩
+  have ⟨hP_s, hP_p⟩ := skew_and_parity_add hAsP hBsP hApP hBpP
+  have ⟨hM_s, hM_p⟩ := skew_and_parity_add hAsM hBsM hApM hBpM
+  refine ⟨matAdd Ap Bp, matAdd Am Bm, fun i j => ?_, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
+  · unfold matAdd; rw [hAd i j, hBd i j]; omega
+  · unfold matAdd; have h1 := hAeM u; have h2 := hBeM u; omega
+  · unfold TauMod4M at hAtM hBtM ⊢
+    rw [tauM_add]; omega
+
 end EvenClifford01a
+
 
 
 
