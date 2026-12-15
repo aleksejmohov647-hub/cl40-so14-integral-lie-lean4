@@ -423,4 +423,23 @@ theorem F_antidiag_zero (m : Nat) (u v : Fin (2 * m)) (hvcu : v ≠ comp u)
     · rw [fin_beq_false hv, bool_and_false]; rfl
   rw [h1, h2]; rfl
 
+/-- На всех парных вращениях `H s x y` с `y ≠ comp x` след `tauM` тождественно равен нулю. -/
+theorem tauM_H_eq_zero (m : Nat) (s : Int) (x y : Fin (2 * m))
+    (hycx : y ≠ comp x) :
+    tauM m (H s x y) = 0 := by
+  have hcycx : comp y ≠ comp (comp x) := fun h => hycx (comp_inj h)
+  unfold tauM H matAdd matSmul
+  suffices ∀ r, sumNat r (fun u => if hu : u < 2 * m then
+      F x y ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ +
+      s * F (comp x) (comp y) ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) = 0 from this m
+  intro r; induction r with
+  | zero => rfl
+  | succ k ih =>
+    unfold sumNat; rw [ih, Int.zero_add]; dsimp only; split
+    · rename_i hk
+      rw [F_antidiag_zero m x y hycx k hk, F_antidiag_zero m (comp x) (comp y) hcycx k hk]
+      omega
+    · rfl
+
 end EvenClifford01a
+
