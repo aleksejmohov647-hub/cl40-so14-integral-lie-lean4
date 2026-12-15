@@ -378,6 +378,35 @@ theorem four_K_from_H_brackets {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
   unfold matAdd matSmul
   omega
 
+/-- Кососимметричность матрицы. -/
+def IsSkew {N : Nat} (X : Mat N) : Prop := ∀ i j, X j i = - X i j
+
+/-- Отражательная чётность относительно инволюции `comp` (`σ ∈ {1, -1}`). -/
+def HasCompParity {N : Nat} (σ : Int) (X : Mat N) : Prop :=
+  ∀ i j, X (comp i) (comp j) = σ * X i j
+
+/-- Если кососимметричная матрица `C` имеет чётную отражательную симметрию `C (comp i) (comp j) = C i j`,
+    то все её антидиагональные элементы равны нулю и `tauM m C = 0`. -/
+theorem tauM_eq_zero_of_skew_even (m : Nat) (C : Mat (2 * m))
+    (hSkew : IsSkew C) (hEven : HasCompParity 1 C) :
+    tauM m C = 0 := by
+  unfold tauM
+  suffices ∀ r, sumNat r (fun u => if hu : u < 2 * m then C ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) = 0 from this m
+  intro r; induction r with
+  | zero => rfl
+  | succ k ih =>
+    unfold sumNat; rw [ih, Int.zero_add]; dsimp only; split
+    · rename_i hk
+      have h1 := hEven ⟨k, hk⟩ ⟨2 * m - 1 - k, by omega⟩
+      have h2 := hSkew ⟨k, hk⟩ ⟨2 * m - 1 - k, by omega⟩
+      have hc1 : comp (⟨k, hk⟩ : Fin (2 * m)) = ⟨2 * m - 1 - k, by omega⟩ := rfl
+      have hc2 : comp (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = ⟨k, hk⟩ := by
+        ext; simp [comp]; omega
+      rw [hc1, hc2, Int.one_mul] at h1
+      omega
+    · rfl
+
 end EvenClifford01a
+
 
 
