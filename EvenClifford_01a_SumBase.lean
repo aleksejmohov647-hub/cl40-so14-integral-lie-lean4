@@ -1671,26 +1671,30 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
         rw [hswap]
         exact StarSpanningLattice.smul (-1) (hstar s hs x hx0 hxyc)
       · by_cases hx0c : x = comp r0
-        · subst hx0c
-          have hcy_0 : comp y ≠ r0 := fun h => comp_ne_self (by omega : (2 * m) % 2 = 0) y
-            (by rw [← h, comp_comp])
+        · have hcy_0 : comp y ≠ r0 := by
+            intro h
+            have hcc : comp (comp y) = comp r0 := congrArg comp h
+            rw [comp_comp] at hcc
+            exact hycx (hcc.trans hx0c.symm)
           have hcy_c0 : comp y ≠ comp r0 := fun h => hy0 (comp_inj h)
-          have hrefl : H s (comp r0) y = matSmul s (H s r0 (comp y)) := by
+          have hrefl : H s x y = matSmul s (H s r0 (comp y)) := by
             funext i j
             have hc := H_comp_comp s hss r0 (comp y) i j
-            rw [comp_comp y] at hc
+            rw [comp_comp y, ← hx0c] at hc
             exact hc
           rw [hrefl]
           exact StarSpanningLattice.smul s (hstar s hs (comp y) hcy_0 hcy_c0)
         · by_cases hy0c : y = comp r0
-          · subst hy0c
-            have hcx_0 : comp x ≠ r0 := fun h => comp_ne_self (by omega : (2 * m) % 2 = 0) x
-              (by rw [← h, comp_comp])
+          · have hcx_0 : comp x ≠ r0 := by
+              intro h
+              have hcc : comp (comp x) = comp r0 := congrArg comp h
+              rw [comp_comp] at hcc
+              exact hxyc (hcc.trans hy0c.symm)
             have hcx_c0 : comp x ≠ comp r0 := fun h => hx0 (comp_inj h)
-            have hrefl : H s x (comp r0) = matSmul s (H s (comp x) r0) := by
+            have hrefl : H s x y = matSmul s (H s (comp x) r0) := by
               funext i j
               have hc := H_comp_comp s hss (comp x) r0 i j
-              rw [comp_comp x] at hc
+              rw [comp_comp x, ← hy0c] at hc
               exact hc
             have hswap : H s (comp x) r0 = matSmul (-1) (H s r0 (comp x)) := by
               funext i j; rw [H_swap s r0 (comp x) i j]; unfold matSmul; omega
