@@ -501,5 +501,20 @@ theorem even_clifford_theorem1_algebraic_certificate (m : Nat) (hm : 1 ≤ m) :
      tauM_H_eq_zero m s x y hycx,
    two_K0_fails_tauM m hm⟩
 
+/-- Из инварианта `InLatticeInv m X` следует, что `tauM m X % 4 = 0` (`TauMod4M m X`),
+    поскольку симметричная часть `Xp` даёт нулевой вклад (`tauM_eq_zero_of_skew_even`). -/
+theorem tauMod4M_of_inLatticeInv (m : Nat) (X : Mat (2 * m))
+    (hInv : InLatticeInv m X) :
+    TauMod4M m X := by
+  rcases hInv with ⟨Xp, Xm, hdecomp, hSkewP, _, hParP, _, _, hTauM⟩
+  have hXeq : X = matAdd Xp Xm := by
+    funext i j
+    exact hdecomp i j
+  unfold TauMod4M at hTauM ⊢
+  rw [hXeq, tauM_add, tauM_eq_zero_of_skew_even m Xp hSkewP hParP, Int.zero_add]
+  exact hTauM
+
 end EvenClifford01a
+
+
 
