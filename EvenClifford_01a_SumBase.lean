@@ -860,4 +860,35 @@ theorem term_antidiag_identities {N : Nat} (A B : Mat N) (u v : Fin N)
     rw [hcu, Int.mul_zero]
   exact ⟨h1, h2, h3, h4⟩
 
+
+/-- Двойная сумма по квадрату `r × r`:
+    если `g v u = - g u v` и `g u u = 0`, то сумма равна `0`;
+    если `g v u = g u v` и `g u u = 0`, то сумма чётна (`% 2 = 0`). -/
+theorem double_sumNat_parity (g : Nat → Nat → Int) (r : Nat) :
+    ((∀ u v, g v u = - g u v) → (∀ u, g u u = 0) →
+      sumNat r (fun u => sumNat r (fun v => g u v)) = 0) ∧
+    ((∀ u v, g v u = g u v) → (∀ u, g u u = 0) →
+      sumNat r (fun u => sumNat r (fun v => g u v)) % 2 = 0) := by
+  induction r with
+  | zero => refine ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  | succ k ih =>
+    have hsplit : sumNat (k + 1) (fun u => sumNat (k + 1) (fun v => g u v)) =
+        sumNat k (fun u => sumNat k (fun v => g u v)) +
+        sumNat k (fun u => g u k) + sumNat k (fun v => g k v) + g k k := by
+      unfold sumNat
+      have hrow : ∀ r, sumNat r (fun u => sumNat k (fun v => g u v) + g u k) =
+          sumNat r (fun u => sumNat k (fun v => g u v)) + sumNat r (fun u => g u k) := by
+        intro r; induction r with | zero => rfl | succ j ihj => unfold sumNat; rw [ihj]; omega
+      rw [hrow k]; omega
+    refine ⟨fun hanti hdiag => ?_, fun hsym hdiag => ?_⟩
+    · rw [hsplit, ih.1 hanti hdiag, hdiag k]
+      have hcol : sumNat k (fun v => g k v) = - sumNat k (fun u => g u k) := by
+        induction k with | zero => rfl | succ j ihj => unfold sumNat; rw [ihj, hanti j k]; omega
+      rw [hcol]; omega
+    · rw [hsplit, hdiag k]
+      have h1 := ih.2 hsym hdiag
+      have hcol : sumNat k (fun v => g k v) = sumNat k (fun u => g u k) := by
+        induction k with | zero => rfl | succ j ihj => unfold sumNat; rw [ihj, hsym j k]
+      rw [hcol]; omega
+
 end EvenClifford01a
