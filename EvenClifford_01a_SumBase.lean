@@ -564,9 +564,8 @@ theorem inLatticeInv_H_plus (m : Nat) (x y : Fin (2 * m)) :
   · intro i j; rfl
   · intro u; rfl
   · unfold TauMod4M tauM
-    suffices ∀ r, sumNat r (fun _ => (0 : Int)) = 0 by rw [this m]; rfl
-    intro r; induction r with | zero => rfl | succ k ih => unfold sumNat; rw [ih]; rfl
+    suffices ∀ r, sumNat r (fun u => if _ : u < 2 * m then (0 : Int) else 0) = 0 by
+      rw [this m]; rfl
+    intro r; induction r with | zero => rfl | succ k ih => unfold sumNat; rw [ih]; split <;> rfl
 
 end EvenClifford01a
-
-
