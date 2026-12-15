@@ -1596,5 +1596,137 @@ theorem four_Kx_in_generated_lattice (m : Nat) (hm : 2 ≤ m) (x : Fin (2 * m)) 
     exact four_K_from_H_brackets (by omega : (2 * m) % 2 = 0) x y hxy hxyc i j
   rwa [← heq]
 
+/-- Отражательная симметрия парного генератора `H s (comp x) (comp y) = s * H s x y`
+    при `s * s = 1`. -/
+theorem H_comp_comp {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) (i j : Fin N) :
+    H s (comp x) (comp y) i j = matSmul s (H s x y) i j := by
+  have h := H_skew_and_parity s hs x y
+  exact h.2 i j
+
+/-- Антисимметрия парного генератора по вершинам: `H s y x = - H s x y`. -/
+theorem H_swap {N : Nat} (s : Int) (x y : Fin N) (i j : Fin N) :
+    H s y x i j = - H s x y i j := by
+  unfold H matAdd matSmul
+  rw [F_antisymm x y i j, F_antisymm (comp x) (comp y) i j, Int.mul_neg]
+  omega
+
+/-- Индуктивный предикат решётки Ли `StarSpanningLattice m`, порождённой только
+    рёбрами остовного дерева (звезды) `H 1 0 v` и `H (-1) 0 v` (`v ≠ 0`, `v ≠ comp 0`). -/
+inductive StarSpanningLattice (m : Nat) : Mat (2 * m) → Prop where
+  | star_plus (v : Fin (2 * m)) (hv0 : v ≠ ⟨0, by omega⟩) (hv0c : v ≠ comp ⟨0, by omega⟩) :
+      StarSpanningLattice m (H 1 ⟨0, by omega⟩ v)
+  | star_minus (v : Fin (2 * m)) (hv0 : v ≠ ⟨0, by omega⟩) (hv0c : v ≠ comp ⟨0, by omega⟩) :
+      StarSpanningLattice m (H (-1) ⟨0, by omega⟩ v)
+  | add {A B : Mat (2 * m)} :
+      StarSpanningLattice m A → StarSpanningLattice m B → StarSpanningLattice m (matAdd A B)
+  | smul (c : Int) {A : Mat (2 * m)} :
+      StarSpanningLattice m A → StarSpanningLattice m (matSmul c A)
+  | bracket {A B : Mat (2 * m)} :
+      StarSpanningLattice m A → StarSpanningLattice m B → StarSpanningLattice m (bracket A B)
+
+/-- Вся решётка `StarSpanningLattice m` вложена в `InGeneratedLattice m`. -/
+theorem starSpanning_subset_generated (m : Nat) {X : Mat (2 * m)}
+    (hS : StarSpanningLattice m X) : InGeneratedLattice m X := by
+  induction hS with
+  | star_plus v _ hv0c => exact InGeneratedLattice.gen_plus ⟨0, by omega⟩ v hv0c
+  | star_minus v _ hv0c => exact InGeneratedLattice.gen_minus ⟨0, by omega⟩ v hv0c
+  | add _ _ ihA ihB => exact InGeneratedLattice.add ihA ihB
+  | smul c _ ihA => exact InGeneratedLattice.smul c ihA
+  | bracket _ _ ihA ihB => exact InGeneratedLattice.bracket ihA ihB
+
+/-- Любой некомплементарный генератор `H s x y` (`s ∈ {1, -1}`, `y ≠ comp x`)
+    выводится из рёбер остовной звезды `StarSpanningLattice m` (при `m ≥ 2`). -/
+theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s = -1)
+    (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
+    StarSpanningLattice m (H s x y) := by
+  let r0 : Fin (2 * m) := ⟨0, by omega⟩
+  have hr0_c : r0 ≠ comp r0 := (comp_ne_self (by omega : (2 * m) % 2 = 0) r0).symm
+  have hstar : ∀ (t : Int), (t = 1 ∨ t = -1) → ∀ (v : Fin (2 * m)),
+      v ≠ r0 → v ≠ comp r0 → StarSpanningLattice m (H t r0 v) := by
+    intro t ht v hv0 hv0c
+    rcases ht with rfl | rfl
+    · exact StarSpanningLattice.star_plus v hv0 hv0c
+    · exact StarSpanningLattice.star_minus v hv0 hv0c
+  have hss : s * s = 1 := by rcases hs with rfl | rfl <;> rfl
+  have hxyc : x ≠ comp y := fun h => hycx (by rw [h, comp_comp])
+  by_cases hxy : x = y
+  · subst hxy
+    have hzero : H s x x = matSmul 0 (H 1 r0 ⟨1, by omega⟩) := by
+      funext i j; unfold H matAdd matSmul F
+      have h1 : (x != x) = false := by change (!(x == x)) = false; rw [fin_beq_true rfl]; rfl
+      have h2 : (comp x != comp x) = false := by
+        change (!(comp x == comp x)) = false; rw [fin_beq_true rfl]; rfl
+      rw [h1, h2]; rfl
+    rw [hzero]
+    apply StarSpanningLattice.smul 0
+    apply StarSpanningLattice.star_plus
+    · intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
+    · intro h; have hv := congrArg Fin.val h; dsimp [comp] at hv; omega
+  · by_cases hx0 : x = r0
+    · subst hx0
+      exact hstar s hs y (Ne.symm hxy) hycx
+    · by_cases hy0 : y = r0
+      · subst hy0
+        have hswap : H s x r0 = matSmul (-1) (H s r0 x) := by
+          funext i j; rw [H_swap s x r0 i j]; unfold matSmul; omega
+        rw [hswap]
+        exact StarSpanningLattice.smul (-1) (hstar s hs x hx0 (Ne.symm hxyc))
+      · by_cases hx0c : x = comp r0
+        · subst hx0c
+          have hy_c0 : y ≠ comp r0 := fun h => hxy (h.symm)
+          have hcy_0 : comp y ≠ r0 := fun h => hycx (by rw [← h, comp_comp])
+          have hcy_c0 : comp y ≠ comp r0 := fun h => hy0 (comp_inj h)
+          have hrefl : H s (comp r0) y = matSmul s (H s r0 (comp y)) := by
+            funext i j
+            have hc := H_comp_comp s hss r0 (comp y) i j
+            rw [comp_comp y] at hc
+            exact hc
+          rw [hrefl]
+          exact StarSpanningLattice.smul s (hstar s hs (comp y) hcy_0 hcy_c0)
+        · by_cases hy0c : y = comp r0
+          · subst hy0c
+            have hcx_0 : comp x ≠ r0 := fun h => hx0c (by rw [← h, comp_comp])
+            have hcx_c0 : comp x ≠ comp r0 := fun h => hx0 (comp_inj h)
+            have hrefl : H s x (comp r0) = matSmul s (H s (comp x) r0) := by
+              funext i j
+              have hc := H_comp_comp s hss (comp x) r0 i j
+              rw [comp_comp x] at hc
+              exact hc
+            have hswap : H s (comp x) r0 = matSmul (-1) (H s r0 (comp x)) := by
+              funext i j; rw [H_swap s (comp x) r0 i j]; unfold matSmul; omega
+            rw [hrefl, hswap]
+            exact StarSpanningLattice.smul s
+              (StarSpanningLattice.smul (-1) (hstar s hs (comp x) hcx_0 hcx_c0))
+          · -- Общий случай: x, y ∉ {0, comp 0}, путь x -> 0 -> y
+            have hx_r0 : StarSpanningLattice m (H s x r0) := by
+              have hswap : H s x r0 = matSmul (-1) (H s r0 x) := by
+                funext i j; rw [H_swap s x r0 i j]; unfold matSmul; omega
+              rw [hswap]
+              exact StarSpanningLattice.smul (-1) (hstar s hs x hx0 hx0c)
+            have hr0_y : StarSpanningLattice m (H 1 r0 y) :=
+              hstar 1 (Or.inl rfl) y hy0 hy0c
+            have hpath : bracket (H s x r0) (H 1 r0 y) = H s x y := by
+              funext i j
+              have hp := bracket_H_path (by omega : (2 * m) % 2 = 0) s 1 x r0 y
+                hx0 hx0c (Ne.symm hy0) (Ne.symm hy0c) hxy hxyc i j
+              rw [Int.mul_one] at hp
+              exact hp
+            rw [← hpath]
+            exact StarSpanningLattice.bracket hx_r0 hr0_y
+
+/-- Главная теорема остовного дерева: при `m ≥ 2` вся целочисленная решётка Ли
+    `InGeneratedLattice m` совпадает с решёткой `StarSpanningLattice m`, порождённой
+    одной остовной звездой вокруг вершины `0`. -/
+theorem inGeneratedLattice_iff_starSpanning (m : Nat) (hm : 2 ≤ m) (X : Mat (2 * m)) :
+    InGeneratedLattice m X ↔ StarSpanningLattice m X := by
+  refine ⟨fun hG => ?_, fun hS => starSpanning_subset_generated m hS⟩
+  induction hG with
+  | gen_plus x y hycx => exact H_in_starSpanning m hm 1 (Or.inl rfl) x y hycx
+  | gen_minus x y hycx => exact H_in_starSpanning m hm (-1) (Or.inr rfl) x y hycx
+  | add _ _ ihA ihB => exact StarSpanningLattice.add ihA ihB
+  | smul c _ ihA => exact StarSpanningLattice.smul c ihA
+  | bracket _ _ ihA ihB => exact StarSpanningLattice.bracket ihA ihB
+
 end EvenClifford01a
+
 
