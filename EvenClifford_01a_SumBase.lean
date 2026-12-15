@@ -210,16 +210,18 @@ theorem bracket_H_path {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y z : Fin N)
   have hcyz : comp y ≠ comp z := fun h => hyz (comp_inj h)
   have hcxz : comp x ≠ comp z := fun h => hxz (comp_inj h)
   have hxy_c : comp x ≠ y := fun h => by
-    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'.symm
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
   have hxz_c : comp x ≠ z := fun h => by
-    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxzc h'.symm
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxzc h'
+  have hyz_c : comp y ≠ z := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hyzc h'
   have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
   unfold H
   rw [bracket_add_left, bracket_add_right, bracket_add_right,
       bracket_smul_right, bracket_smul_left, bracket_smul_left, bracket_smul_right,
       bracket_F_adj x y z i j hxy hyz hxz,
       bracket_F_disjoint x y (comp y) (comp z) i j hxyc hxzc hy_cy hyzc,
-      bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hy_cy.symm hyzc,
+      bracket_F_disjoint (comp x) (comp y) y z i j hxy_c hxz_c hy_cy.symm hyz_c,
       bracket_F_adj (comp x) (comp y) (comp z) i j hcxy hcyz hcxz]
   unfold matAdd matSmul; omega
 
