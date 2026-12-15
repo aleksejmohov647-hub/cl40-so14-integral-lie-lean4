@@ -664,7 +664,30 @@ theorem inLatticeInv_sub (m : Nat) (A B : Mat (2 * m))
   rw [hSub]
   exact inLatticeInv_add m A (matSmul (-1) B) hA (inLatticeInv_smul m (-1) B hB)
 
+/-- Вспомогательное тождество: сумма произведения транспонированных элементов. -/
+theorem sumNat_mul_symm {N : Nat} (A B : Mat N) (i j : Fin N)
+    (hAs : IsSkew A) (hBs : IsSkew B) (r : Nat) :
+    sumNat r (fun k => if hk : k < N then A j ⟨k, hk⟩ * B ⟨k, hk⟩ i else 0) =
+    sumNat r (fun k => if hk : k < N then B i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0) := by
+  induction r with
+  | zero => rfl
+  | succ k ih =>
+    unfold sumNat; rw [ih]; dsimp only; split
+    · rename_i hk
+      rw [hAs j ⟨k, hk⟩, hBs ⟨k, hk⟩ i, Int.neg_mul_neg, Int.mul_comm]
+    · rfl
+
+/-- Коммутатор двух кососимметрических матриц кососимметричен. -/
+theorem bracket_isSkew {N : Nat} {A B : Mat N}
+    (hAs : IsSkew A) (hBs : IsSkew B) :
+    IsSkew (bracket A B) := by
+  intro i j
+  unfold bracket matSub matMul
+  rw [sumNat_mul_symm A B i j hAs hBs N, sumNat_mul_symm B A i j hBs hAs N]
+  omega
+
 end EvenClifford01a
+
 
 
 
