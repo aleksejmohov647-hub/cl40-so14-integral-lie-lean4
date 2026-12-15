@@ -22,9 +22,11 @@ jobs:
           fi
 
       - name: Install Lean 4
-        uses: leanprover/setup-elan@v1
-        with:
-          toolchain: leanprover/lean4:stable
+        run: |
+          pip install elan
+          elan toolchain install leanprover/lean4:stable
+          elan default leanprover/lean4:stable
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Find and verify Lean 4 files
         run: |
