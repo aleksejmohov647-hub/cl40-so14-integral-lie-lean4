@@ -1179,4 +1179,121 @@ theorem four_K0_not_divisible_by_two_in_lattice (m : Nat) (hm : 1 ≤ m) {X : Ma
   unfold matSmul at hij ⊢
   omega
 
+/-- Симметричность матрицы (`X^T = X`). -/
+def IsSymm {N : Nat} (X : Mat N) : Prop := ∀ i j, X j i = X i j
+
+/-- Коммутатор двух симметрических матриц кососимметричен. -/
+theorem bracket_isSkew_of_symm {N : Nat} {A B : Mat N}
+    (hAs : IsSymm A) (hBs : IsSymm B) :
+    IsSkew (bracket A B) := by
+  intro i j
+  unfold bracket matSub matMul
+  have h1 : sumNat N (fun k => if hk : k < N then A j ⟨k, hk⟩ * B ⟨k, hk⟩ i else 0) =
+            sumNat N (fun k => if hk : k < N then B i ⟨k, hk⟩ * A ⟨k, hk⟩ j else 0) := by
+    apply sumNat_congr; intro k hk
+    rw [dite_eq_left hk, dite_eq_left hk, hAs j ⟨k, hk⟩, hBs ⟨k, hk⟩ i, Int.mul_comm]
+  have h2 : sumNat N (fun k => if hk : k < N then B j ⟨k, hk⟩ * A ⟨k, hk⟩ i else 0) =
+            sumNat N (fun k => if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0) := by
+    apply sumNat_congr; intro k hk
+    rw [dite_eq_left hk, dite_eq_left hk, hBs j ⟨k, hk⟩, hAs ⟨k, hk⟩ i, Int.mul_comm]
+  rw [h1, h2]
+  omega
+
+/-- Индуктивное замыкание произвольного списка генераторов `Gens` относительно
+    сложения, умножения на целое число и скобки Ли (`Z`-алгебра Ли `L(Gens)`). -/
+inductive InLieLatticeFrom (m : Nat) (Gens : List (Mat (2 * m))) : Mat (2 * m) → Prop where
+  | mem {X : Mat (2 * m)} : X ∈ Gens → InLieLatticeFrom m Gens X
+  | add {A B : Mat (2 * m)} :
+      InLieLatticeFrom m Gens A → InLieLatticeFrom m Gens B →
+      InLieLatticeFrom m Gens (matAdd A B)
+  | smul (c : Int) {A : Mat (2 * m)} :
+      InLieLatticeFrom m Gens A → InLieLatticeFrom m Gens (matSmul c A)
+  | bracket {A B : Mat (2 * m)} :
+      InLieLatticeFrom m Gens A → InLieLatticeFrom m Gens B →
+      InLieLatticeFrom m Gens (bracket A B)
+
+/-- Если все исходные генераторы из `Gens` удовлетворяют инварианту `InLatticeInv m`,
+    то вся порождённая ими целочисленная алгебра Ли `L(Gens)` удовлетворяет `InLatticeInv m`,
+    не содержит `2 * K_0` и не допускает деления `4 * K_0` на 2. -/
+theorem inLieLatticeFrom_subset_inv (m : Nat) (Gens : List (Mat (2 * m)))
+    (hGens : ∀ G ∈ Gens, InLatticeInv m G) {X : Mat (2 * m)}
+    (hL : InLieLatticeFrom m Gens X) : InLatticeInv m X := by
+  induction hL with
+  | mem h => exact hGens _ h
+  | add _ _ ihA ihB => exact inLatticeInv_add m _ _ ihA ihB
+  | smul c _ ihA => exact inLatticeInv_smul m c _ ihA
+  | bracket _ _ ihA ihB => exact inLatticeInv_bracket m _ _ ihA ihB
+
+theorem two_K0_not_in_lieLatticeFrom (m : Nat) (hm : 1 ≤ m) (Gens : List (Mat (2 * m)))
+    (hGens : ∀ G ∈ Gens, InLatticeInv m G) {X : Mat (2 * m)}
+    (hL : InLieLatticeFrom m Gens X) :
+    X ≠ matSmul 2 (F ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) :=
+  two_K0_not_in_lattice_even m hm X (inLieLatticeFrom_subset_inv m Gens hGens hL)
+
+/-- Критерий для коммутаторов симметрических генераторов Клиффорда `A, B`
+    в чётном отражательном секторе (`σA * σB = 1`). -/
+theorem clifford_bracket_even_parity_inLatticeInv (m : Nat) (A B : Mat (2 * m))
+    (hAs : IsSymm A) (hBs : IsSymm B)
+    (σA σB : Int) (hAp : HasCompParity σA A) (hBp : HasCompParity σB B)
+    (hProd : σA * σB = 1) :
+    InLatticeInv m (bracket A B) := by
+  have hSkew : IsSkew (bracket A B) := bracket_isSkew_of_symm hAs hBs
+  have hPar0 := bracket_hasCompParity hAp hBp
+  have hPar : HasCompParity 1 (bracket A B) := by
+    intro i j; have h := hPar0 i j; rw [hProd] at h; exact h
+  refine ⟨bracket A B, fun _ _ => 0, fun i j => (Int.add_zero _).symm, hSkew, ?_, hPar, ?_, ?_, ?_⟩
+  · intro i j; rfl
+  · intro i j; rfl
+  · intro u; rfl
+  · unfold TauMod4M tauM
+    suffices ∀ r, sumNat r (fun u => if _ : u < 2 * m then (0 : Int) else 0) = 0 by
+      rw [this m]; rfl
+    intro r; induction r with
+    | zero => rfl
+    | succ k ih => unfold sumNat; rw [ih]; dsimp only; split <;> rfl
+
+/-- Критерий для коммутаторов симметрических антикоммутирующих генераторов Клиффорда `A, B`
+    в нечётном отражательном секторе (`σA * σB = -1`):
+    из антикоммутативности `A * B + B * A = 0` следует `[A, B] = 2 * (A * B)`, поэтому
+    достаточно, чтобы антидиагональный след произведения `tauM m (A * B)` был чётным. -/
+theorem clifford_bracket_odd_parity_inLatticeInv (m : Nat) (A B : Mat (2 * m))
+    (hAs : IsSymm A) (hBs : IsSymm B)
+    (hAnti : ∀ i j, anticommutator A B i j = 0)
+    (σA σB : Int) (hAp : HasCompParity σA A) (hBp : HasCompParity σB B)
+    (hProd : σA * σB = -1)
+    (hTauEven : tauM m (matMul A B) % 2 = 0) :
+    InLatticeInv m (bracket A B) := by
+  have hSkew : IsSkew (bracket A B) := bracket_isSkew_of_symm hAs hBs
+  have hPar0 := bracket_hasCompParity hAp hBp
+  have hPar : HasCompParity (-1) (bracket A B) := by
+    intro i j; have h := hPar0 i j; rw [hProd] at h; exact h
+  have hBr2 : ∀ i j, bracket A B i j = 2 * matMul A B i j := by
+    intro i j
+    have ha := hAnti i j
+    unfold anticommutator matAdd at ha
+    unfold bracket matSub
+    omega
+  refine ⟨fun _ _ => 0, bracket A B, fun i j => (Int.zero_add _).symm, ?_, hSkew, ?_, hPar, ?_, ?_⟩
+  · intro i j; rfl
+  · intro i j; rfl
+  · intro u; rw [hBr2 u (comp u)]; omega
+  · unfold TauMod4M
+    have hTauEq : tauM m (bracket A B) = 2 * tauM m (matMul A B) := by
+      unfold tauM
+      have hcongr : ∀ r, sumNat r (fun u => if hu : u < 2 * m then
+          bracket A B ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) =
+          sumNat r (fun u => 2 * (if hu : u < 2 * m then
+          matMul A B ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0)) := by
+        intro r; induction r with
+        | zero => rfl
+        | succ k ih =>
+          unfold sumNat; rw [ih]; dsimp only; split
+          · rename_i hk; rw [hBr2 ⟨k, hk⟩ ⟨2 * m - 1 - k, by omega⟩]
+          · rw [Int.mul_zero]
+      rw [hcongr m, sumNat_smul]
+    rw [hTauEq]
+    omega
+
 end EvenClifford01a
+
+
