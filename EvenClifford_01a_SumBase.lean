@@ -93,8 +93,10 @@ theorem matMul_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ 
         unfold F; rw [fin_bne_true hab, fin_beq_false ham, fin_beq_false hmb_fin, bool_and_false, bool_and_false]; rfl
       rw [h1, Int.zero_mul]
   rw [hsingle, dite_eq_left b.isLt, Fin.eta b]
-  unfold F; rw [fin_bne_true hab, fin_bne_true hbc, fin_beq_true rfl, fin_beq_true rfl,
-                  fin_beq_false hab, fin_beq_false (Ne.symm hbc), bool_and_false]
+  unfold F
+  rw [fin_bne_true hab, fin_bne_true hbc]
+  rw [fin_beq_true rfl]
+  rw [fin_beq_false hab, fin_beq_false (Ne.symm hbc), bool_and_false]
   cases (a == i) <;> cases (c == j) <;> rfl
 
 theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -112,6 +114,8 @@ theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠
   all_goals try (subst haj)
   all_goals simp_all [fin_beq_false, b2i]
   all_goals omega
+
+end EvenClifford01a
 
 
 end EvenClifford01a
