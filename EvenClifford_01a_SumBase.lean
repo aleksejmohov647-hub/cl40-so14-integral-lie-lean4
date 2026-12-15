@@ -765,4 +765,30 @@ theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
   unfold bracket matSub
   rw [h1, h2, Int.mul_comm σB σA, Int.mul_sub]
 
+/-- Антидиагональный элемент произведения `A * B` при противоположных чётностях (`+1` и `-1`):
+    `(A * B)_{u, comp u} = - (B * A)_{u, comp u}`, откуда `[A, B]_{u, comp u} = 2 * (A * B)_{u, comp u}`
+    (всегда чётно). -/
+theorem matMul_antidiag_opp {N : Nat} (A B : Mat N) (u : Fin N)
+    (hAs : IsSkew A) (hBs : IsSkew B)
+    (hAp : HasCompParity 1 A) (hBp : HasCompParity (-1) B) :
+    matMul A B u (comp u) = - matMul B A u (comp u) := by
+  have h1 := matMul_hasCompParity hAp hBp u (comp u)
+  rw [comp_comp u, Int.one_mul] at h1
+  have h2 := bracket_isSkew hAs hBs u (comp u)
+  unfold bracket matSub at h2
+  have h3 := sumNat_mul_symm A B u (comp u) hAs hBs N
+  have h4 := sumNat_mul_symm B A u (comp u) hBs hAs N
+  change sumNat N (fun k => if hk : k < N then A u ⟨k, hk⟩ * B ⟨k, hk⟩ (comp u) else 0) =
+         - sumNat N (fun k => if hk : k < N then B u ⟨k, hk⟩ * A ⟨k, hk⟩ (comp u) else 0)
+  have hBA_comp : matMul B A (comp u) u = matMul A B u (comp u) := by
+    unfold matMul; exact h4
+  have hAB_comp : matMul A B (comp u) u = matMul B A u (comp u) := by
+    unfold matMul; exact h3
+  have hdiff : matMul A B (comp u) u - matMul B A (comp u) u =
+               - (matMul A B u (comp u) - matMul B A u (comp u)) := by
+    rw [hAB_comp, hBA_comp]; omega
+  unfold matMul at h1 hdiff
+  omega
+
 end EvenClifford01a
+
