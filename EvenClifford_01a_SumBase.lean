@@ -527,7 +527,27 @@ theorem tauMod4M_of_inLatticeInv (m : Nat) (X : Mat (2 * m))
   rw [hXeq, tauM_add, tauM_eq_zero_of_skew_even m Xp hSkewP hParP, Int.zero_add]
   exact hTauM
 
+/-- Базовые свойства матрицы `H s x y` при `s ∈ {1, -1}`: кососимметричность и отражательная чётность. -/
+theorem H_skew_and_parity {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) :
+    IsSkew (H s x y) ∧ HasCompParity s (H s x y) := by
+  refine ⟨fun i j => ?_, fun i j => ?_⟩
+  · unfold H matAdd matSmul
+    rw [F_skew x y i j, F_skew (comp x) (comp y) i j]; omega
+  · unfold H matAdd matSmul F
+    have h1 : ∀ a b : Fin N, b2i ((a != b) && (a == comp i) && (b == comp j)) =
+        b2i ((comp a != comp b) && (comp a == i) && (comp b == j)) := by
+      intro a b
+      by_cases hab : a = b <;> by_cases hai : a = comp i <;> by_cases hbj : b = comp j
+      all_goals try (subst hab)
+      all_goals try (subst hai)
+      all_goals try (subst hbj)
+      all_goals simp_all [comp_comp, fin_beq_false, b2i]
+      all_goals (exfalso; apply ‹_›; exact comp_inj ‹_›)
+    rw [h1 x y, h1 y x, h1 (comp x) (comp y), h1 (comp y) (comp x), comp_comp x, comp_comp y]
+    rw [Int.mul_sub, ← Int.mul_assoc, hs, Int.one_mul]; omega
+
 end EvenClifford01a
+
 
 
 
