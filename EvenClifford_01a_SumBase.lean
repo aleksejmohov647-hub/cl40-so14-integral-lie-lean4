@@ -1675,8 +1675,12 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
             intro h
             have h1 : comp (comp y) = comp r0 := congrArg comp h
             rw [comp_comp y, ← hx0c] at h1
-            exact hycx h1
-          have hcy_c0 : comp y ≠ comp r0 := fun h => hy0 (comp_inj h)
+            exact hxy h1.symm
+          have hcy_c0 : comp y ≠ comp r0 := by
+            intro h
+            have h1 : comp (comp y) = comp (comp r0) := congrArg comp h
+            rw [comp_comp y, comp_comp r0] at h1
+            exact hy0 h1
           have hrefl : H s x y = matSmul s (H s r0 (comp y)) := by
             funext i j
             have hc := H_comp_comp s hss r0 (comp y) i j
@@ -1689,8 +1693,12 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
               intro h
               have h1 : comp (comp x) = comp r0 := congrArg comp h
               rw [comp_comp x, ← hy0c] at h1
-              exact hxyc h1
-            have hcx_c0 : comp x ≠ comp r0 := fun h => hx0 (comp_inj h)
+              exact hxy h1
+            have hcx_c0 : comp x ≠ comp r0 := by
+              intro h
+              have h1 : comp (comp x) = comp (comp r0) := congrArg comp h
+              rw [comp_comp x, comp_comp r0] at h1
+              exact hx0 h1
             have hrefl : H s x y = matSmul s (H s (comp x) r0) := by
               funext i j
               have hc := H_comp_comp s hss (comp x) r0 i j
@@ -1735,4 +1743,3 @@ theorem inGeneratedLattice_iff_starSpanning (m : Nat) (hm : 2 ≤ m) (X : Mat (2
   | bracket _ _ ihA ihB => exact StarSpanningLattice.bracket ihA ihB
 
 end EvenClifford01a
-
