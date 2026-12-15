@@ -1674,7 +1674,7 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
         · have hcy_0 : comp y ≠ r0 := by
             intro h
             apply hycx
-            rw [hx0c, ← h, comp_comp]
+            rw [hx0c, ← h, comp_comp y]
           have hcy_c0 : comp y ≠ comp r0 := fun h => hy0 (comp_inj h)
           have hrefl : H s x y = matSmul s (H s r0 (comp y)) := by
             funext i j
@@ -1687,7 +1687,7 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
           · have hcx_0 : comp x ≠ r0 := by
               intro h
               apply hxyc
-              rw [hy0c, ← h, comp_comp]
+              rw [hy0c, ← h, comp_comp x]
             have hcx_c0 : comp x ≠ comp r0 := fun h => hx0 (comp_inj h)
             have hrefl : H s x y = matSmul s (H s (comp x) r0) := by
               funext i j
