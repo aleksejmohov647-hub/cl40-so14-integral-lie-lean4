@@ -734,17 +734,25 @@ theorem matMul_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
   intro i j
   unfold matMul
   let f : Nat → Int := fun k => if hk : k < N then A (comp i) ⟨k, hk⟩ * B ⟨k, hk⟩ (comp j) else 0
-  have hrev : sumNat N f = sumNat N (fun k => if hk : k < N then
-      A (comp i) (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) (comp j) else 0) := by
+  let g : Nat → Int := fun k => if hk : k < N then
+      A (comp i) (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) (comp j) else 0
+  have hfg : ∀ k, k < N → f (N - 1 - k) = g k := by
+    intro k hk
+    have hk1 : N - 1 - k < N := by omega
+    dsimp only [f, g]
+    rw [dif_pos hk1, dif_pos hk]
+    have hcomp : comp ⟨k, hk⟩ = ⟨N - 1 - k, hk1⟩ := by ext; simp [comp]
+    rw [hcomp]
+  have hsum_eq : ∀ m, m ≤ N → sumNat m (fun k => f (N - 1 - k)) = sumNat m g := by
+    intro m hm
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      simp only [sumNat]
+      rw [ih (by omega), hfg m (by omega)]
+  have hrev : sumNat N f = sumNat N g := by
     rw [← sumNat_rev f N]
-    congr 1; funext k; dsimp only [f]
-    split <;> split
-    · rename_i hk1 hk2
-      have hcomp : comp ⟨k, hk2⟩ = ⟨N - 1 - k, hk1⟩ := by ext; simp [comp]
-      rw [hcomp]
-    · exfalso; omega
-    · exfalso; omega
-    · rfl
+    exact hsum_eq N (Nat.le_refl N)
   change sumNat N f = _
   rw [hrev, sumNat_mul_comp σA σB A B i j hAp hBp N]
 
@@ -758,4 +766,3 @@ theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
   rw [h1, h2, Int.mul_comm σB σA, Int.mul_sub]
 
 end EvenClifford01a
-
