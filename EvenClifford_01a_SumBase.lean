@@ -590,26 +590,6 @@ theorem H_antidiag_zero {N : Nat} (s : Int) (x y : Fin N)
   rw [hF x y hycx, hF (comp x) (comp y) (fun h => hycx (comp_inj h))]
   omega
 
-/-- База индукции (нечётный знак): генератор `H (-1) x y` (при `y ≠ comp x`) удовлетворяет `InLatticeInv m`. -/
-theorem inLatticeInv_H_minus (m : Nat) (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
-    InLatticeInv m (H (-1) x y) := by
-  have ⟨hSkew, hPar⟩ := H_skew_and_parity (-1) rfl x y
-  refine ⟨fun _ _ => 0, H (-1) x y, fun i j => (Int.zero_add _).symm, ?_, hSkew, ?_, hPar, ?_, ?_⟩
-  · intro i j; rfl
-  · intro i j; rfl
-  · intro u; rw [H_antidiag_zero (-1) x y hycx u]; rfl
-  · unfold TauMod4M tauM
-    suffices ∀ r, sumNat r (fun u => if hu : u < 2 * m then
-        H (-1) x y ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0) = 0 by rw [this m]; rfl
-    intro r; induction r with
-    | zero => rfl
-    | succ k ih =>
-      unfold sumNat; rw [ih]; dsimp only; split
-      · rename_i hk
-        have hcomp : (⟨2 * m - 1 - k, by omega⟩ : Fin (2 * m)) = comp ⟨k, hk⟩ := by
-          ext; simp [comp]; omega
-        rw [hcomp, H_antidiag_zero (-1) x y hycx ⟨k, hk⟩]; rfl
-      · rfl
 
 /-- База индукции (нечётный знак): генератор `H (-1) x y` (при `y ≠ comp x`) удовлетворяет `InLatticeInv m`. -/
 theorem inLatticeInv_H_minus (m : Nat) (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
