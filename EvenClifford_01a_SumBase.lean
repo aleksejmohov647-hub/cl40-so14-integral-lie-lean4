@@ -590,6 +590,27 @@ theorem H_antidiag_zero (m : Nat) (s : Int) (x y : Fin (2 * m))
   rw [hF x y hycx, hF (comp x) (comp y) (fun h => hycx (comp_inj (by rw [comp_comp]; exact h)))]
   omega
 
+/-- На антидиагонали `(u, comp u)` генератор `H s x y` равен нулю при `y ≠ comp x`. -/
+theorem H_antidiag_zero {N : Nat} (s : Int) (x y : Fin N)
+    (hycx : y ≠ comp x) (u : Fin N) :
+    H s x y u (comp u) = 0 := by
+  have hF : ∀ a b : Fin N, b ≠ comp a → F a b u (comp u) = 0 := by
+    intro a b hba; unfold F
+    have h1 : ((a != b) && (a == u) && (b == comp u)) = false := by
+      by_cases hau : a = u
+      · subst hau; simp [fin_beq_false hba]
+      · simp [fin_beq_false hau]
+    have h2 : ((a != b) && (b == u) && (a == comp u)) = false := by
+      by_cases hbu : b = u
+      · subst hbu; have hau : a ≠ comp b := fun h => hba (by rw [h, comp_comp])
+        simp [fin_beq_false hau]
+      · simp [fin_beq_false hbu]
+    rw [h1, h2]; rfl
+  unfold H matAdd matSmul
+  rw [hF x y hycx, hF (comp x) (comp y) (fun h => hycx (comp_inj h))]
+  omega
+
 end EvenClifford01a
+
 
 
