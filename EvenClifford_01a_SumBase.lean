@@ -1056,7 +1056,7 @@ theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
   have ⟨hM_s, hM_p⟩ := skew_and_parity_add
     (bracket_isSkew hAsP hBsM) (bracket_isSkew hAsM hBsP) hM1 hM2
   have hskew_mat : bracket Am Bp = matSmul (-1) (bracket Bp Am) := by
-    funext i j; unfold bracket matSub matSmul; dsimp only; omega
+    funext i j; unfold bracket matSub matSmul; omega
   refine ⟨matAdd (bracket Ap Bp) (bracket Am Bm),
           matAdd (bracket Ap Bm) (bracket Am Bp),
           hbilin, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
@@ -1065,7 +1065,7 @@ theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
     have h2 : bracket Am Bp u (comp u) = - 2 * matMul Bp Am u (comp u) := by
       have hopp := bracket_antidiag_opp Bp Am u hBsP hAsM hBpP hApM
       have hneg : bracket Am Bp u (comp u) = - bracket Bp Am u (comp u) := by
-        rw [hskew_mat]; unfold matSmul; dsimp only; omega
+        rw [hskew_mat]; unfold matSmul; omega
       omega
     omega
   · unfold TauMod4M at *
@@ -1085,38 +1085,17 @@ theorem F_zero_last_eq_K0 (m : Nat) (hm : 1 ≤ m) :
   have hne : (⟨0, by omega⟩ : Fin (2 * m)) ≠ ⟨2 * m - 1, by omega⟩ := by
     intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
   rw [fin_bne_true hne]
+  have hbeq : ∀ (a b : Fin (2 * m)), (a == b) = decide (a.val = b.val) := by
+    intro a b
+    by_cases hab : a.val = b.val
+    · have hfin : a = b := Fin.ext hab
+      rw [fin_beq_true hfin, decide_eq_true hab]
+    · have hfin : a ≠ b := fun h => hab (congrArg Fin.val h)
+      rw [fin_beq_false hfin, decide_eq_false hab]
+  rw [hbeq, hbeq, hbeq, hbeq]
   by_cases hi0 : i.val = 0 <;> by_cases hjL : j.val = 2 * m - 1 <;>
-    by_cases hiL : i.val = 2 * m - 1 <;> by_cases hj0 : j.val = 0
-  all_goals try (
-    have h0i : ((⟨0, by omega⟩ : Fin (2 * m)) == i) = true := fin_beq_true (Fin.ext hi0.symm)
-    try rw [h0i])
-  all_goals try (
-    have h0i' : ((⟨0, by omega⟩ : Fin (2 * m)) == i) = false :=
-      fin_beq_false (fun h => hi0 (congrArg Fin.val h).symm)
-    try rw [h0i'])
-  all_goals try (
-    have hLj : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == j) = true := fin_beq_true (Fin.ext hjL.symm)
-    try rw [hLj])
-  all_goals try (
-    have hLj' : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == j) = false :=
-      fin_beq_false (fun h => hjL (congrArg Fin.val h).symm)
-    try rw [hLj'])
-  all_goals try (
-    have hLi : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == i) = true := fin_beq_true (Fin.ext hiL.symm)
-    try rw [hLi])
-  all_goals try (
-    have hLi' : ((⟨2 * m - 1, by omega⟩ : Fin (2 * m)) == i) = false :=
-      fin_beq_false (fun h => hiL (congrArg Fin.val h).symm)
-    try rw [hLi'])
-  all_goals try (
-    have h0j : ((⟨0, by omega⟩ : Fin (2 * m)) == j) = true := fin_beq_true (Fin.ext hj0.symm)
-    try rw [h0j])
-  all_goals try (
-    have h0j' : ((⟨0, by omega⟩ : Fin (2 * m)) == j) = false :=
-      fin_beq_false (fun h => hj0 (congrArg Fin.val h).symm)
-    try rw [h0j'])
-  all_goals simp_all
-  all_goals omega
+    by_cases hiL : i.val = 2 * m - 1 <;> by_cases hj0 : j.val = 0 <;>
+    simp_all
 
 /-- Итоговый сертификат для произвольной чётной размерности `2 * m` (`m ≥ 1`):
     ни одна матрица `X`, удовлетворяющая инварианту `InLatticeInv m` (в частности, ни один
