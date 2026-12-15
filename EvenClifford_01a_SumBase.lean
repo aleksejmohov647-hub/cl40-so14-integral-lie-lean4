@@ -1307,43 +1307,49 @@ theorem mat_eq_of_matEqBool {N : Nat} {A B : Mat N} (h : matEqBool A B = true) :
   have hj := hi j (List.mem_finRange j)
   exact beq_iff_eq.mp hj
 
-/-- Тензорное произведение Кронекера `(A ⊗ B)` без зависимых тактик внутри терма. -/
-def kronSucc {M K : Nat} (A : Mat M) (B : Mat (K + 1)) : Mat (M * (K + 1)) := fun i j =>
-  A ⟨i.val / (K + 1), Nat.div_lt_of_lt_mul (Nat.mul_comm M (K + 1) ▸ i.isLt)⟩
-    ⟨j.val / (K + 1), Nat.div_lt_of_lt_mul (Nat.mul_comm M (K + 1) ▸ j.isLt)⟩ *
-  B ⟨i.val % (K + 1), Nat.mod_lt i.val (Nat.succ_pos K)⟩
-    ⟨j.val % (K + 1), Nat.mod_lt j.val (Nat.succ_pos K)⟩
+/-- Тензорное произведение Кронекера `(A ⊗ B)` на `2 × 2` матрицу справа (`Mat M → Mat 2 → Mat (M * 2)`). -/
+def kron2 {M : Nat} (A : Mat M) (B : Mat 2) : Mat (M * 2) := fun i j =>
+  A ⟨i.val / 2, Nat.div_lt_of_lt_mul (Nat.mul_comm M 2 ▸ i.isLt)⟩
+    ⟨j.val / 2, Nat.div_lt_of_lt_mul (Nat.mul_comm M 2 ▸ j.isLt)⟩ *
+  B ⟨i.val % 2, Nat.mod_lt i.val (by decide)⟩
+    ⟨j.val % 2, Nat.mod_lt j.val (by decide)⟩
 
 /-- Базовые вещественные `2 × 2` матрицы Паули: `I2`, `σx` (`pauliX`), `σz` (`pauliZ`). -/
 def pauliI : Mat 2 := fun i j => if i.val = j.val then 1 else 0
 def pauliX : Mat 2 := fun i j => if i.val + j.val = 1 then 1 else 0
 def pauliZ : Mat 2 := fun i j => if i.val = j.val then (if i.val = 0 then 1 else -1) else 0
 
-/-- Канонические 16-мерные (`m = 8`) вещественные спинорные генераторы `Cl(4, 0)` на `Z^{16}`. -/
+/-- Четыре канонических 16-мерных (`m = 8`) генератора `Cl(4, 0)` на `Z^{16}`. -/
+def gamma0 : Mat 16 := kron2 (kron2 (kron2 pauliX pauliI) pauliI) pauliI
+def gamma1 : Mat 16 := kron2 (kron2 (kron2 pauliZ pauliX) pauliI) pauliI
+def gamma2 : Mat 16 := kron2 (kron2 (kron2 pauliZ pauliZ) pauliX) pauliI
+def gamma3 : Mat 16 := kron2 (kron2 (kron2 pauliZ pauliZ) pauliZ) pauliX
+
 def gammaCl40 (a : Fin 4) : Mat 16 :=
-  if a.val = 0 then kronSucc pauliX (kronSucc pauliI (kronSucc pauliI pauliI))
-  else if a.val = 1 then kronSucc pauliZ (kronSucc pauliX (kronSucc pauliI pauliI))
-  else if a.val = 2 then kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliX pauliI))
-  else kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliZ pauliX))
+  match a.val with
+  | 0 => gamma0
+  | 1 => gamma1
+  | 2 => gamma2
+  | _ => gamma3
 
 /-- Разбиение проверки `IsCliffordRep gammaCl40` на 16 независимых атомарных вычислений `decide`. -/
 theorem gammaCl40_isCliffordRep : IsCliffordRep gammaCl40 := by
-  have h00 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 0)) (matSmul 2 (matOne 16)) = true := by decide
-  have h01 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 1)) (fun _ _ => 0) = true := by decide
-  have h02 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 2)) (fun _ _ => 0) = true := by decide
-  have h03 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 3)) (fun _ _ => 0) = true := by decide
-  have h10 : matEqBool (anticommutator (gammaCl40 1) (gammaCl40 0)) (fun _ _ => 0) = true := by decide
-  have h11 : matEqBool (anticommutator (gammaCl40 1) (gammaCl40 1)) (matSmul 2 (matOne 16)) = true := by decide
-  have h12 : matEqBool (anticommutator (gammaCl40 1) (gammaCl40 2)) (fun _ _ => 0) = true := by decide
-  have h13 : matEqBool (anticommutator (gammaCl40 1) (gammaCl40 3)) (fun _ _ => 0) = true := by decide
-  have h20 : matEqBool (anticommutator (gammaCl40 2) (gammaCl40 0)) (fun _ _ => 0) = true := by decide
-  have h21 : matEqBool (anticommutator (gammaCl40 2) (gammaCl40 1)) (fun _ _ => 0) = true := by decide
-  have h22 : matEqBool (anticommutator (gammaCl40 2) (gammaCl40 2)) (matSmul 2 (matOne 16)) = true := by decide
-  have h23 : matEqBool (anticommutator (gammaCl40 2) (gammaCl40 3)) (fun _ _ => 0) = true := by decide
-  have h30 : matEqBool (anticommutator (gammaCl40 3) (gammaCl40 0)) (fun _ _ => 0) = true := by decide
-  have h31 : matEqBool (anticommutator (gammaCl40 3) (gammaCl40 1)) (fun _ _ => 0) = true := by decide
-  have h32 : matEqBool (anticommutator (gammaCl40 3) (gammaCl40 2)) (fun _ _ => 0) = true := by decide
-  have h33 : matEqBool (anticommutator (gammaCl40 3) (gammaCl40 3)) (matSmul 2 (matOne 16)) = true := by decide
+  have h00 : matEqBool (anticommutator gamma0 gamma0) (matSmul 2 (matOne 16)) = true := by decide
+  have h01 : matEqBool (anticommutator gamma0 gamma1) (fun _ _ => 0) = true := by decide
+  have h02 : matEqBool (anticommutator gamma0 gamma2) (fun _ _ => 0) = true := by decide
+  have h03 : matEqBool (anticommutator gamma0 gamma3) (fun _ _ => 0) = true := by decide
+  have h10 : matEqBool (anticommutator gamma1 gamma0) (fun _ _ => 0) = true := by decide
+  have h11 : matEqBool (anticommutator gamma1 gamma1) (matSmul 2 (matOne 16)) = true := by decide
+  have h12 : matEqBool (anticommutator gamma1 gamma2) (fun _ _ => 0) = true := by decide
+  have h13 : matEqBool (anticommutator gamma1 gamma3) (fun _ _ => 0) = true := by decide
+  have h20 : matEqBool (anticommutator gamma2 gamma0) (fun _ _ => 0) = true := by decide
+  have h21 : matEqBool (anticommutator gamma2 gamma1) (fun _ _ => 0) = true := by decide
+  have h22 : matEqBool (anticommutator gamma2 gamma2) (matSmul 2 (matOne 16)) = true := by decide
+  have h23 : matEqBool (anticommutator gamma2 gamma3) (fun _ _ => 0) = true := by decide
+  have h30 : matEqBool (anticommutator gamma3 gamma0) (fun _ _ => 0) = true := by decide
+  have h31 : matEqBool (anticommutator gamma3 gamma1) (fun _ _ => 0) = true := by decide
+  have h32 : matEqBool (anticommutator gamma3 gamma2) (fun _ _ => 0) = true := by decide
+  have h33 : matEqBool (anticommutator gamma3 gamma3) (matSmul 2 (matOne 16)) = true := by decide
   intro ⟨a, ha⟩ ⟨b, hb⟩ i j
   match a, b with
   | 0, 0 => exact congrFun (congrFun (mat_eq_of_matEqBool h00) i) j
@@ -1367,10 +1373,10 @@ theorem gammaCl40_isCliffordRep : IsCliffordRep gammaCl40 := by
 
 /-- Все 4 генератора `gammaCl40` симметричны (`Γ_a^T = Γ_a`). -/
 theorem gammaCl40_isSymm (a : Fin 4) : IsSymm (gammaCl40 a) := by
-  have hs0 : matEqBool (fun i j => gammaCl40 0 j i) (gammaCl40 0) = true := by decide
-  have hs1 : matEqBool (fun i j => gammaCl40 1 j i) (gammaCl40 1) = true := by decide
-  have hs2 : matEqBool (fun i j => gammaCl40 2 j i) (gammaCl40 2) = true := by decide
-  have hs3 : matEqBool (fun i j => gammaCl40 3 j i) (gammaCl40 3) = true := by decide
+  have hs0 : matEqBool (fun i j => gamma0 j i) gamma0 = true := by decide
+  have hs1 : matEqBool (fun i j => gamma1 j i) gamma1 = true := by decide
+  have hs2 : matEqBool (fun i j => gamma2 j i) gamma2 = true := by decide
+  have hs3 : matEqBool (fun i j => gamma3 j i) gamma3 = true := by decide
   rcases a with ⟨a, ha⟩
   intro i j
   match a with
@@ -1382,21 +1388,18 @@ theorem gammaCl40_isSymm (a : Fin 4) : IsSymm (gammaCl40 a) := by
 
 /-- Отражательная чётность генераторов `gammaCl40`: `σ = (1, -1, 1, -1)`. -/
 def gammaCl40Parity (a : Fin 4) : Int :=
-  if a.val = 0 then 1
-  else if a.val = 1 then -1
-  else if a.val = 2 then 1
-  else -1
+  match a.val with
+  | 0 => 1
+  | 1 => -1
+  | 2 => 1
+  | _ => -1
 
 theorem gammaCl40_hasCompParity (a : Fin 4) :
     HasCompParity (gammaCl40Parity a) (gammaCl40 a) := by
-  have hp0 : matEqBool (fun i j => gammaCl40 0 (comp i) (comp j))
-      (matSmul 1 (gammaCl40 0)) = true := by decide
-  have hp1 : matEqBool (fun i j => gammaCl40 1 (comp i) (comp j))
-      (matSmul (-1) (gammaCl40 1)) = true := by decide
-  have hp2 : matEqBool (fun i j => gammaCl40 2 (comp i) (comp j))
-      (matSmul 1 (gammaCl40 2)) = true := by decide
-  have hp3 : matEqBool (fun i j => gammaCl40 3 (comp i) (comp j))
-      (matSmul (-1) (gammaCl40 3)) = true := by decide
+  have hp0 : matEqBool (fun i j => gamma0 (comp i) (comp j)) (matSmul 1 gamma0) = true := by decide
+  have hp1 : matEqBool (fun i j => gamma1 (comp i) (comp j)) (matSmul (-1) gamma1) = true := by decide
+  have hp2 : matEqBool (fun i j => gamma2 (comp i) (comp j)) (matSmul 1 gamma2) = true := by decide
+  have hp3 : matEqBool (fun i j => gamma3 (comp i) (comp j)) (matSmul (-1) gamma3) = true := by decide
   rcases a with ⟨a, ha⟩
   intro i j
   match a with
