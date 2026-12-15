@@ -205,7 +205,7 @@ theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
             simp only [matSmul]
             exact mul_emod_eq_zero c _ 2 (hX3 u),
           ?_⟩
-   have hsum : tau (matSmul c X) = c * tau X := by
+  have hsum : tau (matSmul c X) = c * tau X := by
     simp only [tau, matSmul, ← Int.mul_add]
   rw [hsum]
   exact mul_emod_eq_zero c _ 4 hX4
