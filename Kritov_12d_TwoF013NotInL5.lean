@@ -17,7 +17,7 @@ def compressedNegId (j : Fin 4) : Mat14 := fun i k =>
     if bc == bj || bc == (15 ^^^ bj) then 0 else -1
   else 0
 
- def i0 : Idx := ⟨0, by decide⟩
+def i0 : Idx := ⟨0, by decide⟩
 def i1 : Idx := ⟨1, by decide⟩
 def i2 : Idx := ⟨2, by decide⟩
 def i3 : Idx := ⟨3, by decide⟩
@@ -205,7 +205,7 @@ theorem inv9_smul (c : Int) {X : Mat14} (hX : Invariant9 X) :
             simp only [matSmul]
             exact mul_emod_eq_zero c _ 2 (hX3 u),
           ?_⟩
-  have hsum : tau (matSmul c X) = c * tau X := by
+   have hsum : tau (matSmul c X) = c * tau X := by
     simp only [tau, matSmul, ← Int.mul_add]
   rw [hsum]
   exact mul_emod_eq_zero c _ 4 hX4
