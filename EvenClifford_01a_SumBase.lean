@@ -1416,6 +1416,44 @@ def trivec013 : Mat 16 := matSmul 2 (matMul (matMul gamma0 gamma1) gamma3)
 def trivec023 : Mat 16 := matSmul 2 (matMul (matMul gamma0 gamma2) gamma3)
 def trivec123 : Mat 16 := matSmul 2 (matMul (matMul gamma1 gamma2) gamma3)
 
+theorem trivec012_inLatticeInv : InLatticeInv 8 trivec012 := by
+  have hs : matEqBool (fun i j => trivec012 j i) (matSmul (-1) trivec012) = true := by decide
+  have hp : matEqBool (fun i j => trivec012 (comp i) (comp j)) (matSmul (-1) trivec012) = true := by decide
+  have ha : (List.finRange 16).all (fun u => trivec012 u (comp u) % 2 == 0) = true := by decide
+  have ht : (tauM 8 trivec012 % 4 == 0) = true := by decide
+  refine ⟨fun _ _ => 0, trivec012, fun i j => (Int.zero_add _).symm,
+    fun _ _ => rfl, ?_, fun _ _ => rfl, ?_, ?_, beq_iff_eq.mp ht⟩
+  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
+  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
+  · intro u; rw [List.all_eq_true] at ha; exact beq_iff_eq.mp (ha u (List.mem_finRange u))
+
+theorem trivec013_inLatticeInv : InLatticeInv 8 trivec013 := by
+  have hs : matEqBool (fun i j => trivec013 j i) (matSmul (-1) trivec013) = true := by decide
+  have hp : matEqBool (fun i j => trivec013 (comp i) (comp j)) (matSmul 1 trivec013) = true := by decide
+  refine ⟨trivec013, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
+    ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
+  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
+  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
+
+theorem trivec023_inLatticeInv : InLatticeInv 8 trivec023 := by
+  have hs : matEqBool (fun i j => trivec023 j i) (matSmul (-1) trivec023) = true := by decide
+  have hp : matEqBool (fun i j => trivec023 (comp i) (comp j)) (matSmul 1 trivec023) = true := by decide
+  refine ⟨trivec023, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
+    ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
+  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
+  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
+
+theorem trivec123_inLatticeInv : InLatticeInv 8 trivec123 := by
+  have hs : matEqBool (fun i j => trivec123 j i) (matSmul (-1) trivec123) = true := by decide
+  have hp : matEqBool (fun i j => trivec123 (comp i) (comp j)) (matSmul (-1) trivec123) = true := by decide
+  have ha : (List.finRange 16).all (fun u => trivec123 u (comp u) % 2 == 0) = true := by decide
+  have ht : (tauM 8 trivec123 % 4 == 0) = true := by decide
+  refine ⟨fun _ _ => 0, trivec123, fun i j => (Int.zero_add _).symm,
+    fun _ _ => rfl, ?_, fun _ _ => rfl, ?_, ?_, beq_iff_eq.mp ht⟩
+  · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool hs) i) j; unfold matSmul at h; omega
+  · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool hp) i) j
+  · intro u; rw [List.all_eq_true] at ha; exact beq_iff_eq.mp (ha u (List.mem_finRange u))
+
 /-- Полный набор из 10 кососимметрических базисных генераторов целочисленной решётки Ли
     `so(5) ⊂ Cl(4, 0)` на `Z^{16}`: 6 бивекторов `[Γ_a, Γ_b]` и 4 тривектора `2 * Γ_a * Γ_b * Γ_c`. -/
 def cl40LieGens : List (Mat 16) :=
@@ -1437,72 +1475,42 @@ theorem cl40LieGens_inLatticeInv :
   have h03_tau : (tauM 8 (matMul gamma0 gamma3) % 2 == 0) = true := by decide
   have h12_tau : (tauM 8 (matMul gamma1 gamma2) % 2 == 0) = true := by decide
   have h23_tau : (tauM 8 (matMul gamma2 gamma3) % 2 == 0) = true := by decide
+  let i0 : Fin 4 := ⟨0, by omega⟩
+  let i1 : Fin 4 := ⟨1, by omega⟩
+  let i2 : Fin 4 := ⟨2, by omega⟩
+  let i3 : Fin 4 := ⟨3, by omega⟩
   have h01 : InLatticeInv 8 (bracket gamma0 gamma1) :=
     clifford_bracket_odd_parity_inLatticeInv 8 gamma0 gamma1
-      (gammaCl40_isSymm ⟨0, by omega⟩) (gammaCl40_isSymm ⟨1, by omega⟩)
-      (fun i j => gammaCl40_isCliffordRep ⟨0, by omega⟩ ⟨1, by omega⟩ i j)
-      1 (-1) (gammaCl40_hasCompParity ⟨0, by omega⟩) (gammaCl40_hasCompParity ⟨1, by omega⟩) rfl
+      (gammaCl40_isSymm i0) (gammaCl40_isSymm i1)
+      (fun i j => gammaCl40_isCliffordRep i0 i1 i j)
+      1 (-1) (gammaCl40_hasCompParity i0) (gammaCl40_hasCompParity i1) rfl
       (beq_iff_eq.mp h01_tau)
   have h02 : InLatticeInv 8 (bracket gamma0 gamma2) :=
     clifford_bracket_even_parity_inLatticeInv 8 gamma0 gamma2
-      (gammaCl40_isSymm ⟨0, by omega⟩) (gammaCl40_isSymm ⟨2, by omega⟩)
-      1 1 (gammaCl40_hasCompParity ⟨0, by omega⟩) (gammaCl40_hasCompParity ⟨2, by omega⟩) rfl
+      (gammaCl40_isSymm i0) (gammaCl40_isSymm i2)
+      1 1 (gammaCl40_hasCompParity i0) (gammaCl40_hasCompParity i2) rfl
   have h03 : InLatticeInv 8 (bracket gamma0 gamma3) :=
     clifford_bracket_odd_parity_inLatticeInv 8 gamma0 gamma3
-      (gammaCl40_isSymm ⟨0, by omega⟩) (gammaCl40_isSymm ⟨3, by omega⟩)
-      (fun i j => gammaCl40_isCliffordRep ⟨0, by omega⟩ ⟨3, by omega⟩ i j)
-      1 (-1) (gammaCl40_hasCompParity ⟨0, by omega⟩) (gammaCl40_hasCompParity ⟨3, by omega⟩) rfl
+      (gammaCl40_isSymm i0) (gammaCl40_isSymm i3)
+      (fun i j => gammaCl40_isCliffordRep i0 i3 i j)
+      1 (-1) (gammaCl40_hasCompParity i0) (gammaCl40_hasCompParity i3) rfl
       (beq_iff_eq.mp h03_tau)
   have h12 : InLatticeInv 8 (bracket gamma1 gamma2) :=
     clifford_bracket_odd_parity_inLatticeInv 8 gamma1 gamma2
-      (gammaCl40_isSymm ⟨1, by omega⟩) (gammaCl40_isSymm ⟨2, by omega⟩)
-      (fun i j => gammaCl40_isCliffordRep ⟨1, by omega⟩ ⟨2, by omega⟩ i j)
-      (-1) 1 (gammaCl40_hasCompParity ⟨1, by omega⟩) (gammaCl40_hasCompParity ⟨2, by omega⟩) rfl
+      (gammaCl40_isSymm i1) (gammaCl40_isSymm i2)
+      (fun i j => gammaCl40_isCliffordRep i1 i2 i j)
+      (-1) 1 (gammaCl40_hasCompParity i1) (gammaCl40_hasCompParity i2) rfl
       (beq_iff_eq.mp h12_tau)
   have h13 : InLatticeInv 8 (bracket gamma1 gamma3) :=
     clifford_bracket_even_parity_inLatticeInv 8 gamma1 gamma3
-      (gammaCl40_isSymm ⟨1, by omega⟩) (gammaCl40_isSymm ⟨3, by omega⟩)
-      (-1) (-1) (gammaCl40_hasCompParity ⟨1, by omega⟩) (gammaCl40_hasCompParity ⟨3, by omega⟩) rfl
+      (gammaCl40_isSymm i1) (gammaCl40_isSymm i3)
+      (-1) (-1) (gammaCl40_hasCompParity i1) (gammaCl40_hasCompParity i3) rfl
   have h23 : InLatticeInv 8 (bracket gamma2 gamma3) :=
     clifford_bracket_odd_parity_inLatticeInv 8 gamma2 gamma3
-      (gammaCl40_isSymm ⟨2, by omega⟩) (gammaCl40_isSymm ⟨3, by omega⟩)
-      (fun i j => gammaCl40_isCliffordRep ⟨2, by omega⟩ ⟨3, by omega⟩ i j)
-      1 (-1) (gammaCl40_hasCompParity ⟨2, by omega⟩) (gammaCl40_hasCompParity ⟨3, by omega⟩) rfl
+      (gammaCl40_isSymm i2) (gammaCl40_isSymm i3)
+      (fun i j => gammaCl40_isCliffordRep i2 i3 i j)
+      1 (-1) (gammaCl40_hasCompParity i2) (gammaCl40_hasCompParity i3) rfl
       (beq_iff_eq.mp h23_tau)
-  have ht012_s : matEqBool (fun i j => trivec012 j i) (matSmul (-1) trivec012) = true := by decide
-  have ht012_p : matEqBool (fun i j => trivec012 (comp i) (comp j)) (matSmul (-1) trivec012) = true := by decide
-  have ht012_a : (List.finRange 16).all (fun u => trivec012 u (comp u) % 2 == 0) = true := by decide
-  have ht012_t : (tauM 8 trivec012 % 4 == 0) = true := by decide
-  have ht012 : InLatticeInv 8 trivec012 := by
-    refine ⟨fun _ _ => 0, trivec012, fun i j => (Int.zero_add _).symm,
-      fun _ _ => rfl, ?_, fun _ _ => rfl, ?_, ?_, beq_iff_eq.mp ht012_t⟩
-    · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool ht012_s) i) j; unfold matSmul at h; omega
-    · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool ht012_p) i) j
-    · intro u; rw [List.all_eq_true] at ht012_a; exact beq_iff_eq.mp (ht012_a u (List.mem_finRange u))
-  have ht013_s : matEqBool (fun i j => trivec013 j i) (matSmul (-1) trivec013) = true := by decide
-  have ht013_p : matEqBool (fun i j => trivec013 (comp i) (comp j)) (matSmul 1 trivec013) = true := by decide
-  have ht013 : InLatticeInv 8 trivec013 := by
-    refine ⟨trivec013, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
-      ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
-    · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool ht013_s) i) j; unfold matSmul at h; omega
-    · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool ht013_p) i) j
-  have ht023_s : matEqBool (fun i j => trivec023 j i) (matSmul (-1) trivec023) = true := by decide
-  have ht023_p : matEqBool (fun i j => trivec023 (comp i) (comp j)) (matSmul 1 trivec023) = true := by decide
-  have ht023 : InLatticeInv 8 trivec023 := by
-    refine ⟨trivec023, fun _ _ => 0, fun i j => (Int.add_zero _).symm,
-      ?_, fun _ _ => rfl, ?_, fun _ _ => rfl, fun _ => rfl, rfl⟩
-    · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool ht023_s) i) j; unfold matSmul at h; omega
-    · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool ht023_p) i) j
-  have ht123_s : matEqBool (fun i j => trivec123 j i) (matSmul (-1) trivec123) = true := by decide
-  have ht123_p : matEqBool (fun i j => trivec123 (comp i) (comp j)) (matSmul (-1) trivec123) = true := by decide
-  have ht123_a : (List.finRange 16).all (fun u => trivec123 u (comp u) % 2 == 0) = true := by decide
-  have ht123_t : (tauM 8 trivec123 % 4 == 0) = true := by decide
-  have ht123 : InLatticeInv 8 trivec123 := by
-    refine ⟨fun _ _ => 0, trivec123, fun i j => (Int.zero_add _).symm,
-      fun _ _ => rfl, ?_, fun _ _ => rfl, ?_, ?_, beq_iff_eq.mp ht123_t⟩
-    · intro i j; have h := congrFun (congrFun (mat_eq_of_matEqBool ht123_s) i) j; unfold matSmul at h; omega
-    · intro i j; exact congrFun (congrFun (mat_eq_of_matEqBool ht123_p) i) j
-    · intro u; rw [List.all_eq_true] at ht123_a; exact beq_iff_eq.mp (ht123_a u (List.mem_finRange u))
   intro G hG
   simp only [cl40LieGens, List.mem_cons, List.not_mem_nil, or_false] at hG
   rcases hG with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -1512,10 +1520,10 @@ theorem cl40LieGens_inLatticeInv :
   · exact h12
   · exact h13
   · exact h23
-  · exact ht012
-  · exact ht013
-  · exact ht023
-  · exact ht123
+  · exact trivec012_inLatticeInv
+  · exact trivec013_inLatticeInv
+  · exact trivec023_inLatticeInv
+  · exact trivec123_inLatticeInv
 
 /-- Итоговый полный сертификат для целочисленной решётки Ли `L(Cl(4, 0))` на `Z^{16}`:
     для любого элемента `X` из `Z`-алгебры Ли, порождённой бивекторами `[Γ_a, Γ_b]`
@@ -1537,4 +1545,3 @@ theorem cl40_lie_lattice_lower_bound {X : Mat 16}
   omega
 
 end EvenClifford01a
-
