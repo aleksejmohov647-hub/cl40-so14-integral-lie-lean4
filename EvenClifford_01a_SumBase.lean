@@ -819,6 +819,49 @@ theorem tauM_bracket_opp (m : Nat) (A B : Mat (2 * m))
       rw [hcomp, bracket_antidiag_opp A B ⟨k, hk⟩ hAs hBs hAp hBp]
     · rw [Int.mul_zero]
 
+/-- Отражательная чётность произведения и коммутатора матриц равна `σA * σB`. -/
+theorem matMul_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
+    (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) :
+    HasCompParity (σA * σB) (matMul A B) := by
+  intro i j
+  unfold matMul
+  let f : Nat → Int := fun k => if hk : k < N then A (comp i) ⟨k, hk⟩ * B ⟨k, hk⟩ (comp j) else 0
+  let g : Nat → Int := fun k => if hk : k < N then
+      A (comp i) (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) (comp j) else 0
+  have hfg : ∀ k, k < N → f (N - 1 - k) = g k := by
+    intro k hk
+    have hk1 : N - 1 - k < N := by omega
+    dsimp only [f, g]
+    simp only [hk1, hk, ↓reduceDIte]
+    have hcomp : comp ⟨k, hk⟩ = ⟨N - 1 - k, hk1⟩ := by ext; simp [comp]
+    rw [hcomp]
+  have hsum_eq : ∀ m, m ≤ N → sumNat m (fun k => f (N - 1 - k)) = sumNat m g := by
+    intro m hm
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      simp only [sumNat]
+      rw [ih (by omega), hfg m (by omega)]
+  have hrev : sumNat N f = sumNat N g := by
+    rw [← sumNat_rev f N]
+    exact hsum_eq N (Nat.le_refl N)
+  change sumNat N f = _
+  rw [hrev, sumNat_mul_comp σA σB A B i j hAp hBp N]
+
+theorem bracket_hasCompParity {N : Nat} {σA σB : Int} {A B : Mat N}
+    (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) :
+    HasCompParity (σA * σB) (bracket A B) := by
+  intro i j
+  have h1 := matMul_hasCompParity hAp hBp i j
+  have h2 := matMul_hasCompParity hBp hAp i j
+  unfold bracket matSub
+  rw [h1, h2, Int.mul_comm σB σA, Int.mul_sub]
+
+private lemma skew_diag {N : Nat} {A : Mat N} (hAs : IsSkew A) (u : Fin N) :
+    A u u = 0 := by
+  have h := hAs u u
+  omega
+
 /-- Тождества для слагаемых `T(u, k) = A_{u, k} * B_{k, comp u}`:
     1) антисимметрия на верхней половине: `T(v, u) = - T(u, v)` и `T(u, u) = 0`;
     2) симметрия на нижней половине: `T(v, comp u) = T(u, comp v)` и `T(u, comp u) = 0`. -/
@@ -830,27 +873,29 @@ theorem term_antidiag_identities {N : Nat} (A B : Mat N) (u v : Fin N)
     (A v (comp u) * B (comp u) (comp v) = A u (comp v) * B (comp v) (comp u)) ∧
     (A u (comp u) * B (comp u) (comp u) = 0) := by
   have hB1 : B u (comp v) = B v (comp u) := by
-    have hp := hBp v (comp u); rw [comp_comp u] at hp
-    have hs := hBs (comp v) u; omega
+    calc B u (comp v)
+      _ = - B (comp v) u := hBs (comp v) u
+      _ = - B (comp v) (comp (comp u)) := by rw [← comp_comp u]
+      _ = - ((-1) * B v (comp u)) := by rw [hBp v (comp u)]
+      _ = B v (comp u) := by omega
   have h1 : A v u * B u (comp v) = - (A u v * B v (comp u)) := by
     calc A v u * B u (comp v)
-      _ = (- A u v) * B v (comp u) := by rw [hAs v u, hB1]
+      _ = (- A u v) * B v (comp u) := by rw [hAs u v, hB1]
       _ = - (A u v * B v (comp u)) := Int.neg_mul _ _
   have h2 : A u u * B u (comp u) = 0 := by
-    have h := hAs u u; have hu : A u u = 0 := by omega
-    rw [hu, Int.zero_mul]
+    rw [skew_diag hAs u, Int.zero_mul]
   have h3 : A v (comp u) * B (comp u) (comp v) = A u (comp v) * B (comp v) (comp u) := by
-    have hp := hAp (comp v) u
-    rw [comp_comp v] at hp
     have hA1 : A v (comp u) = - A u (comp v) := by
-      have hs := hAs (comp v) (comp u)
-      omega
+      calc A v (comp u)
+        _ = A (comp (comp v)) (comp u) := by rw [← comp_comp v]
+        _ = 1 * A (comp v) u := hAp (comp v) u
+        _ = 1 * (- A u (comp v)) := by rw [hAs u (comp v)]
+        _ = - A u (comp v) := by omega
     calc A v (comp u) * B (comp u) (comp v)
-      _ = (- A u (comp v)) * (- B (comp v) (comp u)) := by rw [hA1, hBs (comp u) (comp v)]
+      _ = (- A u (comp v)) * (- B (comp v) (comp u)) := by rw [hA1, hBs (comp v) (comp u)]
       _ = A u (comp v) * B (comp v) (comp u) := Int.neg_mul_neg _ _
   have h4 : A u (comp u) * B (comp u) (comp u) = 0 := by
-    have h := hBs (comp u) (comp u); have hcu : B (comp u) (comp u) = 0 := by omega
-    rw [hcu, Int.mul_zero]
+    rw [skew_diag hBs (comp u), Int.mul_zero]
   exact ⟨h1, h2, h3, h4⟩
 
 end EvenClifford01a
