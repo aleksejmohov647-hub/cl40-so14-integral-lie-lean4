@@ -705,14 +705,7 @@ theorem sumNat_mul_comp {N : Nat} (σA σB : Int) (A B : Mat N) (i j : Fin N)
       rw [hmul]
     · rw [Int.mul_add, Int.mul_zero]
 
-/-- Вспомогательное тождество: выделение первого слагаемого суммы `sumNat (r + 1) f`. -/
-theorem sumNat_succ_shift (f : Nat → Int) (r : Nat) :
-    sumNat (r + 1) f = f 0 + sumNat r (fun k => f (k + 1)) := by
-  induction r with
-  | zero => unfold sumNat; rw [Int.zero_add, Int.add_zero]
-  | succ k ih =>
-    unfold sumNat at ih ⊢
-    rw [ih, Int.add_assoc]
+
 
 /-- Разворот порядка суммирования: `sumNat r (fun k => f (r - 1 - k)) = sumNat r f`. -/
 theorem sumNat_rev (f : Nat → Int) (r : Nat) :
