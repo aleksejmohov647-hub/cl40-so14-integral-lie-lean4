@@ -1673,9 +1673,8 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
       · by_cases hx0c : x = comp r0
         · have hcy_0 : comp y ≠ r0 := by
             intro h
-            have hcc : comp (comp y) = comp r0 := congrArg comp h
-            rw [comp_comp] at hcc
-            exact hycx (hcc.trans hx0c.symm)
+            apply hycx
+            rw [hx0c, ← h, comp_comp]
           have hcy_c0 : comp y ≠ comp r0 := fun h => hy0 (comp_inj h)
           have hrefl : H s x y = matSmul s (H s r0 (comp y)) := by
             funext i j
@@ -1687,9 +1686,8 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
         · by_cases hy0c : y = comp r0
           · have hcx_0 : comp x ≠ r0 := by
               intro h
-              have hcc : comp (comp x) = comp r0 := congrArg comp h
-              rw [comp_comp] at hcc
-              exact hxyc (hcc.trans hy0c.symm)
+              apply hxyc
+              rw [hy0c, ← h, comp_comp]
             have hcx_c0 : comp x ≠ comp r0 := fun h => hx0 (comp_inj h)
             have hrefl : H s x y = matSmul s (H s (comp x) r0) := by
               funext i j
@@ -1708,10 +1706,14 @@ theorem H_in_starSpanning (m : Nat) (hm : 2 ≤ m) (s : Int) (hs : s = 1 ∨ s =
               exact StarSpanningLattice.smul (-1) (hstar s hs x hx0 hx0c)
             have hr0_y : StarSpanningLattice m (by omega) (H 1 r0 y) :=
               hstar 1 (Or.inl rfl) y hy0 hy0c
+            have hr0_ne_cy : r0 ≠ comp y := by
+              intro h
+              apply hy0c
+              rw [← comp_comp y, ← h]
             have hpath : bracket (H s x r0) (H 1 r0 y) = H s x y := by
               funext i j
               have hp := bracket_H_path (by omega : (2 * m) % 2 = 0) s 1 x r0 y
-                hx0 hx0c (fun h => hy0 h.symm) (fun h => hy0c h.symm) hxy hxyc i j
+                hx0 hx0c (fun h => hy0 h.symm) hr0_ne_cy hxy hxyc i j
               rw [Int.mul_one] at hp
               exact hp
             rw [← hpath]
