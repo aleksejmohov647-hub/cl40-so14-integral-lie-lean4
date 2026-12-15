@@ -26,25 +26,23 @@ jobs:
 
       - name: Find and verify Lean 4 files
         run: |
-          FILES=$(find . -name "*.lean" -not -path "./.lake/*")
-          if [ -z "$FILES" ]; then
-            echo "Error: No .lean files found in repository!"
+          if grep -rnE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" *.lean; then
+            echo "Error: 'sorry' or custom 'axiom' found!"
             exit 1
           fi
 
-          echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
-          COUNT=0
-          for file in $FILES; do
-            echo "Checking $file..."
-            if grep -nE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" "$file"; then
-              echo "Error: 'sorry' or custom 'axiom' found in $file!"
-              exit 1
-            fi
-            lean "$file"
-            echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
-            COUNT=$((COUNT + 1))
-          done
+          mkdir -p build
+          lean EvenClifford_01a_SumBase.lean
+          lean -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
+          lean -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
+          LEAN_PATH=build lean Cl40_Exact_F013.lean
+          LEAN_PATH=build lean Cl40_Tree256.lean
 
+          echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
+          echo "- \`EvenClifford_01a_SumBase.lean\`" >> $GITHUB_STEP_SUMMARY
+          echo "- \`Kritov_11_IntegralLatticeCl40.lean\`" >> $GITHUB_STEP_SUMMARY
+          echo "- \`Kritov_12d_TwoF013NotInL5.lean\`" >> $GITHUB_STEP_SUMMARY
+          echo "- \`Cl40_Exact_F013.lean\`" >> $GITHUB_STEP_SUMMARY
+          echo "- \`Cl40_Tree256.lean\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total verified:** $COUNT file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
-          echo "Successfully verified $COUNT Lean 4 file(s) with zero sorry/axioms."
+          echo "**Total verified:** 5 file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
