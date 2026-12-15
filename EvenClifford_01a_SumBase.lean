@@ -1307,10 +1307,10 @@ theorem mat_eq_of_matEqBool {N : Nat} {A B : Mat N} (h : matEqBool A B = true) :
   have hj := hi j (List.mem_finRange j)
   exact beq_iff_eq.mp hj
 
-/-- Тензорное произведение Кронекера `(A ⊗ B)` без зависимых ветвлений для быстрой редукции в ядре. -/
+/-- Тензорное произведение Кронекера `(A ⊗ B)` без зависимых тактик внутри терма. -/
 def kronSucc {M K : Nat} (A : Mat M) (B : Mat (K + 1)) : Mat (M * (K + 1)) := fun i j =>
-  A ⟨i.val / (K + 1), Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact i.isLt)⟩
-    ⟨j.val / (K + 1), Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact j.isLt)⟩ *
+  A ⟨i.val / (K + 1), Nat.div_lt_of_lt_mul (Nat.mul_comm M (K + 1) ▸ i.isLt)⟩
+    ⟨j.val / (K + 1), Nat.div_lt_of_lt_mul (Nat.mul_comm M (K + 1) ▸ j.isLt)⟩ *
   B ⟨i.val % (K + 1), Nat.mod_lt i.val (Nat.succ_pos K)⟩
     ⟨j.val % (K + 1), Nat.mod_lt j.val (Nat.succ_pos K)⟩
 
@@ -1320,14 +1320,13 @@ def pauliX : Mat 2 := fun i j => if i.val + j.val = 1 then 1 else 0
 def pauliZ : Mat 2 := fun i j => if i.val = j.val then (if i.val = 0 then 1 else -1) else 0
 
 /-- Канонические 16-мерные (`m = 8`) вещественные спинорные генераторы `Cl(4, 0)` на `Z^{16}`. -/
-def gammaCl40 : Fin 4 → Mat 16
-  | ⟨0, _⟩ => kronSucc pauliX (kronSucc pauliI (kronSucc pauliI pauliI))
-  | ⟨1, _⟩ => kronSucc pauliZ (kronSucc pauliX (kronSucc pauliI pauliI))
-  | ⟨2, _⟩ => kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliX pauliI))
-  | ⟨3, _⟩ => kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliZ pauliX))
+def gammaCl40 (a : Fin 4) : Mat 16 :=
+  if a.val = 0 then kronSucc pauliX (kronSucc pauliI (kronSucc pauliI pauliI))
+  else if a.val = 1 then kronSucc pauliZ (kronSucc pauliX (kronSucc pauliI pauliI))
+  else if a.val = 2 then kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliX pauliI))
+  else kronSucc pauliZ (kronSucc pauliZ (kronSucc pauliZ pauliX))
 
-/-- Разбиение проверки `IsCliffordRep gammaCl40` на 16 независимых атомарных вычислений `decide`
-    во избежание превышения `maxHeartbeats` в ядре Lean 4. -/
+/-- Разбиение проверки `IsCliffordRep gammaCl40` на 16 независимых атомарных вычислений `decide`. -/
 theorem gammaCl40_isCliffordRep : IsCliffordRep gammaCl40 := by
   have h00 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 0)) (matSmul 2 (matOne 16)) = true := by decide
   have h01 : matEqBool (anticommutator (gammaCl40 0) (gammaCl40 1)) (fun _ _ => 0) = true := by decide
@@ -1382,22 +1381,22 @@ theorem gammaCl40_isSymm (a : Fin 4) : IsSymm (gammaCl40 a) := by
   | _ + 4 => omega
 
 /-- Отражательная чётность генераторов `gammaCl40`: `σ = (1, -1, 1, -1)`. -/
-def gammaCl40Parity : Fin 4 → Int
-  | ⟨0, _⟩ => 1
-  | ⟨1, _⟩ => -1
-  | ⟨2, _⟩ => 1
-  | ⟨3, _⟩ => -1
+def gammaCl40Parity (a : Fin 4) : Int :=
+  if a.val = 0 then 1
+  else if a.val = 1 then -1
+  else if a.val = 2 then 1
+  else -1
 
 theorem gammaCl40_hasCompParity (a : Fin 4) :
     HasCompParity (gammaCl40Parity a) (gammaCl40 a) := by
   have hp0 : matEqBool (fun i j => gammaCl40 0 (comp i) (comp j))
-      (matSmul (gammaCl40Parity 0) (gammaCl40 0)) = true := by decide
+      (matSmul 1 (gammaCl40 0)) = true := by decide
   have hp1 : matEqBool (fun i j => gammaCl40 1 (comp i) (comp j))
-      (matSmul (gammaCl40Parity 1) (gammaCl40 1)) = true := by decide
+      (matSmul (-1) (gammaCl40 1)) = true := by decide
   have hp2 : matEqBool (fun i j => gammaCl40 2 (comp i) (comp j))
-      (matSmul (gammaCl40Parity 2) (gammaCl40 2)) = true := by decide
+      (matSmul 1 (gammaCl40 2)) = true := by decide
   have hp3 : matEqBool (fun i j => gammaCl40 3 (comp i) (comp j))
-      (matSmul (gammaCl40Parity 3) (gammaCl40 3)) = true := by decide
+      (matSmul (-1) (gammaCl40 3)) = true := by decide
   rcases a with ⟨a, ha⟩
   intro i j
   match a with
@@ -1408,7 +1407,3 @@ theorem gammaCl40_hasCompParity (a : Fin 4) :
   | _ + 4 => omega
 
 end EvenClifford01a
-
-
-
-
