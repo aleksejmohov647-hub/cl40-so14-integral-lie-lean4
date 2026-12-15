@@ -1544,4 +1544,57 @@ theorem cl40_lie_lattice_lower_bound {X : Mat 16}
   unfold matSmul at hij ⊢
   omega
 
+/-- Для любой некомплементарной пары `(x, y)` (`y ≠ comp x`) удвоенный элементарный
+    генератор `2 * F_{x, y}` принадлежит порождённой решётке Ли `InGeneratedLattice m`. -/
+theorem two_F_in_generated_lattice (m : Nat) (x y : Fin (2 * m)) (hycx : y ≠ comp x) :
+    InGeneratedLattice m (matSmul 2 (F x y)) := by
+  have h1 : InGeneratedLattice m (H 1 x y) := InGeneratedLattice.gen_plus x y hycx
+  have h2 : InGeneratedLattice m (H (-1) x y) := InGeneratedLattice.gen_minus x y hycx
+  have hsum : InGeneratedLattice m (matAdd (H 1 x y) (H (-1) x y)) :=
+    InGeneratedLattice.add h1 h2
+  have heq : matAdd (H 1 x y) (H (-1) x y) = matSmul 2 (F x y) := by
+    funext i j
+    exact H_plus_add_H_minus x y i j
+  rwa [← heq]
+
+/-- Вспомогательная лемма существования трансверсальной вершины: при `m ≥ 2` (`2 * m ≥ 4`)
+    для любого `x : Fin (2 * m)` существует `y : Fin (2 * m)` такой, что `x ≠ y` и `x ≠ comp y`. -/
+theorem exists_transverse_vertex (m : Nat) (hm : 2 ≤ m) (x : Fin (2 * m)) :
+    ∃ y : Fin (2 * m), x ≠ y ∧ x ≠ comp y := by
+  let v0 : Fin (2 * m) := ⟨0, by omega⟩
+  let v1 : Fin (2 * m) := ⟨1, by omega⟩
+  by_cases h0 : x = v0
+  · refine ⟨v1, ?_, ?_⟩
+    · intro h; have hv := congrArg Fin.val (h0.symm.trans h); dsimp [v0, v1] at hv; omega
+    · intro h; have hv := congrArg Fin.val (h0.symm.trans h); dsimp [v0, v1, comp] at hv; omega
+  · by_cases h0c : x = comp v0
+    · refine ⟨v1, ?_, ?_⟩
+      · intro h; have hv := congrArg Fin.val (h0c.symm.trans h); dsimp [v0, v1, comp] at hv; omega
+      · intro h; have hv := congrArg Fin.val (h0c.symm.trans h); dsimp [v0, v1, comp] at hv; omega
+    · exact ⟨v0, h0, h0c⟩
+
+/-- Для любого `m ≥ 2` и любой вершины `x : Fin (2 * m)` комплементарный элемент
+    `4 * K_x = 4 * F_{x, comp x}` принадлежит порождённой решётке Ли `InGeneratedLattice m`. -/
+theorem four_Kx_in_generated_lattice (m : Nat) (hm : 2 ≤ m) (x : Fin (2 * m)) :
+    InGeneratedLattice m (matSmul 4 (K x)) := by
+  rcases exists_transverse_vertex m hm x with ⟨y, hxy, hxyc⟩
+  have hycx : y ≠ comp x := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'.symm
+  have hyccx : comp x ≠ comp y := fun h => hxy (comp_inj h)
+  have h1 : InGeneratedLattice m (H 1 x y) := InGeneratedLattice.gen_plus x y hycx
+  have h2 : InGeneratedLattice m (H (-1) y (comp x)) := InGeneratedLattice.gen_minus y (comp x) hyccx
+  have h3 : InGeneratedLattice m (H (-1) x y) := InGeneratedLattice.gen_minus x y hycx
+  have h4 : InGeneratedLattice m (H 1 y (comp x)) := InGeneratedLattice.gen_plus y (comp x) hyccx
+  have hsum : InGeneratedLattice m
+      (matAdd (bracket (H 1 x y) (H (-1) y (comp x)))
+              (bracket (H (-1) x y) (H 1 y (comp x)))) :=
+    InGeneratedLattice.add (InGeneratedLattice.bracket h1 h2) (InGeneratedLattice.bracket h3 h4)
+  have heq : matAdd (bracket (H 1 x y) (H (-1) y (comp x)))
+                    (bracket (H (-1) x y) (H 1 y (comp x))) =
+             matSmul 4 (K x) := by
+    funext i j
+    exact four_K_from_H_brackets (by omega : (2 * m) % 2 = 0) x y hxy hxyc i j
+  rwa [← heq]
+
 end EvenClifford01a
+
