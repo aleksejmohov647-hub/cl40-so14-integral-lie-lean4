@@ -726,7 +726,29 @@ theorem sumNat_rev (f : Nat → Int) (r : Nat) :
       funext j; congr 1; omega
     rw [h0, hsh, ih, Int.add_comm]; rfl
 
+/-- Вспомогательное тождество: выделение первого слагаемого суммы `sumNat (r + 1) f`. -/
+theorem sumNat_succ_shift (f : Nat → Int) (r : Nat) :
+    sumNat (r + 1) f = f 0 + sumNat r (fun k => f (k + 1)) := by
+  induction r with
+  | zero => unfold sumNat; unfold sumNat; rw [Int.zero_add, Int.add_zero]
+  | succ k ih =>
+    unfold sumNat
+    rw [ih, Int.add_assoc]
+
+/-- Разворот порядка суммирования: `sumNat r (fun k => f (r - 1 - k)) = sumNat r f`. -/
+theorem sumNat_rev (f : Nat → Int) (r : Nat) :
+    sumNat r (fun k => f (r - 1 - k)) = sumNat r f := by
+  induction r with
+  | zero => rfl
+  | succ k ih =>
+    rw [sumNat_succ_shift (fun j => f (k + 1 - 1 - j)) k]
+    have h0 : f (k + 1 - 1 - 0) = f k := by congr 1; omega
+    have hsh : (fun j => f (k + 1 - 1 - (j + 1))) = (fun j => f (k - 1 - j)) := by
+      funext j; congr 1; omega
+    rw [h0, hsh, ih, Int.add_comm]
+
 end EvenClifford01a
+
 
 
 
