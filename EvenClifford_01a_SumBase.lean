@@ -47,5 +47,72 @@ def matSmul {N : Nat} (c : Int) (A : Mat N) : Mat N := fun i j => c * A i j
 def matMul {N : Nat} (A B : Mat N) : Mat N := fun i j =>
   sumNat N (fun k => if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0)
 def bracket {N : Nat} (A B : Mat N) : Mat N := matSub (matMul A B) (matMul B A)
+def b2i (b : Bool) : Int := if b then 1 else 0
+theorem bool_and_false (b : Bool) : (b && false) = false := by cases b <;> rfl
+theorem nat_beq_self : ∀ n, Nat.beq n n = true
+
+  | 0 => rfl | k + 1 => nat_beq_self k
+theorem nat_eq_of_beq_true : ∀ {m n}, Nat.beq m n = true → m = n
+
+  | 0, 0, _ => rfl | 0, _ + 1, h => by cases h | _ + 1, 0, h => by cases h
+  | m + 1, n + 1, h => congrArg Nat.succ (nat_eq_of_beq_true h)
+theorem fin_beq_true {N : Nat} {a b : Fin N} (h : a = b) : (a == b) = true := by subst h; exact nat_beq_self a.val
+theorem fin_beq_false {N : Nat} {a b : Fin N} (h : a ≠ b) : (a == b) = false := by
+  change Nat.beq a.val b.val = false; cases hb : Nat.beq a.val b.val
+  · rfl
+  · exact absurd (Fin.ext (nat_eq_of_beq_true hb)) h
+theorem fin_bne_true {N : Nat} {a b : Fin N} (h : a ≠ b) : (a != b) = true := by change (!(a == b)) = true; rw [fin_beq_false h]; rfl
+
+def F {N : Nat} (u v : Fin N) : Mat N := fun i j =>
+  b2i ((u != v) && (u == i) && (v == j)) - b2i ((u != v) && (v == i) && (u == j))
+
+theorem F_skew {N : Nat} (u v i j : Fin N) : F u v j i = - F u v i j := by
+  unfold F
+  by_cases huv : u = v
+  · subst huv; omega
+  · rw [fin_bne_true huv]
+    by_cases hui : u = i <;> by_cases hvj : v = j <;> by_cases huj : u = j <;> by_cases hvi : v = i
+    all_goals try (subst hui)
+    all_goals try (subst hvj)
+    all_goals try (subst huj)
+    all_goals try (subst hvi)
+    all_goals simp_all [fin_beq_true, fin_beq_false, bool_and_false, b2i]
+
+theorem matMul_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
+    matMul (F a b) (F b c) i j = b2i ((a == i) && (c == j)) := by
+  unfold matMul
+  have hsingle : sumNat N (fun m => if hm : m < N then F a b i ⟨m, hm⟩ * F b c ⟨m, hm⟩ j else 0) =
+      (if hm : b.val < N then F a b i ⟨b.val, hm⟩ * F b c ⟨b.val, hm⟩ j else 0) := by
+    apply sumNat_single N b.val _ b.isLt; intro m hm hmb; rw [dif_pos hm]
+    have hmb_fin : b ≠ ⟨m, hm⟩ := fun h => hmb (congrArg Fin.val h).symm
+    by_cases ham : a = ⟨m, hm⟩
+    · have h2 : F b c ⟨m, hm⟩ j = 0 := by
+        unfold F; rw [fin_bne_true hbc, fin_beq_false hmb_fin, fin_beq_false (fun h => hac (ham.trans h.symm))]; rfl
+      rw [h2, Int.mul_zero]
+    · have h1 : F a b i ⟨m, hm⟩ = 0 := by
+        unfold F; rw [fin_bne_true hab, fin_beq_false ham, fin_beq_false hmb_fin, bool_and_false, bool_and_false]; rfl
+      rw [h1, Int.zero_mul]
+  rw [hsingle, dif_pos b.isLt]
+  unfold F; rw [fin_bne_true hab, fin_bne_true hbc, fin_beq_true rfl, fin_beq_true rfl,
+                  fin_beq_false hab, fin_beq_false (Ne.symm hbc), bool_and_false]
+  cases (a == i) <;> cases (c == j) <;> rfl
+
+theorem bracket_F_adj {N : Nat} (a b c i j : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
+    bracket (F a b) (F b c) i j = F a c i j := by
+  unfold bracket matSub
+  have hrev : matMul (F b c) (F a b) i j = matMul (F a b) (F b c) j i := by
+    unfold matMul; apply sumNat_congr; intro m hm
+    rw [dif_pos hm, dif_pos hm, F_skew b c i ⟨m, hm⟩, F_skew a b ⟨m, hm⟩ j, Int.neg_mul_neg, Int.mul_comm]
+  rw [hrev, matMul_F_adj a b c i j hab hbc hac, matMul_F_adj a b c j i hab hbc hac]
+  unfold F; rw [fin_bne_true hac]
+  by_cases hai : a = i <;> by_cases hcj : c = j <;> by_cases hci : c = i <;> by_cases haj : a = j
+  all_goals try (subst hai)
+  all_goals try (subst hcj)
+  all_goals try (subst hci)
+  all_goals try (subst haj)
+  all_goals simp_all [fin_beq_true, fin_beq_false, bool_and_false, b2i]
+  all_goals omega
+
+
 
 end EvenClifford01a
