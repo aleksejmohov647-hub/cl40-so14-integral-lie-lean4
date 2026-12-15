@@ -587,4 +587,27 @@ private theorem delta_gamma_mod4 {X Y : Mat14}
       _ = 4 * (k * t) := by rw [Int.mul_comm t k]; rfl⟩
 
 
+private def pairRow (X Y : Mat14) (u k : Idx) : Int :=
+  (X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+  (X u (compIdx k) * Y (compIdx k) (compIdx u) -
+   Y u (compIdx k) * X (compIdx k) (compIdx u))
+
+private theorem matComm_anti_decomp (X Y : Mat14) (u : Idx) :
+    matComm X Y u (compIdx u) =
+      pairRow X Y u i0 + pairRow X Y u i1 + pairRow X Y u i2 +
+      pairRow X Y u i3 + pairRow X Y u i4 + pairRow X Y u i5 + pairRow X Y u i6 := by
+  have c0 : compIdx i0 = i13 := by decide
+  have c1 : compIdx i1 = i12 := by decide
+  have c2 : compIdx i2 = i11 := by decide
+  have c3 : compIdx i3 = i10 := by decide
+  have c4 : compIdx i4 = i9  := by decide
+  have c5 : compIdx i5 = i8  := by decide
+  have c6 : compIdx i6 = i7  := by decide
+  simp only [matComm, matSub, matMul, sum14, pairRow, c0, c1, c2, c3, c4, c5, c6]
+  omega
+
+private theorem mod4_add {a b : Int} (ha : a % 4 = 0) (hb : b % 4 = 0) :
+    (a + b) % 4 = 0 := by
+  omega
+
 end Cl40GenCheck
