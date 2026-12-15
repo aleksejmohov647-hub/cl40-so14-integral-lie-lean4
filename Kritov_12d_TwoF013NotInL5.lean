@@ -700,6 +700,32 @@ theorem inL5_inv9 {k : Nat} {X : Mat14} (h : InL5 k X) : Invariant9 X := by
 
 theorem two_F013_not_in_L5 : ¬ InL5 5 (matSmul 2 F013) :=
   fun h => two_F013_not_inv9 (inL5_inv9 h)
+private theorem comm_tau_inner_pair {X Y : Mat14}
+    (hX1 : ∀ u v, X u v = - X v u)
+    (hX2 : ∀ u v, (X u v - X (compIdx u) (compIdx v)) % 2 = 0)
+    (hY1 : ∀ u v, Y u v = - Y v u)
+    (hY2 : ∀ u v, (Y u v - Y (compIdx u) (compIdx v)) % 2 = 0)
+    (u k : Idx) :
+    (((X u k * Y k (compIdx u) - Y u k * X k (compIdx u)) +
+      (X u (compIdx k) * Y (compIdx k) (compIdx u) -
+       Y u (compIdx k) * X (compIdx k) (compIdx u))) +
+     ((X (compIdx u) k * Y k u - Y (compIdx u) k * X k u) +
+      (X (compIdx u) (compIdx k) * Y (compIdx k) u -
+       Y (compIdx u) (compIdx k) * X (compIdx k) u))) % 4 = 0 := by
+  have hq := comm_quad_mod4 hX1 hY1 hX2 hY2 u k
+  have h1 : X (compIdx u) k * Y k u - Y (compIdx u) k * X k u =
+      X k (compIdx u) * Y (compIdx u) k - Y k (compIdx u) * X (compIdx u) k := by
+    rw [hX1 (compIdx u) k, hY1 k u, hY1 (compIdx u) k, hX1 k u]
+    simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+    rw [Int.mul_comm (X k (compIdx u)) (Y u k), Int.mul_comm (Y k (compIdx u)) (X u k)]
+  have h2 : X (compIdx u) (compIdx k) * Y (compIdx k) u - Y (compIdx u) (compIdx k) * X (compIdx k) u =
+      X k u * Y u (compIdx k) - Y k u * X u (compIdx k) := by
+    rw [hX1 (compIdx u) (compIdx k), hY1 (compIdx k) u, hY1 (compIdx u) (compIdx k), hX1 (compIdx k) u]
+    simp only [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+    rw [Int.mul_comm (X (compIdx k) (compIdx u)) (Y u (compIdx k)),
+        Int.mul_comm (Y (compIdx k) (compIdx u)) (X u (compIdx k))]
+  rw [h1, h2]
+  omega
 
 end Cl40GenCheck
 
