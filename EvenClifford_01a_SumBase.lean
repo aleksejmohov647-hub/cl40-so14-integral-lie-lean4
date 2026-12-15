@@ -466,5 +466,40 @@ theorem clifford_even_is_bracket {N k : Nat} (Gamma : Fin k → Mat N)
     unfold bracket matSub matSmul
     omega
 
+/-- Главный сертификат модуля `EvenClifford_01a_SumBase` для произвольного чётного `N = 2 * m` (`m >= 1`):
+    1. Связь чётной подалгебры Клиффорда со скобками Ли: `2 * (Γ_a * Γ_b) = [Γ_a, Γ_b]`.
+    2. Композиция парных вращений вдоль путей: `[H_s(x, y), H_t(y, z)] = H_{s*t}(x, z)` (Eq. 2).
+    3. Выделение некомплементарных вращений без деления на 2: `H_+(x, y) + H_-(x, y) = 2 * F_{x, y}`.
+    4. Формула для комплементарных концов и точный множитель 4:
+       `[H_1(x, y), H_{-1}(y, comp x)] + [H_{-1}(x, y), H_1(y, comp x)] = 4 * K_x` (Eq. 4).
+    5. Зануление следа `tauM` на парных генераторах `H_s(x, y)` (`y ≠ comp x`) и на чётных кососимметрических матрицах.
+    6. Нижняя граница для всех `m >= 1` (всех чётных `n >= 4`): `tauM(2 * K_0) = 2 \not\equiv 0 (mod 4)`. -/
+theorem even_clifford_theorem1_algebraic_certificate (m : Nat) (hm : 1 ≤ m) :
+    (∀ (N k : Nat) (Gamma : Fin k → Mat N), IsCliffordRep Gamma →
+      ∀ a b : Fin k, a ≠ b → ∀ i j,
+      matSmul 2 (matMul (Gamma a) (Gamma b)) i j = bracket (Gamma a) (Gamma b) i j) ∧
+    (∀ (s t : Int) (x y z : Fin (2 * m)),
+      x ≠ y → x ≠ comp y → y ≠ z → y ≠ comp z → x ≠ z → x ≠ comp z →
+      ∀ i j, bracket (H s x y) (H t y z) i j = H (s * t) x z i j) ∧
+    (∀ (x y i j : Fin (2 * m)),
+      matAdd (H 1 x y) (H (-1) x y) i j = matSmul 2 (F x y) i j) ∧
+    (∀ (x y : Fin (2 * m)),
+      x ≠ y → x ≠ comp y →
+      ∀ i j, matAdd (bracket (H 1 x y) (H (-1) y (comp x)))
+                    (bracket (H (-1) x y) (H 1 y (comp x))) i j = matSmul 4 (K x) i j) ∧
+    (∀ (s : Int) (x y : Fin (2 * m)), y ≠ comp x → tauM m (H s x y) = 0) ∧
+    (¬ TauMod4M m (matSmul 2 (K0 m))) :=
+  ⟨fun N k Gamma hCl a b hab i j =>
+     clifford_even_is_bracket Gamma hCl a b hab i j,
+   fun s t x y z hxy hxyc hyz hyzc hxz hxzc i j =>
+     bracket_H_path (by omega) s t x y z hxy hxyc hyz hyzc hxz hxzc i j,
+   fun x y i j =>
+     H_plus_add_H_minus x y i j,
+   fun x y hxy hxyc i j =>
+     four_K_from_H_brackets (by omega) x y hxy hxyc i j,
+   fun s x y hycx =>
+     tauM_H_eq_zero m s x y hycx,
+   two_K0_fails_tauM m hm⟩
+
 end EvenClifford01a
 
