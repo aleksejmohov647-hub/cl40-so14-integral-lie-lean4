@@ -643,7 +643,29 @@ theorem skew_and_parity_smul {N : Nat} {σ : Int} (c : Int) {A : Mat N}
   · unfold matSmul; rw [hAs i j, Int.mul_neg]
   · unfold matSmul; rw [hAp i j, ← Int.mul_assoc, Int.mul_comm c σ, Int.mul_assoc]
 
+/-- Замкнутость инварианта `InLatticeInv m` относительно умножения на целое число и разности. -/
+theorem inLatticeInv_smul (m : Nat) (c : Int) (A : Mat (2 * m))
+    (hA : InLatticeInv m A) :
+    InLatticeInv m (matSmul c A) := by
+  rcases hA with ⟨Ap, Am, hAd, hAsP, hAsM, hApP, hApM, hAeM, hAtM⟩
+  have ⟨hP_s, hP_p⟩ := skew_and_parity_smul c hAsP hApP
+  have ⟨hM_s, hM_p⟩ := skew_and_parity_smul c hAsM hApM
+  refine ⟨matSmul c Ap, matSmul c Am, fun i j => ?_, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
+  · unfold matSmul; rw [hAd i j, Int.mul_add]
+  · unfold matSmul; rw [Int.mul_emod, hAeM u, Int.mul_zero, Int.zero_emod]
+  · unfold TauMod4M at hAtM ⊢
+    rw [tauM_smul, Int.mul_emod, hAtM, Int.mul_zero, Int.zero_emod]
+
+theorem inLatticeInv_sub (m : Nat) (A B : Mat (2 * m))
+    (hA : InLatticeInv m A) (hB : InLatticeInv m B) :
+    InLatticeInv m (matSub A B) := by
+  have hSub : matSub A B = matAdd A (matSmul (-1) B) := by
+    funext i j; unfold matSub matAdd matSmul; omega
+  rw [hSub]
+  exact inLatticeInv_add m A (matSmul (-1) B) hA (inLatticeInv_smul m (-1) B hB)
+
 end EvenClifford01a
+
 
 
 
