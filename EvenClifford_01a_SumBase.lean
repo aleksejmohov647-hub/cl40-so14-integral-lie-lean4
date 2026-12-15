@@ -527,28 +527,38 @@ theorem tauMod4M_of_inLatticeInv (m : Nat) (X : Mat (2 * m))
   rw [hXeq, tauM_add, tauM_eq_zero_of_skew_even m Xp hSkewP hParP, Int.zero_add]
   exact hTauM
 
+/-- Симметрия элементарного генератора относительно инволюции `comp`. -/
+theorem F_comp_comp {N : Nat} (a b i j : Fin N) :
+    F a b (comp i) (comp j) = F (comp a) (comp b) i j := by
+  unfold F
+  have h : ∀ u v : Fin N, ((u != v) && (u == comp i) && (v == comp j)) =
+      ((comp u != comp v) && (comp u == i) && (comp v == j)) := by
+    intro u v
+    have h1 : (u == comp i) = (comp u == i) := by
+      by_cases hu : u = comp i
+      · subst hu; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
+      · have hcu : comp u ≠ i := fun h => hu (by rw [← h, comp_comp])
+        rw [fin_beq_false hu, fin_beq_false hcu]
+    have h2 : (v == comp j) = (comp v == j) := by
+      by_cases hv : v = comp j
+      · subst hv; rw [comp_comp, fin_beq_true rfl, fin_beq_true rfl]
+      · have hcv : comp v ≠ j := fun h => hv (by rw [← h, comp_comp])
+        rw [fin_beq_false hv, fin_beq_false hcv]
+    have h3 : (u != v) = (comp u != comp v) := by
+      by_cases huv : u = v
+      · subst huv; change (!(u == u)) = (!(comp u == comp u)); rw [fin_beq_true rfl, fin_beq_true rfl]
+      · rw [fin_bne_true huv, fin_bne_true (fun h => huv (comp_inj h))]
+    rw [h1, h2, h3]
+  rw [h a b, h b a]
+
 /-- Базовые свойства матрицы `H s x y` при `s ∈ {1, -1}`: кососимметричность и отражательная чётность. -/
 theorem H_skew_and_parity {N : Nat} (s : Int) (hs : s * s = 1) (x y : Fin N) :
     IsSkew (H s x y) ∧ HasCompParity s (H s x y) := by
   refine ⟨fun i j => ?_, fun i j => ?_⟩
   · unfold H matAdd matSmul
-    rw [F_skew x y i j, F_skew (comp x) (comp y) i j]; omega
-  · unfold H matAdd matSmul F
-    have h1 : ∀ a b : Fin N, b2i ((a != b) && (a == comp i) && (b == comp j)) =
-        b2i ((comp a != comp b) && (comp a == i) && (comp b == j)) := by
-      intro a b
-      by_cases hab : a = b <;> by_cases hai : a = comp i <;> by_cases hbj : b = comp j
-      all_goals try (subst hab)
-      all_goals try (subst hai)
-      all_goals try (subst hbj)
-      all_goals simp_all [comp_comp, fin_beq_false, b2i]
-      all_goals (exfalso; apply ‹_›; exact comp_inj ‹_›)
-    rw [h1 x y, h1 y x, h1 (comp x) (comp y), h1 (comp y) (comp x), comp_comp x, comp_comp y]
-    rw [Int.mul_sub, ← Int.mul_assoc, hs, Int.one_mul]; omega
+    rw [F_skew x y i j, F_skew (comp x) (comp y) i j, Int.mul_neg]; omega
+  · unfold H matAdd matSmul
+    rw [F_comp_comp x y i j, F_comp_comp (comp x) (comp y) i j, comp_comp x, comp_comp y]
+    rw [Int.mul_add, ← Int.mul_assoc s s, hs, Int.one_mul, Int.add_comm]
 
 end EvenClifford01a
-
-
-
-
-
