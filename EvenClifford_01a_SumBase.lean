@@ -337,4 +337,33 @@ theorem bracket_F_cross2 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
   rw [bracket_antisymm, bracket_F_adj y (comp x) (comp y) i j hxy_c.symm hcxy hy_cy]
   unfold K; omega
 
+/-- Уравнение (4) в матричной форме:
+    `[H_s(x, y), H_t(y, comp x)] = (1 - s * t) K_x + (t - s) K_y`
+    при условии, что `x, y, comp x, comp y` попарно различны. -/
+theorem bracket_H_opp {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y : Fin N)
+    (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
+    bracket (H s x y) (H t y (comp x)) i j =
+      matAdd (matSmul (1 - s * t) (K x)) (matSmul (t - s) (K y)) i j := by
+  have hx_cx : x ≠ comp x := (comp_ne_self hEven x).symm
+  have hcxy : comp x ≠ comp y := fun h => hxy (comp_inj h)
+  have hxy_c : comp x ≠ y := fun h => by
+    have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
+  unfold H
+  rw [comp_comp x]
+  rw [bracket_add_left, bracket_add_right, bracket_add_right,
+      bracket_smul_right, bracket_smul_left, bracket_smul_left, bracket_smul_right,
+      bracket_F_adj x y (comp x) i j hxy hxy_c.symm hx_cx,
+      bracket_F_cross1 hEven x y hxy hxyc i j,
+      bracket_F_cross2 hEven x y hxy hxyc i j,
+      bracket_F_adj (comp x) (comp y) x i j hcxy hxyc.symm hx_cx.symm]
+  unfold K matAdd matSmul
+  rw [F_antisymm x (comp x) i j]
+  have h1 : (1 - s * t) * F x (comp x) i j = F x (comp x) i j + s * (t * -F x (comp x) i j) := by
+    rw [Int.sub_mul, Int.one_mul, Int.mul_assoc, Int.mul_neg, Int.mul_neg]; omega
+  have h2 : (t - s) * F y (comp y) i j = t * F y (comp y) i j + s * -F y (comp y) i j := by
+    rw [Int.sub_mul, Int.mul_neg]; omega
+  rw [h1, h2]
+  omega
+
 end EvenClifford01a
+
