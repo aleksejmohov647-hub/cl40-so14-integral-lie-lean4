@@ -1056,7 +1056,7 @@ theorem inLatticeInv_bracket (m : Nat) (A B : Mat (2 * m))
   have ⟨hM_s, hM_p⟩ := skew_and_parity_add
     (bracket_isSkew hAsP hBsM) (bracket_isSkew hAsM hBsP) hM1 hM2
   have hskew_mat : bracket Am Bp = matSmul (-1) (bracket Bp Am) := by
-    funext i j; unfold bracket matSub matSmul; omega
+    funext i j; unfold bracket matSub matSmul; dsimp only; omega
   refine ⟨matAdd (bracket Ap Bp) (bracket Am Bm),
           matAdd (bracket Ap Bm) (bracket Am Bp),
           hbilin, hP_s, hM_s, hP_p, hM_p, fun u => ?_, ?_⟩
@@ -1088,14 +1088,15 @@ theorem F_zero_last_eq_K0 (m : Nat) (hm : 1 ≤ m) :
   have hbeq : ∀ (a b : Fin (2 * m)), (a == b) = decide (a.val = b.val) := by
     intro a b
     by_cases hab : a.val = b.val
-    · have hfin : a = b := Fin.ext hab
-      rw [fin_beq_true hfin, decide_eq_true hab]
-    · have hfin : a ≠ b := fun h => hab (congrArg Fin.val h)
-      rw [fin_beq_false hfin, decide_eq_false hab]
+    · rw [fin_beq_true (Fin.ext hab), decide_eq_true hab]
+    · rw [fin_beq_false (fun h => hab (congrArg Fin.val h)), decide_eq_false hab]
   rw [hbeq, hbeq, hbeq, hbeq]
-  by_cases hi0 : i.val = 0 <;> by_cases hjL : j.val = 2 * m - 1 <;>
-    by_cases hiL : i.val = 2 * m - 1 <;> by_cases hj0 : j.val = 0 <;>
-    simp_all
+  simp only [Bool.true_and, Bool.and_eq_true, decide_eq_true_eq]
+  all_goals try split
+  all_goals try split
+  all_goals try split
+  all_goals try split
+  all_goals omega
 
 /-- Итоговый сертификат для произвольной чётной размерности `2 * m` (`m ≥ 1`):
     ни одна матрица `X`, удовлетворяющая инварианту `InLatticeInv m` (в частности, ни один
