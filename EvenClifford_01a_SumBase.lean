@@ -365,5 +365,19 @@ theorem bracket_H_opp {N : Nat} (hEven : N % 2 = 0) (s t : Int) (x y : Fin N)
   rw [h1, h2]
   omega
 
+/-- Матричный вывод точного элемента `4 * K_x` из суммы двух скобок при `(s, t) = (1, -1)` и `(-1, 1)`. -/
+theorem four_K_from_H_brackets {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
+    (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
+    matAdd
+      (bracket (H 1 x y) (H (-1) y (comp x)))
+      (bracket (H (-1) x y) (H 1 y (comp x))) i j =
+    matSmul 4 (K x) i j := by
+  unfold matAdd
+  rw [bracket_H_opp hEven 1 (-1) x y hxy hxyc i j,
+      bracket_H_opp hEven (-1) 1 x y hxy hxyc i j]
+  unfold matAdd matSmul
+  omega
+
 end EvenClifford01a
+
 
