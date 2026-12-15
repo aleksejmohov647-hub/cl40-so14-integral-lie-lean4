@@ -331,9 +331,10 @@ theorem bracket_F_cross2 {N : Nat} (hEven : N % 2 = 0) (x y : Fin N)
     (hxy : x ≠ y) (hxyc : x ≠ comp y) (i j : Fin N) :
     bracket (F (comp x) (comp y)) (F y (comp x)) i j = - K y i j := by
   have hy_cy : y ≠ comp y := (comp_ne_self hEven y).symm
+  have hcxy : comp x ≠ comp y := fun h => hxy (comp_inj h)
   have hxy_c : comp x ≠ y := fun h => by
     have h' := congrArg comp h; rw [comp_comp] at h'; exact hxyc h'
-  rw [bracket_antisymm, bracket_F_adj y (comp x) (comp y) i j hxy_c.symm hxyc hy_cy.symm]
+  rw [bracket_antisymm, bracket_F_adj y (comp x) (comp y) i j hxy_c.symm hcxy hy_cy.symm]
   unfold K; omega
 
 end EvenClifford01a
