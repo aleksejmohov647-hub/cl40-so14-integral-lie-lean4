@@ -686,7 +686,27 @@ theorem bracket_isSkew {N : Nat} {A B : Mat N}
   rw [sumNat_mul_symm A B i j hAs hBs N, sumNat_mul_symm B A i j hBs hAs N]
   omega
 
+/-- Вспомогательное тождество для произведения матриц с отражательной чётностью `σA, σB`:
+    сумма по отражённым индексам равна произведению на `σA * σB`. -/
+theorem sumNat_mul_comp {N : Nat} (σA σB : Int) (A B : Mat N) (i j : Fin N)
+    (hAp : HasCompParity σA A) (hBp : HasCompParity σB B) (r : Nat) (hr : r ≤ N) :
+    sumNat r (fun k => if hk : k < N then
+        A (comp i) (comp ⟨k, hk⟩) * B (comp ⟨k, hk⟩) (comp j) else 0) =
+    (σA * σB) * sumNat r (fun k => if hk : k < N then A i ⟨k, hk⟩ * B ⟨k, hk⟩ j else 0) := by
+  induction r with
+  | zero => unfold sumNat; rw [Int.mul_zero]
+  | succ k ih =>
+    unfold sumNat; rw [ih (by omega)]; dsimp only; split
+    · rename_i hk
+      rw [hAp i ⟨k, hk⟩, hBp ⟨k, hk⟩ j, Int.mul_add]
+      have hmul : (σA * A i ⟨k, hk⟩) * (σB * B ⟨k, hk⟩ j) =
+          (σA * σB) * (A i ⟨k, hk⟩ * B ⟨k, hk⟩ j) := by
+        rw [Int.mul_assoc, Int.mul_left_comm (A i ⟨k, hk⟩) σB, ← Int.mul_assoc]
+      rw [hmul]
+    · rw [Int.mul_add, Int.mul_zero]
+
 end EvenClifford01a
+
 
 
 
