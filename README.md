@@ -1,5 +1,11 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
-[![Build & Check Zero-Sorry](https:// github.com / aleksejmohov647-hub / cl40-so14-integral-lie-lean4 / actions / workflows / lean.yml / badge.svg)](https:// github.com / aleksejmohov647-hub / cl40-so14-integral-lie-lean4 / actions / workflows / lean.yml)
+# Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
+
+> [!TIP]
+> **Standalone Lean 4 Formalization:** Built strictly on the core `Init` library — **zero Mathlib dependencies**, **zero `sorry` placeholders**, and **zero custom axioms**.
+
+This repository verifies the algebraic and combinatorial structure of compressed representations of Clifford algebras `Cl(n, 0)` (`n >= 4` even) inside the Lie algebra `so(2^n - 2)`.
+
 
 
 
