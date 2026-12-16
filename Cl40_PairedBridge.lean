@@ -1,4 +1,4 @@
-import Kritov_11_IntegralLatticeCl40
+iport Kritov_11_IntegralLatticeCl40
 import EvenClifford_01a_SumBase
 
 /-!
