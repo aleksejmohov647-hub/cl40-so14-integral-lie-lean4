@@ -1,5 +1,5 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
-<a href="actions/workflows/lean.yml"><img src="actions/workflows/lean.yml/badge.svg" alt="Build & Check Zero-Sorry"></a>
+[![Build & Check Zero-Sorry](https:// github.com / aleksejmohov647-hub / cl40-so14-integral-lie-lean4 / actions / workflows / lean.yml / badge.svg)](https:// github.com / aleksejmohov647-hub / cl40-so14-integral-lie-lean4 / actions / workflows / lean.yml)
 
 
 
