@@ -1,6 +1,6 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
-
 [![Build & Check Zero-Sorry](https://github.com)](https://github.com)
+
 
 > [!TIP]
 > **Standalone Lean 4 Formalization:** Built strictly on the core `Init` library — **zero Mathlib dependencies**, **zero `sorry` placeholders**, and **zero custom axioms**.
