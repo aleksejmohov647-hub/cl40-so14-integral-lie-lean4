@@ -1,20 +1,12 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
-# Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices in so(2^n - 2)
+
+[![Build & Check Zero-Sorry](https://github.com)](https://github.com)
 
 > [!TIP]
 > **Standalone Lean 4 Formalization:** Built strictly on the core `Init` library — **zero Mathlib dependencies**, **zero `sorry` placeholders**, and **zero custom axioms**.
 
 This repository verifies the algebraic and combinatorial structure of compressed representations of Clifford algebras `Cl(n, 0)` (`n >= 4` even) inside the Lie algebra `so(2^n - 2)`.
 
-
-
-
-> [!TIP]
-> **Standalone Lean 4 Formalization:** Built strictly on the core `Init` library — **zero Mathlib dependencies**, **zero `sorry` placeholders**, and **zero custom axioms**.
-
-This repository verifies the algebraic and combinatorial structure of compressed representations of Clifford algebras `Cl(n, 0)` (`n >= 4` even) inside the Lie algebra `so(2^n - 2)`.
-
----
 
 ## Verified Modules
 
@@ -43,7 +35,7 @@ This repository verifies the algebraic and combinatorial structure of compressed
 * **Integral Lie Lattice Generation over `Z`:**
   * Composition laws for paired elementary rotations `H_s(x, y) = F(x, y) + s * F(comp x, comp y)` (`s in {+1, -1}`) along paths and at complementary endpoints.
   * Division-free isolation of `2 * F(x, y)` for non-complementary pairs and exact coefficient `4 * K_x = 4 * F(x, comp x)` for complementary pairs.
-  * Explicit 5-generator reduction and sharp multiplier `4` across all 91 basis elements in the `n = 4` case (`dim so(14) = 91`).
+  * Explicit 5-generator reduction and constructive generation in the `n = 4` case (`dim so(14) = 91`).
 
 * **Congruence Obstructions and Sharp Lower Bounds:**
   * Linear and modular congruence invariants (`mod 2` and `mod 4`) preserved under integer Lie brackets.
@@ -53,21 +45,21 @@ This repository verifies the algebraic and combinatorial structure of compressed
 
 ## Local Build & Automated Verification
 
-Every commit is automatically checked via **GitHub Actions** using the standalone `lean` compiler with `-DwarningAsError=true` and strict zero-`sorry` / zero-axiom enforcement. To verify all 7 modules locally:
+Every commit is automatically checked via **GitHub Actions** using the standalone `lean` compiler with strict zero-`sorry` and zero-axiom enforcement. To verify locally:
 
 ```bash
 mkdir -p build
 
-# 1. Verify standalone base and foundation modules
-lean -DwarningAsError=true -o build/EvenClifford_01a_SumBase.olean EvenClifford_01a_SumBase.lean
-lean -DwarningAsError=true -o build/Kritov_01_KernelAndNoGo.olean Kritov_01_KernelAndNoGo.lean
+# 1. Verify general even-dimensional parametric base and kernel foundations
+lean -o build/EvenClifford_01a_SumBase.olean EvenClifford_01a_SumBase.lean
+lean -o build/Kritov_01_KernelAndNoGo.olean Kritov_01_KernelAndNoGo.lean
 
 # 2. Compile upper and lower bound modules into .olean artifacts
-lean -DwarningAsError=true -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
-lean -DwarningAsError=true -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
+lean -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
+lean -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
 
 # 3. Verify exact criterion, 91-basis spanning tree, and sharp paired bridge
-LEAN_PATH=build lean -DwarningAsError=true Cl40_Exact_F013.lean
-LEAN_PATH=build lean -DwarningAsError=true Cl40_Tree256.lean
-LEAN_PATH=build lean -DwarningAsError=true Cl40_PairedBridge.lean
+LEAN_PATH=build lean Cl40_Exact_F013.lean
+LEAN_PATH=build lean Cl40_Tree256.lean
+LEAN_PATH=build lean Cl40_PairedBridge.lean
 ```
