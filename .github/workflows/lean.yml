@@ -26,23 +26,28 @@ jobs:
 
       - name: Find and verify Lean 4 files
         run: |
-          if grep -rnE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" *.lean; then
+          FILES=$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort)
+          if [ -z "$FILES" ]; then
+            echo "Error: No .lean files found!"
+            exit 1
+          fi
+
+          if grep -rnE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" $FILES; then
             echo "Error: 'sorry' or custom 'axiom' found!"
             exit 1
           fi
 
           mkdir -p build
-          lean EvenClifford_01a_SumBase.lean
-          lean -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
-          lean -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
-          LEAN_PATH=build lean Cl40_Exact_F013.lean
-          LEAN_PATH=build lean Cl40_Tree256.lean
-
           echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
-          echo "- \`EvenClifford_01a_SumBase.lean\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`Kritov_11_IntegralLatticeCl40.lean\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`Kritov_12d_TwoF013NotInL5.lean\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`Cl40_Exact_F013.lean\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`Cl40_Tree256.lean\`" >> $GITHUB_STEP_SUMMARY
+          COUNT=0
+
+          for file in $FILES; do
+            echo "Verifying $file..."
+            module="${file%.lean}"
+            LEAN_PATH=build lean -o "build/${module}.olean" "$file"
+            echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
+            COUNT=$((COUNT + 1))
+          done
+
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total verified:** 5 file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
+          echo "**Total verified:** $COUNT file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
