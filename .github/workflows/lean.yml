@@ -1,3 +1,29 @@
+name: Build & Check Zero-Sorry
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-lean:
+    name: Verify Lean 4 Certificates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4
+        run: |
+          gh release download -R leanprover/lean4 -p "*linux.tar.zst" -O lean.tar.zst
+          tar -xf lean.tar.zst
+          mv lean-*-linux "$HOME/lean4"
+          echo "$HOME/lean4/bin" >> $GITHUB_PATH
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Find and verify Lean 4 files
         run: |
           FILES=$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort)
