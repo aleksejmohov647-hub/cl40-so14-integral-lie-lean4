@@ -24,7 +24,7 @@ theorem sumNat_smul : ∀ (k : Nat) (c : Int) (f : Nat → Int),
 theorem sumNat_single (k target : Nat) (f : Nat → Int)
     (ht : target < k) (hzero : ∀ m, m < k → m ≠ target → f m = 0) :
     sumNat k f = f target := by
-  induction k with
+   k with
   | zero => exact absurd ht (Nat.not_lt_zero target)
   | succ n ih =>
     unfold sumNat
