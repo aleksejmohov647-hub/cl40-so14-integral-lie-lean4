@@ -63,3 +63,88 @@ theorem matZero_in_generated (m : Nat) (hm : 2 ≤ m) :
     exact (Int.zero_mul _).symm
   rw [h0]
   exact InGeneratedLattice.smul 0 (four_Kx_in_generated_lattice m hm ⟨0, by omega⟩)
+/-- Достаточность на произвольном внедиагональном двумерном блоке `(x, y)`
+    (`y ≠ comp x`; при `x = y` обе матрицы `F` нулевые и утверждение тривиально):
+    если `(a - b) % 2 = 0`, то `a * F x y + b * F (comp x) (comp y)` принадлежит
+    `InGeneratedLattice m`. -/
+theorem offdiag_pair_in_generated (m : Nat) (x y : Fin (2 * m))
+    (hycx : y ≠ comp x) (a b : Int) (hpar : (a - b) % 2 = 0) :
+    InGeneratedLattice m
+      (matAdd (matSmul a (F x y)) (matSmul b (F (comp x) (comp y)))) := by
+  let q : Int := (a - b) / 2
+  have hq : a = b + q * 2 := by
+    dsimp only [q]
+    omega
+  have hcomb : InGeneratedLattice m
+      (matAdd (matSmul b (H 1 x y)) (matSmul q (matSmul 2 (F x y)))) :=
+    InGeneratedLattice.add
+      (InGeneratedLattice.smul b (InGeneratedLattice.gen_plus x y hycx))
+      (InGeneratedLattice.smul q (two_F_in_generated_lattice m x y hycx))
+  have heq :
+      matAdd (matSmul b (H 1 x y)) (matSmul q (matSmul 2 (F x y))) =
+      matAdd (matSmul a (F x y)) (matSmul b (F (comp x) (comp y))) := by
+    funext i j
+    have hH : H 1 x y i j = F x y i j + F (comp x) (comp y) i j := by
+      unfold H
+      rw [Int.one_mul (F (comp x) (comp y) i j)]
+    unfold matAdd matSmul
+    rw [hH, hq,
+        Int.mul_add b (F x y i j) (F (comp x) (comp y) i j),
+        Int.add_mul b (q * 2) (F x y i j),
+        Int.mul_assoc q 2 (F x y i j)]
+    omega
+  rwa [← heq]
+
+/-- Разностное соотношение на антидиагонали: при `x ≠ y` и `x ≠ comp y`
+    (что автоматически возможно лишь при `m ≥ 2`) элемент `2 * K x - 2 * K y`
+    лежит в `InGeneratedLattice m`. -/
+theorem two_K_sub_two_K_in_generated (m : Nat)
+    (x y : Fin (2 * m)) (hxy : x ≠ y) (hxyc : x ≠ comp y) :
+    InGeneratedLattice m (matSub (matSmul 2 (K x)) (matSmul 2 (K y))) := by
+  have hycx : y ≠ comp x := fun h => by
+    have h' := congrArg comp h
+    rw [comp_comp] at h'
+    exact hxyc h'.symm
+  have hyccx : comp x ≠ comp y := fun h => hxy (comp_inj h)
+  have h1 : InGeneratedLattice m (H 1 x y) := InGeneratedLattice.gen_plus x y hycx
+  have h2 : InGeneratedLattice m (H (-1) y (comp x)) :=
+    InGeneratedLattice.gen_minus y (comp x) hyccx
+  have hbr : InGeneratedLattice m (bracket (H 1 x y) (H (-1) y (comp x))) :=
+    InGeneratedLattice.bracket h1 h2
+  have heq : bracket (H 1 x y) (H (-1) y (comp x)) =
+      matSub (matSmul 2 (K x)) (matSmul 2 (K y)) := by
+    funext i j
+    rw [bracket_H_opp (by omega : (2 * m) % 2 = 0) 1 (-1) x y hxy hxyc i j]
+    unfold matAdd matSub matSmul
+    have hpos : (1 : Int) - (-1) = 2 := by omega
+    have hneg : (-1 : Int) - 1 = -2 := by omega
+    rw [hpos, hneg, Int.neg_mul]
+    omega
+  rwa [← heq]
+
+/-- Для любых `u, v < m` при `m ≥ 2` разность `2 * K u - 2 * K v` лежит в
+    `InGeneratedLattice m`. -/
+theorem two_K_diff_lt_m_in_generated (m : Nat) (hm : 2 ≤ m)
+    (u v : Nat) (hu : u < m) (hv : v < m) :
+    InGeneratedLattice m
+      (matSub (matSmul 2 (K (⟨u, by omega⟩ : Fin (2 * m))))
+              (matSmul 2 (K (⟨v, by omega⟩ : Fin (2 * m))))) := by
+  let xu : Fin (2 * m) := ⟨u, by omega⟩
+  let xv : Fin (2 * m) := ⟨v, by omega⟩
+  change InGeneratedLattice m (matSub (matSmul 2 (K xu)) (matSmul 2 (K xv)))
+  by_cases huv : u = v
+  · subst huv
+    have hz : matSub (matSmul 2 (K xu)) (matSmul 2 (K xu)) = (fun _ _ => 0) := by
+      funext i j
+      unfold matSub
+      exact Int.sub_self _
+    rw [hz]
+    exact matZero_in_generated m hm
+  · have hne : xu ≠ xv := fun h => huv (congrArg Fin.val h)
+    have hnec : xu ≠ comp xv := by
+      intro h
+      have hval : xu.val = (comp xv).val := congrArg Fin.val h
+      have hcomp : (comp xv).val = 2 * m - 1 - v := by simp [xv, comp]
+      dsimp only [xu] at hval
+      omega
+    exact two_K_sub_two_K_in_generated m xu xv hne hnec
