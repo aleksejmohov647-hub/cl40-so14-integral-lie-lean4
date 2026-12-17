@@ -201,8 +201,7 @@ theorem even_antidiag_reduced_to_K0 (m : Nat) (hm : 2 ≤ m) (k : Nat → Int) :
       have hanti :
           antidiagSum m (fun u => 2 * k u) (r + 1) i j =
           antidiagSum m (fun u => 2 * k u) r i j + (2 * k r) * K kr i j := by
-        unfold antidiagSum
-        rw [dif_pos hrm]
+        rw [antidiagSum, dite_eq_left hrm]
         rfl
       have hsum : sumNat (r + 1) k = sumNat r k + k r := by
         simp only [sumNat]
@@ -315,9 +314,8 @@ theorem antidiagSum_apply (m : Nat) (c : Nat → Int) (r : Nat) (hr : r ≤ m)
   | zero => rfl
   | succ k ih =>
     have hkm : k < m := by omega
-    unfold antidiagSum
-    rw [dif_pos hkm]
+    rw [antidiagSum, dite_eq_left hkm]
     unfold matAdd matSmul
     rw [ih (by omega)]
     simp only [sumNat]
-    rw [dif_pos hkm]
+    rw [dite_eq_left hkm]
