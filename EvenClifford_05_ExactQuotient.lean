@@ -149,3 +149,70 @@ theorem two_K_diff_lt_m_in_generated (m : Nat) (hm : 2 ≤ m)
       dsimp only [xu] at hval
       omega
     exact two_K_sub_two_K_in_generated m xu xv hne hnec
+
+/-- Канонический представитель пары `{x, comp x}` в нижней половине `[0, m)`. -/
+def pairRep (m : Nat) (x : Fin (2 * m)) : Nat :=
+  if x.val < m then x.val else 2 * m - 1 - x.val
+
+/-- Вклад одной неупорядоченной пары орбит `0 ≤ u < v < m`:
+    два независимых двумерных блока `{F(u, v), F(comp u, comp v)}` и
+    `{F(u, comp v), F(comp u, v)}`. -/
+def offdiagBlock (m : Nat) (X : Mat (2 * m)) (u v : Nat) : Mat (2 * m) :=
+  if hu : u < m then
+    if hv : v < m then
+      let xu : Fin (2 * m) := ⟨u, by omega⟩
+      let xv : Fin (2 * m) := ⟨v, by omega⟩
+      matAdd
+        (matAdd (matSmul (X xu xv) (F xu xv))
+                (matSmul (X (comp xu) (comp xv)) (F (comp xu) (comp xv))))
+        (matAdd (matSmul (X xu (comp xv)) (F xu (comp xv)))
+                (matSmul (X (comp xu) xv) (F (comp xu) xv)))
+    else fun _ _ => 0
+  else fun _ _ => 0
+
+/-- Конечная сумма первых `k` матриц `f 0 + ... + f (k - 1)`. -/
+def sumMat (m : Nat) : Nat → (Nat → Mat (2 * m)) → Mat (2 * m)
+  | 0, _ => fun _ _ => 0
+  | k + 1, f => matAdd (sumMat m k f) (f k)
+
+theorem sumMat_in_generated (m : Nat) (hm : 2 ≤ m) (k : Nat) (f : Nat → Mat (2 * m))
+    (hf : ∀ r, r < k → InGeneratedLattice m (f r)) :
+    InGeneratedLattice m (sumMat m k f) := by
+  induction k with
+  | zero => exact matZero_in_generated m hm
+  | succ n ih =>
+    exact InGeneratedLattice.add
+      (ih (fun r hr => hf r (Nat.lt_succ_of_lt hr)))
+      (hf n (Nat.lt_succ_self n))
+
+theorem sumMat_apply (m : Nat) (k : Nat) (f : Nat → Mat (2 * m)) (i j : Fin (2 * m)) :
+    sumMat m k f i j = sumNat k (fun r => f r i j) := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    unfold sumMat matAdd
+    rw [ih]
+    simp only [sumNat]
+
+/-- Полная сборка матрицы `X` из внедиагональных блоков `0 ≤ u < v < m`
+    и антидиагональной суммы `0 ≤ u < m`. -/
+def reconstructFromBlocks (m : Nat) (X : Mat (2 * m)) : Mat (2 * m) :=
+  let off := sumMat m m (fun v => sumMat m v (fun u => offdiagBlock m X u v))
+  let anti := antidiagSum m
+    (fun u => if hu : u < m then X ⟨u, by omega⟩ (comp ⟨u, by omega⟩) else 0) m
+  matAdd off anti
+
+theorem antidiagSum_apply (m : Nat) (c : Nat → Int) (r : Nat) (hr : r ≤ m)
+    (i j : Fin (2 * m)) :
+    antidiagSum m c r i j =
+      sumNat r (fun u => if hu : u < m then c u * K ⟨u, by omega⟩ i j else 0) := by
+  induction r with
+  | zero => rfl
+  | succ k ih =>
+    have hkm : k < m := by omega
+    unfold antidiagSum
+    rw [dif_pos hkm]
+    unfold matAdd matSmul
+    rw [ih (by omega)]
+    simp only [sumNat]
+    rw [dif_pos hkm]
