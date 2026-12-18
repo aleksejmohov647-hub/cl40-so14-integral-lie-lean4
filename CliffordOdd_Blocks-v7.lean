@@ -2606,8 +2606,8 @@ theorem flipTop_seedW_eq_comp_seedU {n : Nat} (hn : 3 ≤ n) :
       have hW : (2 ^ (n - 1) - 1).testBit k = true := testBit_allOnes hlt
       by_cases h0 : k = 0
       · subst h0
-        simp [htop, hW]
-        rfl
+        have hU0 : (1 : Nat).testBit 0 = true := rfl
+        simp [htop, hW, hU0]
       · have hU : (1 : Nat).testBit k = false :=
           testBit_one_of_pos (by omega)
         simp [htop, hW, hU]
@@ -2636,6 +2636,7 @@ theorem seedTriple_in_baseV {n : Nat} (hn : 3 ≤ n) :
       4 = 2 ^ 2 := rfl
       _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) (by omega)
   have hlin : n + 1 ≤ 2 ^ (n - 1) := succ_le_two_pow_pred n hn
-  simp [isBaseVWord, seedU, seedV, seedW] <;> omega
+  generalize hM : 2 ^ (n - 1) = M at h4 hlin ⊢
+  simp [isBaseVWord, seedU, seedV, seedW, hM] <;> omega
 
 end CliffordOddStep17
