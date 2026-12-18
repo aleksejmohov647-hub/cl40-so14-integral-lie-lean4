@@ -2463,3 +2463,96 @@ theorem seedTriple_in_baseV {n : Nat} (hn : 3 ≤ n) :
   simp [isBaseVWord, seedU, seedV, seedW, hM] <;> omega
 
 end CliffordOddStep17
+namespace CliffordOddStep18
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10.CliffordOddStep11
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10.CliffordOddStep11.CliffordOddStep12
+open CliffordOddStep13
+open CliffordOddStep14
+open CliffordOddStep15
+open CliffordOddStep16
+open CliffordOddStep17
+
+/-- Odd `n` splits into `n % 4 = 3` (`ε = 1`) and `n % 4 = 1` (`ε = -1`). -/
+def oddEps (n : Nat) : Int :=
+  if n % 4 = 3 then 1 else -1
+
+theorem oddEps_is_unit (n : Nat) : oddEps n = 1 ∨ oddEps n = -1 := by
+  dsimp only [oddEps]
+  by_cases h : n % 4 = 3 <;> simp [h]
+
+theorem oddEps_eq_one_iff_mod4_three {n : Nat} (hodd : n % 2 = 1) :
+    oddEps n = 1 ↔ n % 4 = 3 := by
+  dsimp only [oddEps]
+  by_cases h : n % 4 = 3
+  · simp [h]
+  · have h1 : n % 4 = 1 := by omega
+    simp [h, h1]
+
+theorem oddEps_eq_neg_one_iff_mod4_one {n : Nat} (hodd : n % 2 = 1) :
+    oddEps n = -1 ↔ n % 4 = 1 := by
+  dsimp only [oddEps]
+  by_cases h : n % 4 = 3
+  · simp [h]
+  · have h1 : n % 4 = 1 := by omega
+    simp [h, h1]
+
+/-- End-to-end odd `n ≥ 3` theorem combining parity classification,
+    seed placement in `V`, zero single-flip `D`-diagonal, and full block generation. -/
+theorem odd_complete_certificate {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1)
+    {gen : BlockHD (pairCount n) → Prop}
+    (hskew : ∀ a b : Fin (pairCount n), a.val < b.val →
+      InDyadicLie (oddEps n) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin (pairCount n)} (hvw : v ≠ w)
+    (hseed : InDyadicLie (oddEps n) gen (lowerBlock (elemD (oddEps n) v w))) :
+    (oddEps n = 1 ∨ oddEps n = -1) ∧
+    (isBaseVWord n seedU = true ∧
+      isBaseVWord n (seedV n) = true ∧
+      isBaseVWord n (seedW n) = true) ∧
+    (flipBit 0 (flipBit (n - 1) (seedW n)) = CliffordOddStep16.compMask n seedU) ∧
+    (∀ j : Nat, j < n → ∀ src : Nat,
+      singleFlipOffDiagEntry n j src 1 = 0) ∧
+    ((∀ H : Mat (pairCount n), (∀ r c, H c r = -H r c) →
+        InDyadicLie (oddEps n) gen (upperBlock H)) ∧
+      (∀ p q : Fin (pairCount n), p ≠ q →
+        InDyadicLie (oddEps n) gen (lowerBlock (elemD (oddEps n) p q))) ∧
+      (n % 4 = 3 →
+        ∀ x : BlockHD (pairCount n),
+          (∀ r c, x.H c r = -x.H r c) →
+          (∀ r c, x.D c r = -x.D r c) →
+          InDyadicLie 1 gen x) ∧
+      (n % 4 = 1 →
+        (∀ s t : Fin (pairCount n),
+          InDyadicLie (-1) gen (lowerBlock (elemDiagDiff s t))) ∧
+        (1 ≤ pairCount n →
+          skewParamCount (pairCount n) + (symParamCount (pairCount n) - 1) =
+            pairCount n * pairCount n - 1))) := by
+  have hunit : oddEps n = 1 ∨ oddEps n = -1 := oddEps_is_unit n
+  refine ⟨hunit, seedTriple_in_baseV hn, flipTop_seedW_eq_comp_seedU hn, ?_, ?_⟩
+  · intro j hj src
+    exact singleFlipOffDiagEntry_zero (by omega) hj 1
+  · refine ⟨fun H hH => upperBlock_mem_of_isSkew hskew H hH,
+            fun _ _ hpq => lower_elemD_all hunit hskew hvw hseed hpq, ?_, ?_⟩
+    · intro hmod3 x hH hD
+      have h1 : oddEps n = 1 := (oddEps_eq_one_iff_mod4_three hodd).mpr hmod3
+      rw [h1] at hskew hseed
+      exact block_mem_eps_one hskew hvw hseed x hH hD
+    · intro hmod1
+      have hneg : oddEps n = -1 := (oddEps_eq_neg_one_iff_mod4_one hodd).mpr hmod1
+      rw [hneg] at hskew hseed
+      exact ⟨fun s t => lower_elemDiagDiff_mem hskew hvw hseed s t,
+             fun hm => dim_eps_neg_one_eq hm⟩
+
+#print axioms odd_complete_certificate
+
+end CliffordOddStep18
