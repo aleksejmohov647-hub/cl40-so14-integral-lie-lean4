@@ -2239,9 +2239,10 @@ theorem testBit_flipBit (j mask k : Nat) :
     (flipBit j mask).testBit k =
       if k = j then !mask.testBit k else mask.testBit k := by
   dsimp only [flipBit]
-  rw [Nat.testBit_xor, Nat.testBit_one_shiftLeft]
+  rw [Nat.testBit_xor, Nat.one_shiftLeft, Nat.testBit_two_pow]
   by_cases h : k = j
   · subst h
+    simp only [decide_true, ite_eq_left rfl]
     cases mask.testBit k <;> rfl
   · have hne : j ≠ k := fun heq => h heq.symm
     simp [h, hne]
@@ -2276,10 +2277,12 @@ theorem countBelow_flipBit_gt {j mask : Nat} :
       dsimp only [countBelow]
       by_cases hkj : k = j
       · subst hkj
-        rw [countBelow_flipBit_le k (Nat.le_refl k), testBit_flipBit, ite_eq_left rfl]
+        rw [countBelow_flipBit_le k (Nat.le_refl k), testBit_flipBit]
+        simp only [↓reduceIte]
         cases mask.testBit k <;> omega
       · have ih := countBelow_flipBit_gt (j := j) (mask := mask) k (by omega)
-        rw [testBit_flipBit, ite_eq_right hkj]
+        rw [testBit_flipBit]
+        simp only [hkj, ↓reduceIte]
         omega
 
 theorem cliffordRightSign_flipBit {n j mask : Nat} (hj : j + 1 ≤ n) :
