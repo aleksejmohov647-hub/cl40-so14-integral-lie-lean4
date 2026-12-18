@@ -1742,3 +1742,4 @@ theorem inGeneratedLattice_iff_starSpanning (m : Nat) (hm : 2 ≤ m) (X : Mat (2
   | smul c _ ihA => exact StarSpanningLattice.smul c ihA
   | bracket _ _ ihA ihB => exact StarSpanningLattice.bracket ihA ihB
 
+end EvenClifford01a
