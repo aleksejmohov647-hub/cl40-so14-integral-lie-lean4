@@ -1742,4 +1742,54 @@ theorem inGeneratedLattice_iff_starSpanning (m : Nat) (hm : 2 ≤ m) (X : Mat (2
   | smul c _ ihA => exact StarSpanningLattice.smul c ihA
   | bracket _ _ ihA ihB => exact StarSpanningLattice.bracket ihA ihB
 
-end EvenClifford01a
+namespace CliffordOddStep08
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
+  CliffordOddStep04 CliffordOddStep05 CliffordOddStep06 CliffordOddStep07
+
+theorem elemDiagDiff_self {m : Nat} (s r c : Fin m) :
+    elemDiagDiff s s r c = 0 := by
+  dsimp only [elemDiagDiff]
+  omega
+
+/-- For `ε = -1`, every traceless diagonal block `X(0, e_s e_sᵀ - e_t e_tᵀ)`
+    lies in `InDyadicLie` via `[F(s, t), S(s, t)] = 2 (e_s e_sᵀ - e_t e_tᵀ)`. -/
+theorem lower_elemDiagDiff_mem {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie (-1) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie (-1) gen (lowerBlock (elemD (-1) v w)))
+    (s t : Fin m) :
+    InDyadicLie (-1) gen (lowerBlock (elemDiagDiff s t)) := by
+  by_cases hst : s = t
+  · subst hst
+    have hz : lowerBlock (elemDiagDiff s s) = blockZero m := by
+      dsimp only [lowerBlock, blockZero]
+      congr 1
+      funext r c
+      exact elemDiagDiff_self s r c
+    rw [hz]
+    exact InDyadicLie.zero
+  · apply InDyadicLie.half
+    have hsym : lowerBlock (elemSym s t) = lowerBlock (elemD (-1) s t) := by
+      dsimp only [lowerBlock]
+      congr 1
+      funext r c
+      exact (elemD_neg_one_eq_elemSym s t r c).symm
+    have hcomm :
+        blockComm (-1) (upperBlock (CliffordOdd.elemSkew s t)) (lowerBlock (elemD (-1) s t)) =
+        blockScale 2 (lowerBlock (elemDiagDiff s t)) := by
+      rw [← hsym, blockComm_upper_lower]
+      dsimp only [lowerBlock, blockScale]
+      congr 1
+      · funext r c
+        simp [matScale, matZero]
+      · funext r c
+        dsimp only [matScale]
+        exact comm_elemSkew_elemSym hst r c
+    rw [← hcomm]
+    exact InDyadicLie.comm
+      (upper_elemSkew_mem hskew s t)
+      (lower_elemD_all (Or.inr rfl) hskew hvw hseed hst)
+
+end CliffordOddStep08
+
