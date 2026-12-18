@@ -2218,3 +2218,79 @@ theorem diagDiffSum_mem {m : Nat} {gen : BlockHD m → Prop}
   exact InDyadicLie.smul _ (lower_elemDiagDiff_mem hskew hvw hseed ⟨s, hs⟩ ref)
 
 end CliffordOddStep14
+namespace CliffordOddStep15
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10
+
+/-- Toggle bit `j` of a word mask. -/
+def flipBit (j mask : Nat) : Nat :=
+  mask ^^^ (1 <<< j)
+
+theorem testBit_flipBit (j mask k : Nat) :
+    (flipBit j mask).testBit k =
+      if k = j then !mask.testBit k else mask.testBit k := by
+  dsimp only [flipBit]
+  rw [Nat.testBit_xor, Nat.testBit_one_shiftLeft]
+  by_cases h : k = j
+  · subst h
+    cases mask.testBit k <;> rfl
+  · have hne : j ≠ k := fun heq => h heq.symm
+    simp [h, hne]
+
+theorem flipBit_involutive (j mask : Nat) :
+    flipBit j (flipBit j mask) = mask := by
+  apply Nat.eq_of_testBit_eq
+  intro k
+  rw [testBit_flipBit, testBit_flipBit]
+  by_cases h : k = j <;> simp [h]
+
+theorem countBelow_flipBit_le {j mask : Nat} :
+    ∀ bound : Nat, bound ≤ j → countBelow (flipBit j mask) bound = countBelow mask bound
+  | 0, _ => rfl
+  | k + 1, hle => by
+      dsimp only [countBelow]
+      rw [countBelow_flipBit_le k (by omega), testBit_flipBit]
+      have hne : k ≠ j := by omega
+      simp [hne]
+
+theorem cliffordLeftSign_flipBit (j mask : Nat) :
+    cliffordLeftSign j (flipBit j mask) = cliffordLeftSign j mask := by
+  dsimp only [cliffordLeftSign]
+  rw [countBelow_flipBit_le j (Nat.le_refl j)]
+
+theorem countBelow_flipBit_gt {j mask : Nat} :
+    ∀ bound : Nat, j + 1 ≤ bound →
+      countBelow (flipBit j mask) bound + (if mask.testBit j then 1 else 0) =
+      countBelow mask bound + (if !mask.testBit j then 1 else 0)
+  | 0, hle => by omega
+  | k + 1, hle => by
+      dsimp only [countBelow]
+      by_cases hkj : k = j
+      · subst hkj
+        rw [countBelow_flipBit_le k (Nat.le_refl k), testBit_flipBit, ite_eq_left rfl]
+        cases mask.testBit k <;> omega
+      · have ih := countBelow_flipBit_gt (j := j) (mask := mask) k (by omega)
+        rw [testBit_flipBit, ite_eq_right hkj]
+        omega
+
+theorem cliffordRightSign_flipBit {n j mask : Nat} (hj : j + 1 ≤ n) :
+    cliffordRightSign n j (flipBit j mask) = cliffordRightSign n j mask := by
+  dsimp only [cliffordRightSign]
+  have h1 := countBelow_flipBit_gt (j := j) (mask := mask) n hj
+  have h2 := countBelow_flipBit_gt (j := j) (mask := mask) (j + 1) (Nat.le_refl (j + 1))
+  have hdiff :
+      countBelow (flipBit j mask) n - countBelow (flipBit j mask) (j + 1) =
+      countBelow mask n - countBelow mask (j + 1) := by
+    cases mask.testBit j <;> omega
+  rw [hdiff]
+
+end CliffordOddStep15
