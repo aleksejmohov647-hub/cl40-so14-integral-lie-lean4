@@ -3053,7 +3053,8 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
         have h := (lowerSymOffDiagSum_entries D hsym r c).1
         rw [hsum] at h
         dsimp only [matScale, matZero]
-        omega
+        simpa [matScale, matZero] using h
+
       have hD : Dsum = matScale 2 offDiag := by
         funext r c
         have h := (lowerSymOffDiagSum_entries D hsym r c).2
