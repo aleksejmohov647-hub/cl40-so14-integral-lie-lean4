@@ -1278,8 +1278,6 @@ theorem InDyadicLie.mono {m : Nat} {ε : Int} {gen₁ gen₂ : BlockHD m → Pro
   | comm _ _ ih1 ih2 => exact InDyadicLie.comm ih1 ih2
   | half _ ih => exact InDyadicLie.half ih
 
-end CliffordOddStep03
-
 namespace CliffordOddStep04
 open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
 
@@ -1366,5 +1364,6 @@ theorem upperSkewDoubleSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   rw [dite_eq_left hp, dite_eq_left hq]
   exact InDyadicLie.smul _ (upper_elemSkew_mem hgen ⟨p, hp⟩ ⟨q, hq⟩)
 
-end CliffordOdd.CliffordOddStep01.CliffordOddStep02
+end CliffordOddStep04
+
 
