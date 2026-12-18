@@ -2556,3 +2556,221 @@ theorem odd_complete_certificate {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1)
 #print axioms odd_complete_certificate
 
 end CliffordOddStep18
+namespace CliffordOddStep19
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOddStep16
+open CliffordOddStep18
+
+/-- Тождество знаков `oddEps` и `volumeEps` (формула (7)) на всех нечётных `n`. -/
+theorem oddEps_eq_volumeEps {n : Nat} (hodd : n % 2 = 1) :
+    oddEps n = volumeEps n := by
+  by_cases h3 : n % 4 = 3
+  · rw [(oddEps_eq_one_iff_mod4_three hodd).mpr h3, volumeEps_mod4_three n h3]
+  · have h1 : n % 4 = 1 := by omega
+    rw [(oddEps_eq_neg_one_iff_mod4_one hodd).mpr h1, volumeEps_mod4_one n h1]
+
+private theorem xor_allOnes_eq_sub :
+    ∀ (k mask : Nat), mask < 2 ^ k → (2 ^ k - 1) ^^^ mask = (2 ^ k - 1) - mask
+  | 0, mask, hlt => by
+      have hm : mask = 0 := by omega
+      subst hm
+      rfl
+  | k + 1, mask, hlt => by
+      have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by
+        rw [Nat.pow_succ, Nat.mul_comm]
+      have hdiv_lt : mask / 2 < 2 ^ k := by omega
+      have ih := xor_allOnes_eq_sub k (mask / 2) hdiv_lt
+      have htop_div : (2 ^ (k + 1) - 1) / 2 = 2 ^ k - 1 := by omega
+      have htop_mod : (2 ^ (k + 1) - 1) % 2 = 1 := by omega
+      apply Nat.eq_of_testBit_eq
+      intro b
+      cases b with
+      | zero =>
+          rw [Nat.testBit_xor, Nat.testBit_zero, Nat.testBit_zero, Nat.testBit_zero, htop_mod]
+          have hmod : mask % 2 = 0 ∨ mask % 2 = 1 := by omega
+          rcases hmod with h0 | h1
+          · have hsub0 : (2 ^ (k + 1) - 1 - mask) % 2 = 1 := by omega
+            simp [h0, hsub0]
+          · have hsub1 : (2 ^ (k + 1) - 1 - mask) % 2 = 0 := by omega
+            simp [h1, hsub1]
+      | succ b =>
+          rw [Nat.testBit_xor, Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ, htop_div]
+          have hsub_div : (2 ^ (k + 1) - 1 - mask) / 2 = (2 ^ k - 1) - mask / 2 := by omega
+          rw [hsub_div]
+          have hb := congrArg (fun z => z.testBit b) ih
+          rw [Nat.testBit_xor] at hb
+          exact hb
+
+/-- Совпадение арифметического и побитового `compMask` на диапазоне `mask < 2 ^ n`. -/
+theorem compMask_eq_bit {n mask : Nat} (h : mask < 2 ^ n) :
+    CliffordOdd.compMask n mask = CliffordOddStep16.compMask n mask := by
+  dsimp only [CliffordOdd.compMask, CliffordOddStep16.compMask]
+  exact (xor_allOnes_eq_sub n mask h).symm
+
+/-- Допустимый блок централизатора `J` (с условием бесследовости `D` при `ε = -1`). -/
+def IsAdmissibleBlock {m : Nat} (ε : Int) (x : BlockHD m) : Prop :=
+  IsSkew x.H ∧ IsEpsSym ε x.D ∧ (ε = -1 → matTrace x.D = 0)
+
+/-- След блока `D` равен нулю для обоих знаков `ε ∈ {1, -1}`. -/
+theorem IsAdmissibleBlock.trace_D_zero {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    {x : BlockHD m} (hx : IsAdmissibleBlock ε x) : matTrace x.D = 0 := by
+  rcases hε with rfl | rfl
+  · apply matTrace_isSkew
+    intro r c
+    have hd := hx.2.1 r c
+    simpa [Int.one_mul] using hd
+  · exact hx.2.2 rfl
+
+private theorem sumFin_add19 :
+    ∀ (k : Nat) (f g : Nat → Int),
+      sumFin k (fun i => f i + g i) = sumFin k f + sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by
+      dsimp only [sumFin]
+      rw [sumFin_add19 k f g]
+      omega
+
+private theorem sumFin_sub19 :
+    ∀ (k : Nat) (f g : Nat → Int),
+      sumFin k (fun i => f i - g i) = sumFin k f - sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by
+      dsimp only [sumFin]
+      rw [sumFin_sub19 k f g]
+      omega
+
+private theorem sumFin_mul19 (s : Int) :
+    ∀ (k : Nat) (f : Nat → Int),
+      sumFin k (fun i => s * f i) = s * sumFin k f
+  | 0, _ => by simp [sumFin]
+  | k + 1, f => by
+      dsimp only [sumFin]
+      rw [sumFin_mul19 s k f, Int.mul_add]
+
+private theorem sumFin_zero19 :
+    ∀ k : Nat, sumFin k (fun _ => (0 : Int)) = 0
+  | 0 => rfl
+  | k + 1 => by
+      dsimp only [sumFin]
+      rw [sumFin_zero19 k]
+      omega
+
+private theorem matTrace_add19 {m : Nat} (A B : Mat m) :
+    matTrace (matAdd A B) = matTrace A + matTrace B := by
+  unfold matTrace matAdd
+  rw [← sumFin_add19]
+  congr 1
+  funext k
+  by_cases hk : k < m <;> simp [hk]
+
+private theorem matTrace_sub19 {m : Nat} (A B : Mat m) :
+    matTrace (matSub A B) = matTrace A - matTrace B := by
+  unfold matTrace matSub
+  rw [← sumFin_sub19]
+  congr 1
+  funext k
+  by_cases hk : k < m <;> simp [hk]
+
+private theorem matTrace_scale19 {m : Nat} (s : Int) (A : Mat m) :
+    matTrace (matScale s A) = s * matTrace A := by
+  unfold matTrace matScale
+  rw [← sumFin_mul19 s]
+  congr 1
+  funext k
+  by_cases hk : k < m <;> simp [hk]
+
+/-- Корректность замыкания `InDyadicLie`: если все порождающие из `gen` допустимы,
+    то каждый элемент `InDyadicLie ε gen` удовлетворяет `IsAdmissibleBlock ε`. -/
+theorem inDyadicLie_sound {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    {gen : BlockHD m → Prop}
+    (hgen : ∀ x, gen x → IsAdmissibleBlock ε x)
+    {x : BlockHD m} (hx : InDyadicLie ε gen x) :
+    IsAdmissibleBlock ε x := by
+  induction hx with
+  | ofGen h => exact hgen _ h
+  | zero =>
+      refine ⟨?_, ?_, ?_⟩
+      · intro r c; simp [blockZero, matZero]
+      · intro r c; simp [blockZero, matZero]
+      · intro _
+        unfold matTrace blockZero matZero
+        dsimp only
+        have hfun : (fun k => if _ : k < m then (0 : Int) else 0) = (fun _ => (0 : Int)) := by
+          funext k
+          by_cases hk : k < m <;> simp [hk]
+        rw [hfun, sumFin_zero19]
+  | @add a b _ _ ih1 ih2 =>
+      rcases ih1 with ⟨hH1, hD1, htr1⟩
+      rcases ih2 with ⟨hH2, hD2, htr2⟩
+      refine ⟨?_, ?_, ?_⟩
+      · intro r c
+        dsimp only [blockAdd, matAdd]
+        rw [hH1 r c, hH2 r c]
+        omega
+      · intro r c
+        dsimp only [blockAdd, matAdd]
+        rw [hD1 r c, hD2 r c, Int.mul_add]
+        omega
+      · intro hneg
+        dsimp only [blockAdd]
+        rw [matTrace_add19, htr1 hneg, htr2 hneg]
+        omega
+  | @sub a b _ _ ih1 ih2 =>
+      rcases ih1 with ⟨hH1, hD1, htr1⟩
+      rcases ih2 with ⟨hH2, hD2, htr2⟩
+      refine ⟨?_, ?_, ?_⟩
+      · intro r c
+        dsimp only [blockSub, matSub]
+        rw [hH1 r c, hH2 r c]
+        omega
+      · intro r c
+        dsimp only [blockSub, matSub]
+        rw [hD1 r c, hD2 r c, Int.mul_sub]
+        omega
+      · intro hneg
+        dsimp only [blockSub]
+        rw [matTrace_sub19, htr1 hneg, htr2 hneg]
+        omega
+  | @smul s a _ ih =>
+      rcases ih with ⟨hH, hD, htr⟩
+      refine ⟨?_, ?_, ?_⟩
+      · intro r c
+        dsimp only [blockScale, matScale]
+        rw [hH r c, Int.mul_neg]
+      · intro r c
+        dsimp only [blockScale, matScale]
+        rw [hD r c, Int.mul_neg, ← Int.mul_assoc, Int.mul_comm s ε, Int.mul_assoc]
+      · intro hneg
+        dsimp only [blockScale]
+        rw [matTrace_scale19, htr hneg, Int.mul_zero]
+  | @comm a b _ _ ih1 ih2 =>
+      rcases ih1 with ⟨hH1, hD1, _⟩
+      rcases ih2 with ⟨hH2, hD2, _⟩
+      rcases blockComm_preserves_sym hε hH1 hD1 hH2 hD2 with ⟨hHc, hDc⟩
+      refine ⟨hHc, hDc, ?_⟩
+      intro hneg
+      subst hneg
+      exact blockComm_trace_D_zero a b
+  | @half a _ ih =>
+      rcases ih with ⟨hH, hD, htr⟩
+      refine ⟨?_, ?_, ?_⟩
+      · intro r c
+        have h := hH r c
+        dsimp only [blockScale, matScale] at h
+        omega
+      · intro r c
+        have h := hD r c
+        dsimp only [blockScale, matScale] at h
+        rcases hε with rfl | rfl <;> omega
+      · intro hneg
+        have t := htr hneg
+        dsimp only [blockScale] at t
+        rw [matTrace_scale19] at t
+        omega
+
+#print axioms inDyadicLie_sound
+
+end CliffordOddStep19
