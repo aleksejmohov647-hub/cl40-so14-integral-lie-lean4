@@ -1898,6 +1898,62 @@ theorem cliffordRightSign_sq (n j mask : Nat) :
 def isRetainedWord (n mask : Nat) : Bool :=
   decide (0 < mask) && decide (mask < 2 ^ n - 1)
 
-end CliffordOddStep10
+namespace CliffordOddStep11
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
+  CliffordOddStep04 CliffordOddStep05 CliffordOddStep06 CliffordOddStep07
+  CliffordOddStep08 CliffordOddStep09 CliffordOddStep10
+
+/-- Words spanning the base subspace `V` (`∅ ≠ I ⊆ {0, …, n - 2}`). -/
+def isBaseVWord (n mask : Nat) : Bool :=
+  decide (0 < mask) && decide (mask < 2 ^ (n - 1))
+
+theorem baseV_is_retained {n mask : Nat} (hn : 2 ≤ n)
+    (h : isBaseVWord n mask = true) : isRetainedWord n mask = true := by
+  simp only [isBaseVWord, isRetainedWord, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  have hpow : 2 ^ (n - 1) ≤ 2 ^ n - 1 := by
+    have h1 : 2 ^ n = 2 ^ (n - 1) * 2 := by
+      cases n with
+      | zero => omega
+      | succ k => rfl
+    have h2 : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
+    omega
+  exact ⟨h.1, by omega⟩
+
+/-- Seed triple `u = {0}`, `v = {0, …, n - 2} \ {0}`, `w = {0, …, n - 2}` inside `V`:
+    already distinct for every `n ≥ 3`. -/
+def seedW (n : Nat) : Nat := 2 ^ (n - 1) - 1
+def seedU : Nat := 1
+def seedV (n : Nat) : Nat := seedW n - 1
+
+theorem seedV_ne_seedW {n : Nat} (hn : 3 ≤ n) : seedV n ≠ seedW n := by
+  have h4 : 4 ≤ 2 ^ (n - 1) := by
+    have hsub : 2 ≤ n - 1 := by omega
+    calc
+      4 = 2 ^ 2 := rfl
+      _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) hsub
+  dsimp only [seedV, seedW]
+  omega
+
+/-- Combined generation and dimension summary for odd `n ≥ 3`. -/
+theorem odd_full_generation_summary {n : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1)
+    {gen : BlockHD (pairCount n) → Prop}
+    (hskew : ∀ a b : Fin (pairCount n), a.val < b.val →
+      InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin (pairCount n)} (hvw : v ≠ w)
+    (hseed : InDyadicLie ε gen (lowerBlock (elemD ε v w))) :
+    (∀ H : Mat (pairCount n), (∀ r c, H c r = -H r c) →
+      InDyadicLie ε gen (upperBlock H)) ∧
+    (∀ p q : Fin (pairCount n), p ≠ q →
+      InDyadicLie ε gen (lowerBlock (elemD ε p q))) ∧
+    (ε = 1 →
+      skewParamCount (pairCount n) + skewParamCount (pairCount n) =
+        pairCount n * (pairCount n - 1)) :=
+  ⟨fun H hH => upperBlock_mem_of_isSkew hskew H hH,
+   fun _ _ hpq => lower_elemD_all hε hskew hvw hseed hpq,
+   fun _ => dim_eps_one_eq (pairCount n)⟩
+
+end CliffordOddStep11
+
 
 
