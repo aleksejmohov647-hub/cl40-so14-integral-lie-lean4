@@ -1278,94 +1278,7 @@ theorem InDyadicLie.mono {m : Nat} {ε : Int} {gen₁ gen₂ : BlockHD m → Pro
   | comm _ _ ih1 ih2 => exact InDyadicLie.comm ih1 ih2
   | half _ ih => exact InDyadicLie.half ih
 
-namespace CliffordOddStep04
-open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
-
-/-- Finite sum of `BlockHD m` elements over `0, ..., k - 1`. -/
-def blockSum {m : Nat} : Nat → (Nat → BlockHD m) → BlockHD m
-  | 0, _ => blockZero m
-  | k + 1, f => blockAdd (blockSum k f) (f k)
-
-theorem blockSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop} :
-    ∀ (k : Nat) (f : Nat → BlockHD m),
-      (∀ i, i < k → InDyadicLie ε gen (f i)) →
-      InDyadicLie ε gen (blockSum k f)
-  | 0, _, _ => InDyadicLie.zero
-  | k + 1, f, hf =>
-      InDyadicLie.add
-        (blockSum_mem k f (fun i hi => hf i (by omega)))
-        (hf k (by omega))
-
-theorem blockSum_H {m : Nat} (r c : Fin m) :
-    ∀ (k : Nat) (f : Nat → BlockHD m),
-      (blockSum k f).H r c = sumFin k (fun i => (f i).H r c)
-  | 0, _ => rfl
-  | k + 1, f => by
-      dsimp only [blockSum, blockAdd, matAdd, sumFin]
-      rw [blockSum_H r c k f]
-
-theorem blockSum_D {m : Nat} (r c : Fin m) :
-    ∀ (k : Nat) (f : Nat → BlockHD m),
-      (blockSum k f).D r c = sumFin k (fun i => (f i).D r c)
-  | 0, _ => rfl
-  | k + 1, f => by
-      dsimp only [blockSum, blockAdd, matAdd, sumFin]
-      rw [blockSum_D r c k f]
-
-/-- Every elementary skew rotation `X(elemSkew p q, 0)` lies in `InDyadicLie`
-    whenever the strict upper-triangular ones (`p.val < q.val`) do. -/
-theorem upper_elemSkew_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
-    (hgen : ∀ p q : Fin m, p.val < q.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew p q)))
-    (p q : Fin m) :
-    InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew p q)) := by
-  by_cases hlt : p.val < q.val
-  · exact hgen p q hlt
-  · by_cases heq : p = q
-    · subst heq
-      have hz : upperBlock (CliffordOdd.elemSkew p p) = blockZero m := by
-        dsimp only [upperBlock, blockZero]
-        congr 1
-        funext r c
-        exact elemSkew_self p r c
-      rw [hz]
-      exact InDyadicLie.zero
-    · have hgt : q.val < p.val := by
-        have hne : p.val ≠ q.val := fun h => heq (Fin.ext h)
-        omega
-      have hneg :
-          upperBlock (CliffordOdd.elemSkew p q) =
-          blockScale (-1) (upperBlock (CliffordOdd.elemSkew q p)) := by
-        dsimp only [upperBlock, blockScale]
-        congr 1
-        · funext r c
-          dsimp only [matScale]
-          rw [elemSkew_swap q p r c, Int.neg_one_mul]
-        · funext r c
-          dsimp only [matScale, matZero]
-          rfl
-      rw [hneg]
-      exact InDyadicLie.neg (hgen q p hgt)
-
-/-- Explicit double sum reproducing `2 • X(H, 0)` from elementary rotations `X(elemSkew p q, 0)`. -/
-def upperSkewDoubleSum {m : Nat} (H : Mat m) : BlockHD m :=
-  blockSum m (fun p =>
-    blockSum m (fun q =>
-      if hp : p < m then
-        if hq : q < m then
-          blockScale (H ⟨p, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩))
-        else blockZero m
-      else blockZero m))
-
-theorem upperSkewDoubleSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
-    (hgen : ∀ p q : Fin m, p.val < q.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew p q)))
-    (H : Mat m) :
-    InDyadicLie ε gen (upperSkewDoubleSum H) := by
-  apply blockSum_mem
-  intro p hp
-  apply blockSum_mem
-  intro q hq
-  simp only [dif_pos hp, dif_pos hq]
-  exact InDyadicLie.smul _ (upper_elemSkew_mem hgen ⟨p, hp⟩ ⟨q, hq⟩)
+end CliffordOddStep03
 
 namespace CliffordOddStep04
 open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
@@ -1425,8 +1338,10 @@ theorem upper_elemSkew_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
           upperBlock (CliffordOdd.elemSkew p q) =
           blockScale (-1) (upperBlock (CliffordOdd.elemSkew q p)) := by
         dsimp only [upperBlock, blockScale]
-        congr 1 <;> funext r c <;>
-          simp [matScale, matZero, elemSkew_swap, Int.neg_one_mul]
+        congr 1
+        funext r c
+        dsimp only [matScale]
+        rw [elemSkew_swap q p r c, Int.neg_one_mul]
       rw [hneg]
       exact InDyadicLie.neg (hgen q p hgt)
 
@@ -1452,5 +1367,4 @@ theorem upperSkewDoubleSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   exact InDyadicLie.smul _ (upper_elemSkew_mem hgen ⟨p, hp⟩ ⟨q, hq⟩)
 
 end CliffordOddStep04
-
-
+end CliffordOdd
