@@ -853,22 +853,24 @@ private theorem matMul_sub_right {m : Nat} (A B C : Mat m) (r c : Fin m) :
   exact Int.mul_sub _ _ _
 
 /-- Bracket preservation for `H + D` when `ε = 1` (`n ≡ 3 mod 4`). -/
+/-- Bracket preservation for `H + D` when `ε = 1` (`n ≡ 3 mod 4`). -/
 theorem phiPlus_comm {m : Nat} (x y : BlockHD m) (r c : Fin m) :
     phiPlus (blockComm 1 x y) r c = matComm (phiPlus x) (phiPlus y) r c := by
-  unfold phiPlus blockComm matComm matScale
-  dsimp only
-  simp only [Int.one_mul, matMul_add_left, matMul_add_right]
-  unfold matAdd matSub
+  simp only [phiPlus, blockComm, matComm, matScale, Int.one_mul]
+  rw [matMul_add_left, matMul_add_right, matMul_add_right,
+      matMul_add_left, matMul_add_right, matMul_add_right]
+  simp only [matAdd, matSub]
   omega
 
 /-- Bracket preservation for `H - D` when `ε = 1` (`n ≡ 3 mod 4`). -/
 theorem phiMinus_comm {m : Nat} (x y : BlockHD m) (r c : Fin m) :
     phiMinus (blockComm 1 x y) r c = matComm (phiMinus x) (phiMinus y) r c := by
-  unfold phiMinus blockComm matComm matScale
-  dsimp only
-  simp only [Int.one_mul, matMul_sub_left, matMul_sub_right]
-  unfold matAdd matSub
+  simp only [phiMinus, blockComm, matComm, matScale, Int.one_mul]
+  rw [matMul_sub_left, matMul_sub_right, matMul_sub_right,
+      matMul_sub_left, matMul_sub_right, matMul_sub_right]
+  simp only [matAdd, matSub]
   omega
+
 
 /-- Injectivity of `X(H, D) ↦ (H + D, H - D)` over `Int`. -/
 theorem phi_injective {m : Nat} (x y : BlockHD m)
