@@ -1202,4 +1202,76 @@ theorem elemD_neg_one_eq_elemSym {m : Nat} (p q r c : Fin m) :
     by_cases hrq : r = q <;> by_cases hcp : c = p <;>
     simp [hrp, hcq, hrq, hcp]
 
-end CliffordOddStep02
+namespace CliffordOddStep03
+open CliffordOdd CliffordOddStep01
+
+/-- Scalar multiplication on block pairs `X(H, D)`. -/
+def blockScale {m : Nat} (k : Int) (x : BlockHD m) : BlockHD m :=
+  ⟨matScale k x.H, matScale k x.D⟩
+
+/-- Zero block pair `X(0, 0)`. -/
+def blockZero (m : Nat) : BlockHD m :=
+  ⟨matZero m, matZero m⟩
+
+/-- Subtraction on block pairs `X(H, D)`. -/
+def blockSub {m : Nat} (x y : BlockHD m) : BlockHD m :=
+  ⟨matSub x.H y.H, matSub x.D y.D⟩
+
+/-- Real-like Lie closure of `gen` inside `BlockHD m`: closed under generators,
+    zero, addition, subtraction, integer scaling, `blockComm ε`, and division by `2`. -/
+inductive InDyadicLie {m : Nat} (ε : Int) (gen : BlockHD m → Prop) : BlockHD m → Prop where
+  | ofGen {x : BlockHD m} : gen x → InDyadicLie ε gen x
+  | zero : InDyadicLie ε gen (blockZero m)
+  | add {x y : BlockHD m} :
+      InDyadicLie ε gen x → InDyadicLie ε gen y → InDyadicLie ε gen (blockAdd x y)
+  | sub {x y : BlockHD m} :
+      InDyadicLie ε gen x → InDyadicLie ε gen y → InDyadicLie ε gen (blockSub x y)
+  | smul (k : Int) {x : BlockHD m} :
+      InDyadicLie ε gen x → InDyadicLie ε gen (blockScale k x)
+  | comm {x y : BlockHD m} :
+      InDyadicLie ε gen x → InDyadicLie ε gen y → InDyadicLie ε gen (blockComm ε x y)
+  | half {x : BlockHD m} :
+      InDyadicLie ε gen (blockScale 2 x) → InDyadicLie ε gen x
+
+/-- Negation is derived from integer scaling by `-1`. -/
+theorem InDyadicLie.neg {m : Nat} {ε : Int} {gen : BlockHD m → Prop} {x : BlockHD m}
+    (hx : InDyadicLie ε gen x) : InDyadicLie ε gen (blockScale (-1) x) :=
+  InDyadicLie.smul (-1) hx
+
+/-- Division by any power `2 ^ k` stays inside `InDyadicLie`. -/
+theorem InDyadicLie.divPowTwo {m : Nat} {ε : Int} {gen : BlockHD m → Prop} :
+    ∀ (k : Nat) {x : BlockHD m},
+      InDyadicLie ε gen (blockScale (2 ^ k) x) → InDyadicLie ε gen x
+  | 0, x, hx => by
+      have h1 : blockScale (2 ^ 0) x = x := by
+        cases x
+        dsimp [blockScale, matScale]
+        congr 1 <;> funext r c <;> simp
+      rw [h1] at hx
+      exact hx
+  | k + 1, x, hx => by
+      apply InDyadicLie.divPowTwo k
+      apply InDyadicLie.half
+      have hassoc : blockScale 2 (blockScale (2 ^ k) x) = blockScale (2 ^ (k + 1)) x := by
+        cases x
+        dsimp [blockScale, matScale]
+        congr 1 <;> funext r c <;>
+          simp only [Nat.pow_succ, ← Int.mul_assoc, Int.mul_comm (2 : Int) (2 ^ k)]
+      rw [hassoc]
+      exact hx
+
+/-- Monotonicity of `InDyadicLie` with respect to the generating set. -/
+theorem InDyadicLie.mono {m : Nat} {ε : Int} {gen₁ gen₂ : BlockHD m → Prop}
+    (hsub : ∀ x, gen₁ x → gen₂ x) {x : BlockHD m}
+    (hx : InDyadicLie ε gen₁ x) : InDyadicLie ε gen₂ x := by
+  induction hx with
+  | ofGen h => exact InDyadicLie.ofGen (hsub _ h)
+  | zero => exact InDyadicLie.zero
+  | add _ _ ih1 ih2 => exact InDyadicLie.add ih1 ih2
+  | sub _ _ ih1 ih2 => exact InDyadicLie.sub ih1 ih2
+  | smul k _ ih => exact InDyadicLie.smul k ih
+  | comm _ _ ih1 ih2 => exact InDyadicLie.comm ih1 ih2
+  | half _ ih => exact InDyadicLie.half ih
+
+end CliffordOddStep03
+
