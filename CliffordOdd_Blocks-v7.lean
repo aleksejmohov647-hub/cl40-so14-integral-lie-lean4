@@ -1787,4 +1787,67 @@ theorem lower_elemDiagDiff_mem {m : Nat} {gen : BlockHD m → Prop}
       (upper_elemSkew_mem hskew s t)
       (lower_elemD_all (Or.inr rfl) hskew hvw hseed hst)
 
-end CliffordOddStep08
+namespace CliffordOddStep09
+open CliffordOdd
+
+/-- Number of free parameters in an `m × m` skew-symmetric matrix: `m * (m - 1) / 2`. -/
+def skewParamCount (m : Nat) : Nat :=
+  m * (m - 1) / 2
+
+/-- Number of free parameters in an `m × m` symmetric matrix: `m * (m + 1) / 2`. -/
+def symParamCount (m : Nat) : Nat :=
+  m * (m + 1) / 2
+
+theorem even_mul_succ : ∀ k : Nat, 2 ∣ k * (k + 1)
+  | 0 => ⟨0, rfl⟩
+  | k + 1 => by
+      rcases even_mul_succ k with ⟨t, ht⟩
+      refine ⟨t + (k + 1), ?_⟩
+      have h1 : (k + 1) * (k + 1 + 1) = k * (k + 1) + 2 * (k + 1) := by
+        calc
+          (k + 1) * ((k + 1) + 1)
+              = (k + 1) * (k + 1) + (k + 1) * 1 := Nat.mul_add (k + 1) (k + 1) 1
+          _ = (k * (k + 1) + 1 * (k + 1)) + (k + 1) := by
+                rw [Nat.add_mul k 1 (k + 1), Nat.mul_one]
+          _ = k * (k + 1) + 2 * (k + 1) := by
+                rw [Nat.one_mul]
+                omega
+      rw [h1, ht]
+      omega
+
+theorem even_mul_pred (m : Nat) : 2 ∣ m * (m - 1) := by
+  cases m with
+  | zero => exact ⟨0, rfl⟩
+  | succ k =>
+      rw [Nat.add_sub_cancel, Nat.mul_comm]
+      exact even_mul_succ k
+
+/-- Total dimension for `ε = 1` (`so(m) ⊕ so(m)`): `skew + skew = m * (m - 1)`. -/
+theorem dim_eps_one_eq (m : Nat) :
+    skewParamCount m + skewParamCount m = m * (m - 1) := by
+  rcases even_mul_pred m with ⟨t, ht⟩
+  dsimp only [skewParamCount]
+  rw [ht]
+  omega
+
+/-- Total dimension for `ε = -1` (`su(m)`, `m ≥ 1`): `skew + (sym - 1) = m * m - 1`. -/
+theorem dim_eps_neg_one_eq {m : Nat} (hm : 1 ≤ m) :
+    skewParamCount m + (symParamCount m - 1) = m * m - 1 := by
+  rcases even_mul_pred m with ⟨a, ha⟩
+  rcases even_mul_succ m with ⟨b, hb⟩
+  have hsum : m * (m - 1) + m * (m + 1) = 2 * (m * m) := by
+    cases m with
+    | zero => omega
+    | succ k =>
+        simp only [Nat.add_sub_cancel, Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]
+        omega
+  have hab : a + b = m * m := by omega
+  have hbpos : 1 ≤ b := by
+    have h2 : 2 ≤ m * (m + 1) := Nat.mul_le_mul hm (Nat.succ_le_succ hm)
+    omega
+  dsimp only [skewParamCount, symParamCount]
+  rw [ha, hb]
+  omega
+
+end CliffordOddStep09
+
