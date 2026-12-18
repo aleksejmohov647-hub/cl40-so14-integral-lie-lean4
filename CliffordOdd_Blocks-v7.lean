@@ -1085,4 +1085,45 @@ theorem comm_elemSkew_elemSym {m : Nat} {s t : Fin m} (hst : s ≠ t) (r c : Fin
   by_cases hrs : r = s <;> by_cases hrt : r = t <;>
     by_cases hcs : c = s <;> by_cases hct : c = t <;> simp_all
 
-end CliffordOdd
+namespace CliffordOddStep01
+open CliffordOdd
+
+/-- Pure upper-diagonal block `X(H, 0)`. -/
+def upperBlock {m : Nat} (H : Mat m) : BlockHD m :=
+  { H := H, D := matZero m }
+
+/-- Pure off-diagonal block `X(0, D)`. -/
+def lowerBlock {m : Nat} (D : Mat m) : BlockHD m :=
+  { H := matZero m, D := D }
+
+theorem matComm_zero_left {m : Nat} (B : Mat m) (r c : Fin m) :
+    matComm (matZero m) B r c = 0 := by
+  simp [matComm, matSub, CliffordOdd.matMul_zero_left, CliffordOdd.matMul_zero_right]
+
+theorem matComm_zero_right {m : Nat} (A : Mat m) (r c : Fin m) :
+    matComm A (matZero m) r c = 0 := by
+  simp [matComm, matSub, CliffordOdd.matMul_zero_left, CliffordOdd.matMul_zero_right]
+
+/-- `[X(H₁, 0), X(H₂, 0)] = X([H₁, H₂], 0)`. -/
+theorem blockComm_upper_upper {m : Nat} (ε : Int) (H₁ H₂ : Mat m) :
+    blockComm ε (upperBlock H₁) (upperBlock H₂) = upperBlock (matComm H₁ H₂) := by
+  dsimp [blockComm, upperBlock]
+  congr 1 <;> funext r c <;>
+    simp [matAdd, matScale, matZero, matComm_zero_left, matComm_zero_right]
+
+/-- `[X(H₁, 0), X(0, D₂)] = X(0, [H₁, D₂])`. -/
+theorem blockComm_upper_lower {m : Nat} (ε : Int) (H₁ D₂ : Mat m) :
+    blockComm ε (upperBlock H₁) (lowerBlock D₂) = lowerBlock (matComm H₁ D₂) := by
+  dsimp [blockComm, upperBlock, lowerBlock]
+  congr 1 <;> funext r c <;>
+    simp [matAdd, matScale, matZero, matComm_zero_left, matComm_zero_right]
+
+/-- `[X(0, D₁), X(0, D₂)] = X(ε [D₁, D₂], 0)`. -/
+theorem blockComm_lower_lower {m : Nat} (ε : Int) (D₁ D₂ : Mat m) :
+    blockComm ε (lowerBlock D₁) (lowerBlock D₂) = upperBlock (matScale ε (matComm D₁ D₂)) := by
+  dsimp [blockComm, upperBlock, lowerBlock]
+  congr 1 <;> funext r c <;>
+    simp [matAdd, matScale, matZero, matComm_zero_left, matComm_zero_right]
+
+end CliffordOddStep01
+
