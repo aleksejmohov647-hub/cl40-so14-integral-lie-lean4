@@ -1125,5 +1125,75 @@ theorem blockComm_lower_lower {m : Nat} (ε : Int) (D₁ D₂ : Mat m) :
   congr 1 <;> funext r c <;>
     simp [matAdd, matScale, matZero, matComm_zero_left, matComm_zero_right]
 
-end CliffordOddStep01
+namespace CliffordOddStep02
+open CliffordOdd
+
+/-- Matrix unit `E_{p,q}` with `1` at `(p, q)` and `0` elsewhere. -/
+def elemUnit {m : Nat} (p q : Fin m) : Mat m :=
+  fun r c => if r = p && c = q then 1 else 0
+
+/-- Elementary off-diagonal block `E_{p,q} - ε E_{q,p}`. -/
+def elemD {m : Nat} (ε : Int) (p q : Fin m) : Mat m :=
+  fun r c => elemUnit p q r c - ε * elemUnit q p r c
+
+theorem eps_sq_eq_one_of_unit {ε : Int} (hε : ε = 1 ∨ ε = -1) : ε * ε = 1 := by
+  rcases hε with rfl | rfl <;> rfl
+
+theorem elemUnit_transpose {m : Nat} (p q r c : Fin m) :
+    elemUnit p q c r = elemUnit q p r c := by
+  simp [elemUnit, Bool.and_comm]
+
+theorem elemSkew_eq_units {m : Nat} (p q r c : Fin m) :
+    CliffordOdd.elemSkew p q r c = elemUnit p q r c - elemUnit q p r c := by
+  by_cases h1 : r = p ∧ c = q <;> by_cases h2 : r = q ∧ c = p <;>
+    simp [CliffordOdd.elemSkew, elemUnit, h1, h2] <;> omega
+
+theorem elemSkew_isSkew_pred {m : Nat} (p q : Fin m) :
+    IsSkew (CliffordOdd.elemSkew p q) := by
+  intro r c
+  simp only [elemSkew_eq_units, elemUnit_transpose]
+  omega
+
+theorem elemSkew_swap {m : Nat} (p q r c : Fin m) :
+    CliffordOdd.elemSkew q p r c = -CliffordOdd.elemSkew p q r c := by
+  simp only [elemSkew_eq_units]
+  omega
+
+theorem elemSkew_self {m : Nat} (p r c : Fin m) :
+    CliffordOdd.elemSkew p p r c = 0 := by
+  simp [elemSkew_eq_units]
+
+private theorem eps_flip_id {ε : Int} (hε : ε * ε = 1) (a b : Int) :
+    b - ε * a = -(ε * (a - ε * b)) := by
+  have h : ε * (a - ε * b) = ε * a - (ε * ε) * b := by
+    rw [Int.mul_sub, Int.mul_assoc]
+  rw [h, hε, Int.one_mul]
+  omega
+
+theorem elemD_isEpsSym {m : Nat} {ε : Int} (hε : ε * ε = 1) (p q : Fin m) :
+    IsEpsSym ε (elemD ε p q) := by
+  intro r c
+  simp only [elemD, elemUnit_transpose]
+  exact eps_flip_id hε (elemUnit p q r c) (elemUnit q p r c)
+
+theorem elemD_swap {m : Nat} {ε : Int} (hε : ε * ε = 1) (p q r c : Fin m) :
+    elemD ε q p r c = -(ε * elemD ε p q r c) := by
+  rw [← elemD_isEpsSym hε p q r c]
+  simp only [elemD, elemUnit_transpose]
+
+theorem elemD_self {m : Nat} (ε : Int) (p r c : Fin m) :
+    elemD ε p p r c = (1 - ε) * elemUnit p p r c := by
+  simp only [elemD, Int.sub_mul, Int.one_mul]
+
+theorem elemD_one_eq_elemSkew {m : Nat} (p q r c : Fin m) :
+    elemD 1 p q r c = CliffordOdd.elemSkew p q r c := by
+  simp [elemD, elemSkew_eq_units]
+
+theorem elemD_neg_one_eq_elemSym {m : Nat} (p q r c : Fin m) :
+    elemD (-1) p q r c = CliffordOdd.elemSym p q r c := by
+  by_cases h1 : r = p ∧ c = q <;> by_cases h2 : r = q ∧ c = p <;>
+    simp [elemD, CliffordOdd.elemSym, elemUnit, h1, h2] <;> omega
+
+end CliffordOddStep02
+
 
