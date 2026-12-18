@@ -1953,7 +1953,51 @@ theorem odd_full_generation_summary {n : Nat} {ε : Int}
    fun _ _ hpq => lower_elemD_all hε hskew hvw hseed hpq,
    fun _ => dim_eps_one_eq (pairCount n)⟩
 
-end CliffordOddStep11
+namespace CliffordOddStep12
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03
+  CliffordOddStep04 CliffordOddStep05 CliffordOddStep06 CliffordOddStep07
+  CliffordOddStep08 CliffordOddStep09 CliffordOddStep10
+
+/-- Complete generation and dimension summary covering both odd parity classes:
+    `ε = 1` (`so(m) ⊕ so(m)`) and `ε = -1` (`su(m)`, `1 ≤ m`). -/
+theorem odd_full_generation_summary_both {n : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1)
+    {gen : BlockHD (pairCount n) → Prop}
+    (hskew : ∀ a b : Fin (pairCount n), a.val < b.val →
+      InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin (pairCount n)} (hvw : v ≠ w)
+    (hseed : InDyadicLie ε gen (lowerBlock (elemD ε v w))) :
+    (∀ H : Mat (pairCount n), (∀ r c, H c r = -H r c) →
+      InDyadicLie ε gen (upperBlock H)) ∧
+    (∀ p q : Fin (pairCount n), p ≠ q →
+      InDyadicLie ε gen (lowerBlock (elemD ε p q))) ∧
+    (ε = 1 →
+      skewParamCount (pairCount n) + skewParamCount (pairCount n) =
+        pairCount n * (pairCount n - 1)) ∧
+    (ε = -1 →
+      (∀ s t : Fin (pairCount n),
+        InDyadicLie ε gen (lowerBlock (elemDiagDiff s t))) ∧
+      (1 ≤ pairCount n →
+        skewParamCount (pairCount n) + (symParamCount (pairCount n) - 1) =
+          pairCount n * pairCount n - 1)) :=
+  ⟨fun H hH => upperBlock_mem_of_isSkew hskew H hH,
+   fun _ _ hpq => lower_elemD_all hε hskew hvw hseed hpq,
+   fun _ => dim_eps_one_eq (pairCount n),
+   fun hneg => by
+     subst hneg
+     exact ⟨fun s t => lower_elemDiagDiff_mem hskew hvw hseed s t,
+            fun hm => dim_eps_neg_one_eq hm⟩⟩
+
+#print axioms odd_full_generation_summary_both
+
+end CliffordOddStep12
+
+end CliffordOddStep04
+end CliffordOddStep03
+end CliffordOddStep02
+end CliffordOddStep01
+end CliffordOdd
+
 
 
 
