@@ -3081,15 +3081,20 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
   have hdiag_mem : InDyadicLie (-1) gen (lowerBlock diagPart) := by
     rw [← hdiag_eq]
     exact diagDiffSum_mem hskew hvw hseed v D
-  have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
-    dsimp only [lowerBlock, blockAdd]
-    congr 1
-    · funext r c; simp [matAdd, matZero]
-    · funext r c
+  
+   have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
+    have hH : (matZero : Mat m) = matAdd matZero matZero := by
+      funext r c
+      simp [matAdd, matZero]
+    have hD : D = matAdd offDiag diagPart := by
+      funext r c
       dsimp only [matAdd, offDiag, diagPart]
       by_cases hrc : r = c
       · subst hrc; simp
       · simp [hrc]
+    dsimp only [lowerBlock, blockAdd]
+    rw [← hH, ← hD]
+ 
   rw [hsplit]
   exact InDyadicLie.add hoff_mem hdiag_mem
 
