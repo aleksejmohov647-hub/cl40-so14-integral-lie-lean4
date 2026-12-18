@@ -2069,32 +2069,6 @@ open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordO
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08
 open CliffordOddStep13
 
-private theorem sumFin_delta_local (k idx : Nat) (val : Int) :
-    sumFin k (fun p => if p = idx then val else 0) = if idx < k then val else 0 := by
-  induction k with
-  | zero =>
-      simp only [sumFin]
-      have h0 : ¬ (idx < 0) := by omega
-      rw [if_neg h0]
-  | succ k ih =>
-      simp only [sumFin]
-      rw [ih]
-      if h1 : k = idx then
-        subst h1
-        have hlt1 : ¬ (k < k) := by omega
-        have hlt2 : k < k + 1 := by omega
-        rw [if_neg hlt1, if_pos rfl, if_pos hlt2]
-        omega
-      else
-        if hlt : idx < k then
-          have hlt' : idx < k + 1 := by omega
-          rw [if_pos hlt, if_neg h1, if_pos hlt']
-          omega
-        else
-          have hlt' : ¬ (idx < k + 1) := by omega
-          rw [if_neg hlt, if_neg h1, if_neg hlt']
-          omega
-
 /-- For `ε = 1`, every skew-symmetric `D` lies in `InDyadicLie` as `X(0, D)`. -/
 theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
     (hskew : ∀ a b : Fin m, a.val < b.val →
@@ -2111,8 +2085,7 @@ theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
       dsimp only [blockScale, lowerBlock]
       congr 1
       · funext r c
-        have hproj : Hsum r c = (lowerSkewDoubleSum D).H r c :=
-          congrArg (fun x => x.H r c) hsum.symm
+        have hproj : Hsum r c = (lowerSkewDoubleSum D).H r c := by rw [hsum]
         rw [hproj]
         dsimp only [lowerSkewDoubleSum, matScale, matZero]
         rw [blockSum_H]
@@ -2128,7 +2101,7 @@ theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
           induction k with
           | zero => rfl
           | succ k ih =>
-              simp only [sumFin]
+              dsimp only [sumFin]
               rw [ih, blockSum_H]
               have hz2 : ∀ j,
                   sumFin j (fun q =>
@@ -2141,22 +2114,19 @@ theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
                 induction j with
                 | zero => rfl
                 | succ j ih2 =>
-                    simp only [sumFin]
+                    dsimp only [sumFin]
                     rw [ih2]
-                    if hk : k < m then
-                      if hj : j < m then
-                        simp [hk, hj, blockScale, lowerBlock, matScale, blockZero, matZero]
-                      else
-                        simp [hk, hj, blockZero, matZero]
-                    else
-                      simp [hk, blockZero, matZero]
+                    by_cases hk : k < m
+                    · by_cases hj : j < m
+                      · simp [hk, hj, blockScale, lowerBlock, matScale, matZero]
+                      · simp [hk, hj, blockZero, matZero]
+                    · simp [hk, blockZero, matZero]
               rw [hz2 m]
               omega
         rw [hz m]
         omega
       · funext r c
-        have hproj : Dsum r c = (lowerSkewDoubleSum D).D r c :=
-          congrArg (fun x => x.D r c) hsum.symm
+        have hproj : Dsum r c = (lowerSkewDoubleSum D).D r c := by rw [hsum]
         rw [hproj]
         dsimp only [lowerSkewDoubleSum, matScale]
         rw [blockSum_D]
@@ -2184,7 +2154,7 @@ theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
             induction k with
             | zero => rfl
             | succ k ih =>
-                simp only [sumFin]
+                dsimp only [sumFin]
                 rw [ih (by omega)]
                 have hk' : k < m := by omega
                 rw [blockSum_D]
@@ -2201,16 +2171,14 @@ theorem lowerBlock_mem_eps_one {m : Nat} {gen : BlockHD m → Prop}
                       else 0) := by
                   congr 1
                   funext q
-                  if hq : q < m then
-                    simp [hk', hq, blockScale, lowerBlock, matScale,
-                          elemD_one_eq_elemSkew]
-                  else
-                    simp [hk', hq, blockZero, matZero]
+                  by_cases hq : q < m
+                  · simp [hk', hq, blockScale, lowerBlock, matScale, elemD_one_eq_elemSkew]
+                  · simp [hk', hq, blockZero, matZero]
                 rw [hinner, upperSkew_inner_sum D r c k hk']
                 omega
           exact hstep m (Nat.le_refl m)
-        rw [hcongr, sumFin_add, sumFin_delta_local, sumFin_delta_local,
-            if_pos r.isLt, if_pos c.isLt, hD r c]
+        rw [hcongr, CliffordOdd.sumFin_add, sumFin_delta, sumFin_delta,
+            ite_eq_left r.isLt, ite_eq_left c.isLt, hD r c]
         omega
   rw [heq] at hsum_mem
   exact InDyadicLie.half hsum_mem
@@ -2246,7 +2214,7 @@ theorem diagDiffSum_mem {m : Nat} {gen : BlockHD m → Prop}
     InDyadicLie (-1) gen (diagDiffSum ref D) := by
   apply blockSum_mem
   intro s hs
-  rw [dif_pos hs]
+  rw [dite_eq_left hs]
   exact InDyadicLie.smul _ (lower_elemDiagDiff_mem hskew hvw hseed ⟨s, hs⟩ ref)
 
 end CliffordOddStep14
