@@ -1568,4 +1568,127 @@ theorem upperBlock_mem_of_isSkew {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   rw [heq] at hsum_mem
   exact InDyadicLie.half hsum_mem
 
-end CliffordOddStep05
+namespace CliffordOddStep06
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03 CliffordOddStep04 CliffordOddStep05
+
+private theorem sumFin_congr6 :
+    ∀ (k : Nat) (f g : Nat → Int),
+      (∀ i, i < k → f i = g i) → sumFin k f = sumFin k g
+  | 0, _, _, _ => rfl
+  | k + 1, f, g, h => by
+      dsimp only [sumFin]
+      rw [sumFin_congr6 k f g (fun i hi => h i (by omega)), h k (by omega)]
+
+private theorem sumFin_sub6 :
+    ∀ (k : Nat) (f g : Nat → Int),
+      sumFin k (fun i => f i - g i) = sumFin k f - sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by
+      dsimp only [sumFin]
+      rw [sumFin_sub6 k f g]
+      omega
+
+private theorem sumFin_mul_left6 (c : Int) :
+    ∀ (k : Nat) (f : Nat → Int),
+      c * sumFin k f = sumFin k (fun i => c * f i)
+  | 0, _ => by simp [sumFin]
+  | k + 1, f => by
+      dsimp only [sumFin]
+      rw [← sumFin_mul_left6 c k f]
+      exact Int.mul_add _ _ _
+
+theorem elemUnit_eq_ite {m : Nat} (a b r c : Fin m) :
+    elemUnit a b r c = if r = a ∧ c = b then 1 else 0 := by
+  dsimp only [elemUnit]
+  by_cases hra : r = a <;> by_cases hcb : c = b <;> simp [hra, hcb]
+
+theorem matMul_elemUnit {m : Nat} (a b c d r col : Fin m) :
+    matMul (elemUnit a b) (elemUnit c d) r col =
+      if b = c then elemUnit a d r col else 0 := by
+  unfold matMul
+  have hrew :
+      sumFin m (fun k => if hk : k < m then elemUnit a b r ⟨k, hk⟩ * elemUnit c d ⟨k, hk⟩ col else 0) =
+      sumFin m (fun k => if k = b.val then (if r = a ∧ b = c ∧ col = d then (1 : Int) else 0) else 0) := by
+    apply sumFin_congr6
+    intro k hk
+    rw [dite_eq_left hk]
+    by_cases hkb : k = b.val
+    · have ek : (⟨k, hk⟩ : Fin m) = b := Fin.ext hkb
+      rw [ek]
+      by_cases hra : r = a <;> by_cases hbc : b = c <;> by_cases hcd : col = d <;>
+        simp [hkb, hra, hbc, hcd, elemUnit_eq_ite]
+    · have hne : (⟨k, hk⟩ : Fin m) ≠ b := fun h => hkb (congrArg Fin.val h)
+      simp [hkb, hne, elemUnit_eq_ite]
+  rw [hrew, sumFin_delta, ite_eq_left b.isLt]
+  by_cases hra : r = a <;> by_cases hbc : b = c <;> by_cases hcd : col = d <;>
+    simp [hra, hbc, hcd, elemUnit_eq_ite]
+
+private theorem matMul_sub_left6 {m : Nat} (A B C : Mat m) (r c : Fin m) :
+    matMul (fun i j => A i j - B i j) C r c = matMul A C r c - matMul B C r c := by
+  unfold matMul
+  rw [← sumFin_sub6]
+  apply sumFin_congr6
+  intro k hk
+  rw [dite_eq_left hk, dite_eq_left hk, dite_eq_left hk]
+  exact Int.sub_mul _ _ _
+
+private theorem matMul_sub_right6 {m : Nat} (A B C : Mat m) (r c : Fin m) :
+    matMul A (fun i j => B i j - C i j) r c = matMul A B r c - matMul A C r c := by
+  unfold matMul
+  rw [← sumFin_sub6]
+  apply sumFin_congr6
+  intro k hk
+  rw [dite_eq_left hk, dite_eq_left hk, dite_eq_left hk]
+  exact Int.mul_sub _ _ _
+
+private theorem matMul_scale_left6 {m : Nat} (ε : Int) (A B : Mat m) (r c : Fin m) :
+    matMul (fun i j => ε * A i j) B r c = ε * matMul A B r c := by
+  unfold matMul
+  rw [sumFin_mul_left6]
+  apply sumFin_congr6
+  intro k hk
+  rw [dite_eq_left hk, dite_eq_left hk, Int.mul_assoc]
+
+private theorem matMul_scale_right6 {m : Nat} (ε : Int) (A B : Mat m) (r c : Fin m) :
+    matMul A (fun i j => ε * B i j) r c = ε * matMul A B r c := by
+  unfold matMul
+  rw [sumFin_mul_left6]
+  apply sumFin_congr6
+  intro k hk
+  rw [dite_eq_left hk, dite_eq_left hk, ← Int.mul_assoc,
+      Int.mul_comm (A r ⟨k, hk⟩) ε, Int.mul_assoc]
+
+theorem matComm_elemSkew_elemD_left {m : Nat} (ε : Int)
+    {s p q : Fin m} (hsp : s ≠ p) (hsq : s ≠ q) (hpq : p ≠ q) (r c : Fin m) :
+    matComm (CliffordOdd.elemSkew s p) (elemD ε p q) r c = elemD ε s q r c := by
+  have hskew_fun : CliffordOdd.elemSkew s p = fun i j => elemUnit s p i j - elemUnit p s i j := by
+    funext i j
+    exact elemSkew_eq_units s p i j
+  have hD_fun : elemD ε p q = fun i j => elemUnit p q i j - ε * elemUnit q p i j := rfl
+  unfold matComm matSub
+  rw [hskew_fun, hD_fun,
+      matMul_sub_left6, matMul_sub_right6, matMul_sub_right6,
+      matMul_sub_left6, matMul_sub_right6, matMul_sub_right6,
+      matMul_scale_right6, matMul_scale_right6,
+      matMul_scale_left6, matMul_scale_left6]
+  simp only [matMul_elemUnit, hsp, hsp.symm, hsq, hsq.symm, hpq, hpq.symm, ↓reduceIte]
+  dsimp only [elemD]
+  omega
+
+theorem lower_elemD_shift_left {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {s p q : Fin m} (hsp : s ≠ p) (hsq : s ≠ q) (hpq : p ≠ q)
+    (hpqMem : InDyadicLie ε gen (lowerBlock (elemD ε p q))) :
+    InDyadicLie ε gen (lowerBlock (elemD ε s q)) := by
+  have heq :
+      blockComm ε (upperBlock (CliffordOdd.elemSkew s p)) (lowerBlock (elemD ε p q)) =
+      lowerBlock (elemD ε s q) := by
+    rw [blockComm_upper_lower]
+    congr 1
+    funext r c
+    exact matComm_elemSkew_elemD_left ε hsp hsq hpq r c
+  rw [← heq]
+  exact InDyadicLie.comm (upper_elemSkew_mem hskew s p) hpqMem
+
+end CliffordOddStep06
+
