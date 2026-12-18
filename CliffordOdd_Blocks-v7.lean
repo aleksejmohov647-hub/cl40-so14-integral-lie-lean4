@@ -2363,3 +2363,82 @@ theorem sumFin_singleFlip_trace_zero {n j : Nat} (hn : 2 ≤ n) (hj : j < n)
       omega
 
 end CliffordOddStep16
+namespace CliffordOddStep17
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10.CliffordOddStep11
+open CliffordOddStep15
+open CliffordOddStep16
+
+private theorem testBit_one_of_pos {m : Nat} (hm : 1 ≤ m) :
+    (1 : Nat).testBit m = false := by
+  rw [Nat.testBit_eq_decide_div_mod_eq]
+  have hlt : 1 < 2 ^ m := by
+    have h2 : 2 ^ 1 ≤ 2 ^ m := Nat.pow_le_pow_right (by omega) hm
+    omega
+  rw [Nat.div_eq_of_lt hlt]
+  simp
+
+/-- Toggling the distinguished top bit `n - 1` sends `seedW n = [0, …, n - 2]`
+    to `compMask n seedU` (`seedU = {0}`), pairing the `V` and `JV` blocks. -/
+theorem flipTop_seedW_eq_comp_seedU {n : Nat} (hn : 3 ≤ n) :
+    flipBit (n - 1) (seedW n) = compMask n seedU := by
+  apply Nat.eq_of_testBit_eq
+  intro k
+  by_cases hk : k < n
+  · rw [testBit_flipBit, testBit_compMask hk]
+    dsimp only [seedW, seedU]
+    by_cases htop : k = n - 1
+    · subst htop
+      have hW : (2 ^ (n - 1) - 1).testBit (n - 1) = false := by
+        rw [Nat.testBit_two_pow_sub_one]
+        simp
+      have hU : (1 : Nat).testBit (n - 1) = false :=
+        testBit_one_of_pos (by omega)
+      simp [hW, hU]
+    · have hlt : k < n - 1 := by omega
+      have hW : (2 ^ (n - 1) - 1).testBit k = true := testBit_allOnes hlt
+      by_cases h0 : k = 0
+      · subst h0
+        simp [htop, hW]
+        rfl
+      · have hU : (1 : Nat).testBit k = false :=
+          testBit_one_of_pos (by omega)
+        simp [htop, hW, hU]
+  · have htop : k ≠ n - 1 := by omega
+    rw [testBit_flipBit]
+    simp only [htop, ↓reduceIte]
+    dsimp only [seedW]
+    have hW : (2 ^ (n - 1) - 1).testBit k = false := by
+      rw [Nat.testBit_two_pow_sub_one]
+      have hnot : ¬(k < n - 1) := by omega
+      simp [hnot]
+    have hC : (compMask n seedU).testBit k = false := by
+      dsimp only [compMask, seedU]
+      rw [Nat.testBit_xor, Nat.testBit_two_pow_sub_one]
+      have hU : (1 : Nat).testBit k = false :=
+        testBit_one_of_pos (by omega)
+      simp [hk, hU]
+    rw [hW, hC]
+
+theorem seedTriple_in_baseV {n : Nat} (hn : 3 ≤ n) :
+    isBaseVWord n seedU = true ∧
+    isBaseVWord n (seedV n) = true ∧
+    isBaseVWord n (seedW n) = true := by
+  have h4 : 4 ≤ 2 ^ (n - 1) := by
+    calc
+      4 = 2 ^ 2 := rfl
+      _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  simp only [isBaseVWord, Bool.and_eq_true, decide_eq_true_eq, seedU, seedV, seedW]
+  omega
+
+end CliffordOddStep17
