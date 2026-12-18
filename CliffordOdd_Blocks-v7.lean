@@ -1364,6 +1364,166 @@ theorem upperSkewDoubleSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   rw [dite_eq_left hp, dite_eq_left hq]
   exact InDyadicLie.smul _ (upper_elemSkew_mem hgen ⟨p, hp⟩ ⟨q, hq⟩)
 
-end CliffordOddStep04
+
+namespace CliffordOddStep05
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03 CliffordOddStep04
+
+theorem sumFin_zero : ∀ (k : Nat), sumFin k (fun _ => (0 : Int)) = 0
+  | 0 => rfl
+  | k + 1 => by
+      dsimp only [sumFin]
+      rw [sumFin_zero k]
+      omega
+
+theorem sumFin_add : ∀ (k : Nat) (f g : Nat → Int),
+    sumFin k (fun i => f i + g i) = sumFin k f + sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by
+      dsimp only [sumFin]
+      rw [sumFin_add k f g]
+      omega
+
+theorem sumFin_delta (a : Int) (target : Nat) :
+    ∀ (k : Nat),
+      sumFin k (fun i => if i = target then a else 0) =
+        if target < k then a else 0
+  | 0 => by simp [sumFin]
+  | k + 1 => by
+      dsimp only [sumFin]
+      rw [sumFin_delta a target k]
+      by_cases h1 : target = k <;> by_cases h2 : target < k <;> omega
+
+/-- Inner `q`-sum extracts `H ⟨p, hp⟩ c` when `p = r` and `-H ⟨p, hp⟩ r` when `p = c`. -/
+theorem upperSkew_inner_sum {m : Nat} (H : Mat m) (r c : Fin m)
+    (p : Nat) (hp : p < m) :
+    sumFin m (fun q =>
+      if hq : q < m then
+        H ⟨p, hp⟩ ⟨q, hq⟩ * CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩ r c
+      else 0) =
+    (if p = r.val then H r c else 0) - (if p = c.val then H c r else 0) := by
+  have hrew :
+      (fun q =>
+        if hq : q < m then
+          H ⟨p, hp⟩ ⟨q, hq⟩ * CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩ r c
+        else 0) =
+      (fun q =>
+        (if q = c.val then (if p = r.val then H r c else 0) else 0) +
+        (if q = r.val then -(if p = c.val then H c r else 0) else 0)) := by
+    funext q
+    by_cases hq : q < m
+    · rw [dite_eq_left hq, elemSkew_eq_units]
+      dsimp only [elemUnit]
+      by_cases hpr : p = r.val <;> by_cases hqc : q = c.val <;>
+        by_cases hpc : p = c.val <;> by_cases hqr : q = r.val <;>
+        simp [Fin.ext_iff, hpr, hqc, hpc, hqr] <;> omega
+    · have hnc : q ≠ c.val := fun h => hq (h ▸ c.isLt)
+      have hnr : q ≠ r.val := fun h => hq (h ▸ r.isLt)
+      rw [dite_eq_right hq]
+      simp [hnc, hnr]
+  rw [hrew, sumFin_add, sumFin_delta, sumFin_delta, if_pos c.isLt, if_pos r.isLt]
+  omega
+
+/-- Every skew-symmetric matrix `H` lies in `InDyadicLie` as `X(H, 0)`
+    once the strict upper-triangular elementary rotations `p < q` do. -/
+theorem upperBlock_mem_of_isSkew {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
+    (hgen : ∀ p q : Fin m, p.val < q.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew p q)))
+    (H : Mat m) (hskew : ∀ r c : Fin m, H c r = -H r c) :
+    InDyadicLie ε gen (upperBlock H) := by
+  have hsum_mem : InDyadicLie ε gen (upperSkewDoubleSum H) :=
+    upperSkewDoubleSum_mem hgen H
+  have heq : upperSkewDoubleSum H = blockScale 2 (upperBlock H) := by
+    dsimp [blockScale, upperBlock]
+    congr 1
+    · funext r c
+      dsimp only [upperSkewDoubleSum, matScale]
+      rw [blockSum_H]
+      have hcongr :
+          sumFin m (fun p =>
+            (blockSum m (fun q =>
+              if hp : p < m then
+                if hq : q < m then
+                  blockScale (H ⟨p, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩))
+                else blockZero m
+              else blockZero m)).H r c) =
+          sumFin m (fun p =>
+            (if p = r.val then H r c else 0) + (if p = c.val then -H c r else 0)) := by
+        have hstep : ∀ k, k ≤ m →
+            sumFin k (fun p =>
+              (blockSum m (fun q =>
+                if hp : p < m then
+                  if hq : q < m then
+                    blockScale (H ⟨p, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩))
+                  else blockZero m
+                else blockZero m)).H r c) =
+            sumFin k (fun p =>
+              (if p = r.val then H r c else 0) + (if p = c.val then -H c r else 0)) := by
+          intro k hk
+          induction k with
+          | zero => rfl
+          | succ k ih =>
+              dsimp only [sumFin]
+              rw [ih (by omega)]
+              have hk' : k < m := by omega
+              rw [blockSum_H]
+              have hinner :
+                  sumFin m (fun q =>
+                    (if hp : k < m then
+                      if hq : q < m then
+                        blockScale (H ⟨k, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨k, hp⟩ ⟨q, hq⟩))
+                      else blockZero m
+                    else blockZero m).H r c) =
+                  sumFin m (fun q =>
+                    if hq : q < m then
+                      H ⟨k, hk'⟩ ⟨q, hq⟩ * CliffordOdd.elemSkew ⟨k, hk'⟩ ⟨q, hq⟩ r c
+                    else 0) := by
+                congr 1
+                funext q
+                by_cases hq : q < m <;>
+                  simp [hk', hq, blockScale, upperBlock, matScale, blockZero, matZero]
+              rw [hinner, upperSkew_inner_sum H r c k hk']
+              omega
+        exact hstep m (Nat.le_refl m)
+      rw [hcongr, sumFin_add, sumFin_delta, sumFin_delta, if_pos r.isLt, if_pos c.isLt, hskew r c]
+      omega
+    · funext r c
+      dsimp only [upperSkewDoubleSum, matScale, matZero]
+      rw [blockSum_D]
+      have hz : ∀ k,
+          sumFin k (fun p =>
+            (blockSum m (fun q =>
+              if hp : p < m then
+                if hq : q < m then
+                  blockScale (H ⟨p, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨p, hp⟩ ⟨q, hq⟩))
+                else blockZero m
+              else blockZero m)).D r c) = 0 := by
+        intro k
+        induction k with
+        | zero => rfl
+        | succ k ih =>
+            dsimp only [sumFin]
+            rw [ih, blockSum_D]
+            have hz2 : ∀ j,
+                sumFin j (fun q =>
+                  (if hp : k < m then
+                    if hq : q < m then
+                      blockScale (H ⟨k, hp⟩ ⟨q, hq⟩) (upperBlock (CliffordOdd.elemSkew ⟨k, hp⟩ ⟨q, hq⟩))
+                    else blockZero m
+                  else blockZero m).D r c) = 0 := by
+              intro j
+              induction j with
+              | zero => rfl
+              | succ j ih2 =>
+                  dsimp only [sumFin]
+                  rw [ih2]
+                  by_cases hk : k < m <;> by_cases hj : j < m <;>
+                    simp [hk, hj, blockScale, upperBlock, matScale, blockZero, matZero]
+            rw [hz2 m]
+            omega
+      rw [hz m]
+      omega
+  rw [heq] at hsum_mem
+  exact InDyadicLie.half hsum_mem
+
+end CliffordOddStep05
 
 
