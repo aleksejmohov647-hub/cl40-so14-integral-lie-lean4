@@ -3048,18 +3048,20 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
   have hoff_eq : lowerSymOffDiagSum D = blockScale 2 (lowerBlock offDiag) := by
     cases hsum : lowerSymOffDiagSum D with
     | mk Hsum Dsum =>
-      dsimp only [blockScale, lowerBlock]
-      congr 1
-      · funext r c
+      have hH : Hsum = matScale 2 matZero := by
+        funext r c
         have h := (lowerSymOffDiagSum_entries D hsym r c).1
         rw [hsum] at h
         dsimp only [matScale, matZero]
         omega
-      · funext r c
+      have hD : Dsum = matScale 2 offDiag := by
+        funext r c
         have h := (lowerSymOffDiagSum_entries D hsym r c).2
         rw [hsum] at h
         dsimp only [matScale, offDiag]
         by_cases hrc : r = c <;> simp [hrc] at h ⊢ <;> omega
+      dsimp only [blockScale, lowerBlock]
+      rw [hH, hD]
   have hoff_mem : InDyadicLie (-1) gen (lowerBlock offDiag) := by
     apply InDyadicLie.half
     rw [← hoff_eq]
@@ -3068,21 +3070,22 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
   have hdiag_eq : diagDiffSum v D = lowerBlock diagPart := by
     cases hsum : diagDiffSum v D with
     | mk Hsum Dsum =>
-      dsimp only [lowerBlock]
-      congr 1
-      · funext r c
+      have hH : Hsum = matZero := by
+        funext r c
         have h := (diagDiffSum_entries v D htr r c).1
         rw [hsum] at h
         exact h
-      · funext r c
+      have hD : Dsum = diagPart := by
+        funext r c
         have h := (diagDiffSum_entries v D htr r c).2
         rw [hsum] at h
         exact h
+      dsimp only [lowerBlock]
+      rw [hH, hD]
   have hdiag_mem : InDyadicLie (-1) gen (lowerBlock diagPart) := by
     rw [← hdiag_eq]
     exact diagDiffSum_mem hskew hvw hseed v D
-  
-   have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
+  have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
     have hH : (matZero : Mat m) = matAdd matZero matZero := by
       funext r c
       simp [matAdd, matZero]
