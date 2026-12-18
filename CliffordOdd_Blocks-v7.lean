@@ -2984,3 +2984,135 @@ theorem diagDiffSum_entries {m : Nat} (ref : Fin m) (D : Mat m)
     rw [hz, sumFin_zero20]
   · dsimp only [diagDiffSum]
     rw [blockSum_D]
+    by_cases hrc : r = c
+    · subst hrc
+      simp only [↓reduceIte]
+      have hcongr :
+          sumFin m (fun s =>
+            (if hs : s < m then
+              blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
+            else blockZero m).D r r) =
+          sumFin m (fun s =>
+            (if s = r.val then D r r else 0) -
+            (if r = ref then (if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) else 0)) := by
+        apply sumFin_congr20
+        intro s hs
+        rw [dite_eq_left hs]
+        dsimp only [blockScale, lowerBlock, matScale, elemDiagDiff]
+        by_cases hsr : s = r.val <;> by_cases href : r = ref
+        · have es : (⟨s, hs⟩ : Fin m) = r := Fin.ext hsr
+          rw [es, ← href]
+          simp [hsr, href, hs]
+        · have es : (⟨s, hs⟩ : Fin m) = r := Fin.ext hsr
+          rw [es]
+          simp [hsr, href]
+        · have hne : r ≠ (⟨s, hs⟩ : Fin m) := fun h => hsr (congrArg Fin.val h).symm
+          simp [hsr, href, hne, hs]
+        · have hne : r ≠ (⟨s, hs⟩ : Fin m) := fun h => hsr (congrArg Fin.val h).symm
+          simp [hsr, href, hne]
+      rw [hcongr, sumFin_sub20, sumFin_delta, ite_eq_left r.isLt]
+      by_cases href : r = ref
+      · simp only [href, ↓reduceIte]
+        have htrace : sumFin m (fun s => if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) = 0 := htr
+        rw [htrace]
+        omega
+      · simp [href, sumFin_zero20]
+    · simp only [hrc, ↓reduceIte]
+      have hz :
+          sumFin m (fun s =>
+            (if hs : s < m then
+              blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
+            else blockZero m).D r c) =
+          sumFin m (fun _ => (0 : Int)) := by
+        apply sumFin_congr20
+        intro s hs
+        rw [dite_eq_left hs]
+        dsimp only [blockScale, lowerBlock, matScale, elemDiagDiff]
+        by_cases h1 : r = ⟨s, hs⟩ ∧ c = ⟨s, hs⟩
+        · exact False.elim (hrc (h1.1.trans h1.2.symm))
+        · by_cases h2 : r = ref ∧ c = ref
+          · exact False.elim (hrc (h2.1.trans h2.2.symm))
+          · simp [h1, h2]
+      rw [hz, sumFin_zero20]
+
+theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie (-1) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie (-1) gen (lowerBlock (elemD (-1) v w)))
+    (D : Mat m)
+    (hsym : ∀ r c : Fin m, D c r = D r c)
+    (htr : matTrace D = 0) :
+    InDyadicLie (-1) gen (lowerBlock D) := by
+  let offDiag : Mat m := fun r c => if r = c then 0 else D r c
+  have hoff_eq : lowerSymOffDiagSum D = blockScale 2 (lowerBlock offDiag) := by
+    cases hsum : lowerSymOffDiagSum D with
+    | mk Hsum Dsum =>
+      dsimp only [blockScale, lowerBlock]
+      congr 1
+      · funext r c
+        have h := (lowerSymOffDiagSum_entries D hsym r c).1
+        rw [hsum] at h
+        dsimp only [matScale, matZero]
+        omega
+      · funext r c
+        have h := (lowerSymOffDiagSum_entries D hsym r c).2
+        rw [hsum] at h
+        dsimp only [matScale, offDiag]
+        by_cases hrc : r = c <;> simp [hrc] at h ⊢ <;> omega
+  have hoff_mem : InDyadicLie (-1) gen (lowerBlock offDiag) := by
+    apply InDyadicLie.half
+    rw [← hoff_eq]
+    exact lowerSymOffDiagSum_mem hskew hvw hseed D
+  let diagPart : Mat m := fun r c => if r = c then D r r else 0
+  have hdiag_eq : diagDiffSum v D = lowerBlock diagPart := by
+    cases hsum : diagDiffSum v D with
+    | mk Hsum Dsum =>
+      dsimp only [lowerBlock]
+      congr 1
+      · funext r c
+        have h := (diagDiffSum_entries v D htr r c).1
+        rw [hsum] at h
+        exact h
+      · funext r c
+        have h := (diagDiffSum_entries v D htr r c).2
+        rw [hsum] at h
+        exact h
+  have hdiag_mem : InDyadicLie (-1) gen (lowerBlock diagPart) := by
+    rw [← hdiag_eq]
+    exact diagDiffSum_mem hskew hvw hseed v D
+  have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
+    dsimp only [lowerBlock, blockAdd]
+    congr 1
+    · funext r c; simp [matAdd, matZero]
+    · funext r c
+      dsimp only [matAdd, offDiag, diagPart]
+      by_cases hrc : r = c
+      · subst hrc; simp
+      · simp [hrc]
+  rw [hsplit]
+  exact InDyadicLie.add hoff_mem hdiag_mem
+
+theorem block_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie (-1) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie (-1) gen (lowerBlock (elemD (-1) v w)))
+    (x : BlockHD m)
+    (hH : IsSkew x.H)
+    (hD : IsEpsSym (-1) x.D)
+    (htr : matTrace x.D = 0) :
+    InDyadicLie (-1) gen x := by
+  have hsym : ∀ r c : Fin m, x.D c r = x.D r c := by
+    intro r c
+    have hd := hD r c
+    rw [Int.neg_one_mul] at hd
+    omega
+  rw [block_eq_add_upper_lower x]
+  exact InDyadicLie.add
+    (upperBlock_mem_of_isSkew hskew x.H hH)
+    (lowerBlock_mem_eps_neg_one hskew hvw hseed x.D hsym htr)
+
+#print axioms block_mem_eps_neg_one
+
+end CliffordOddStep20
