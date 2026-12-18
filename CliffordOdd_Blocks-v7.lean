@@ -2401,33 +2401,40 @@ private theorem succ_le_two_pow_pred : ∀ n : Nat, 3 ≤ n → n + 1 ≤ 2 ^ (n
       change k + 5 ≤ 2 ^ (k + 3)
       omega
 
-/-- Toggling the distinguished top bit `n - 1` sends `seedW n = [0, …, n - 2]`
+/-- Toggling bits `0` and `n - 1` sends `seedW n = [0, …, n - 2]`
     to `CliffordOddStep16.compMask n seedU` (`seedU = {0}`), pairing the `V` and `JV` blocks. -/
 theorem flipTop_seedW_eq_comp_seedU {n : Nat} (hn : 3 ≤ n) :
-    flipBit (n - 1) (seedW n) = CliffordOddStep16.compMask n seedU := by
+    flipBit 0 (flipBit (n - 1) (seedW n)) = CliffordOddStep16.compMask n seedU := by
   apply Nat.eq_of_testBit_eq
   intro k
   by_cases hk : k < n
   · rw [testBit_flipBit, testBit_compMask hk]
     dsimp only [seedW, seedU]
-    by_cases htop : k = n - 1
-    · subst htop
-      have hW : (2 ^ (n - 1) - 1).testBit (n - 1) = false := by
-        rw [Nat.testBit_two_pow_sub_one]
-        simp
-      have hU : (1 : Nat).testBit (n - 1) = false :=
-        testBit_one_of_pos (by omega)
-      simp [hW, hU]
-    · have hlt : k < n - 1 := by omega
-      have hW : (2 ^ (n - 1) - 1).testBit k = true := testBit_allOnes hlt
-      by_cases h0 : k = 0
-      · subst h0
-        have hU0 : (1 : Nat).testBit 0 = true := rfl
-        simp [htop, hW, hU0]
-      · have hU : (1 : Nat).testBit k = false :=
+    by_cases h0 : k = 0
+    · subst h0
+      have htop : (0 : Nat) ≠ n - 1 := by omega
+      have hW : (2 ^ (n - 1) - 1).testBit 0 = true := testBit_allOnes (by omega)
+      have hU0 : (1 : Nat).testBit 0 = true := rfl
+      rw [testBit_flipBit]
+      simp [htop, hW, hU0]
+    · simp only [h0, ↓reduceIte, testBit_flipBit]
+      by_cases htop : k = n - 1
+      · subst htop
+        have hW : (2 ^ (n - 1) - 1).testBit (n - 1) = false := by
+          rw [Nat.testBit_two_pow_sub_one]
+          simp
+        have hU : (1 : Nat).testBit (n - 1) = false :=
+          testBit_one_of_pos (by omega)
+        simp [hW, hU]
+      · have hlt : k < n - 1 := by omega
+        have hW : (2 ^ (n - 1) - 1).testBit k = true := testBit_allOnes hlt
+        have hU : (1 : Nat).testBit k = false :=
           testBit_one_of_pos (by omega)
         simp [htop, hW, hU]
-  · have htop : k ≠ n - 1 := by omega
+  · have h0 : k ≠ 0 := by omega
+    have htop : k ≠ n - 1 := by omega
+    rw [testBit_flipBit]
+    simp only [h0, ↓reduceIte]
     rw [testBit_flipBit]
     simp only [htop, ↓reduceIte]
     dsimp only [seedW]
