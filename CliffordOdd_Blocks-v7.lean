@@ -1849,5 +1849,55 @@ theorem dim_eps_neg_one_eq {m : Nat} (hm : 1 ≤ m) :
   rw [ha, hb]
   omega
 
-end CliffordOddStep09
+namespace CliffordOddStep10
+open CliffordOdd
+
+/-- Sign `(-1)^k ∈ {1, -1}`. -/
+def negOnePow (k : Nat) : Int :=
+  if k % 2 = 0 then 1 else -1
+
+theorem negOnePow_sq (k : Nat) : negOnePow k * negOnePow k = 1 := by
+  dsimp only [negOnePow]
+  by_cases h : k % 2 = 0 <;> simp [h]
+
+theorem negOnePow_add (a b : Nat) :
+    negOnePow (a + b) = negOnePow a * negOnePow b := by
+  dsimp only [negOnePow]
+  by_cases ha : a % 2 = 0 <;> by_cases hb : b % 2 = 0
+  · have hab : (a + b) % 2 = 0 := by omega
+    simp [ha, hb, hab]
+  · have hab : (a + b) % 2 ≠ 0 := by omega
+    simp [ha, hb, hab]
+  · have hab : (a + b) % 2 ≠ 0 := by omega
+    simp [ha, hb, hab]
+  · have hab : (a + b) % 2 = 0 := by omega
+    simp [ha, hb, hab]
+
+/-- Number of set bits in `mask` at indices strictly below `bound`. -/
+def countBelow (mask : Nat) : Nat → Nat
+  | 0 => 0
+  | k + 1 => countBelow mask k + (if mask.testBit k then 1 else 0)
+
+/-- Sign of left Clifford multiplication `e_j * e_mask` (with `e_j^2 = 1`). -/
+def cliffordLeftSign (j mask : Nat) : Int :=
+  negOnePow (countBelow mask j)
+
+/-- Sign of right Clifford multiplication `e_mask * e_j` (with `e_j^2 = 1`). -/
+def cliffordRightSign (n j mask : Nat) : Int :=
+  negOnePow (countBelow mask n - countBelow mask (j + 1))
+
+theorem cliffordLeftSign_sq (j mask : Nat) :
+    cliffordLeftSign j mask * cliffordLeftSign j mask = 1 :=
+  negOnePow_sq (countBelow mask j)
+
+theorem cliffordRightSign_sq (n j mask : Nat) :
+    cliffordRightSign n j mask * cliffordRightSign n j mask = 1 :=
+  negOnePow_sq (countBelow mask n - countBelow mask (j + 1))
+
+/-- Retained non-empty proper word mask inside `{0, …, n - 1}`. -/
+def isRetainedWord (n mask : Nat) : Bool :=
+  decide (0 < mask) && decide (mask < 2 ^ n - 1)
+
+end CliffordOddStep10
+
 
