@@ -2297,3 +2297,69 @@ theorem cliffordRightSign_flipBit {n j mask : Nat} (hj : j + 1 ≤ n) :
   rw [hdiff]
 
 end CliffordOddStep15
+namespace CliffordOddStep16
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10
+open CliffordOddStep15
+
+/-- Complement word mask inside `{0, …, n - 1}`: `ω XOR mask`. -/
+def compMask (n mask : Nat) : Nat :=
+  (2 ^ n - 1) ^^^ mask
+
+theorem testBit_allOnes {n k : Nat} (hk : k < n) :
+    (2 ^ n - 1).testBit k = true := by
+  simp [Nat.testBit_two_pow_sub_one, hk]
+
+theorem testBit_compMask {n mask k : Nat} (hk : k < n) :
+    (compMask n mask).testBit k = !mask.testBit k := by
+  dsimp only [compMask]
+  rw [Nat.testBit_xor, testBit_allOnes hk]
+  cases mask.testBit k <;> rfl
+
+/-- For `n ≥ 2` and `j < n`, toggling a single bit `j` never maps `mask` to its complement:
+    at any other bit `k < n` (`k ≠ j`), `flipBit j mask` keeps `mask.testBit k` while
+    `compMask n mask` negates it. -/
+theorem flipBit_ne_compMask {n j mask : Nat} (hn : 2 ≤ n) (hj : j < n) :
+    flipBit j mask ≠ compMask n mask := by
+  intro heq
+  let k : Nat := if j = 0 then 1 else 0
+  have hk_lt : k < n := by
+    dsimp only [k]
+    by_cases h0 : j = 0 <;> simp [h0] <;> omega
+  have hk_ne : k ≠ j := by
+    dsimp only [k]
+    by_cases h0 : j = 0 <;> simp [h0] <;> omega
+  have hbit := congrArg (fun x => x.testBit k) heq
+  rw [testBit_flipBit, testBit_compMask hk_lt] at hbit
+  simp only [hk_ne, ↓reduceIte] at hbit
+  cases h : mask.testBit k <;> simp [h] at hbit
+
+/-- Any matrix whose entries vanish unless `dst = flipBit j src` has zero `D`-diagonal
+    (paired with `compMask n src`). -/
+def singleFlipOffDiagEntry (n j src : Nat) (sgn : Int) : Int :=
+  if flipBit j src = compMask n src then sgn else 0
+
+theorem singleFlipOffDiagEntry_zero {n j src : Nat} (hn : 2 ≤ n) (hj : j < n) (sgn : Int) :
+    singleFlipOffDiagEntry n j src sgn = 0 := by
+  dsimp only [singleFlipOffDiagEntry]
+  rw [ite_eq_right (flipBit_ne_compMask hn hj)]
+
+theorem sumFin_singleFlip_trace_zero {n j : Nat} (hn : 2 ≤ n) (hj : j < n)
+    (sgnFn : Nat → Int) :
+    ∀ k : Nat, sumFin k (fun src => singleFlipOffDiagEntry n j src (sgnFn src)) = 0
+  | 0 => rfl
+  | k + 1 => by
+      dsimp only [sumFin]
+      rw [sumFin_singleFlip_trace_zero hn hj sgnFn k, singleFlipOffDiagEntry_zero hn hj]
+      omega
+
+end CliffordOddStep16
