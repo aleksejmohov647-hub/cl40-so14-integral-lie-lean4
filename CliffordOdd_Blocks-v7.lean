@@ -1366,5 +1366,5 @@ theorem upperSkewDoubleSum_mem {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   rw [dite_eq_left hp, dite_eq_left hq]
   exact InDyadicLie.smul _ (upper_elemSkew_mem hgen ⟨p, hp⟩ ⟨q, hq⟩)
 
-end CliffordOddStep04
-end CliffordOdd
+end CliffordOdd.CliffordOddStep01.CliffordOddStep02
+
