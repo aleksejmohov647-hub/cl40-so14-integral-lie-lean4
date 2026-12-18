@@ -1690,5 +1690,56 @@ theorem lower_elemD_shift_left {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
   rw [← heq]
   exact InDyadicLie.comm (upper_elemSkew_mem hskew s p) hpqMem
 
-end CliffordOddStep06
+namespace CliffordOddStep07
+open CliffordOdd CliffordOddStep01 CliffordOddStep02 CliffordOddStep03 CliffordOddStep04 CliffordOddStep05 CliffordOddStep06
+
+theorem lower_elemD_swap {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
+    (hε : ε = 1 ∨ ε = -1) {p q : Fin m}
+    (hpqMem : InDyadicLie ε gen (lowerBlock (elemD ε p q))) :
+    InDyadicLie ε gen (lowerBlock (elemD ε q p)) := by
+  have heq :
+      lowerBlock (elemD ε q p) = blockScale (-ε) (lowerBlock (elemD ε p q)) := by
+    dsimp only [lowerBlock, blockScale]
+    congr 1
+    · funext r c
+      simp [matScale, matZero]
+    · funext r c
+      dsimp only [matScale]
+      rw [elemD_swap (eps_sq_eq_one_of_unit hε) p q r c, ← Int.neg_mul]
+  rw [heq]
+  exact InDyadicLie.smul (-ε) hpqMem
+
+theorem lower_elemD_shift_right {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
+    (hε : ε = 1 ∨ ε = -1)
+    (hskew : ∀ a b : Fin m, a.val < b.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {p q t : Fin m} (htq : t ≠ q) (htp : t ≠ p) (hpq : p ≠ q)
+    (hpqMem : InDyadicLie ε gen (lowerBlock (elemD ε p q))) :
+    InDyadicLie ε gen (lowerBlock (elemD ε p t)) :=
+  lower_elemD_swap hε (lower_elemD_shift_left hskew htq htp hpq.symm (lower_elemD_swap hε hpqMem))
+
+/-- From one seed `X(0, elemD ε v w)` (`v ≠ w`) and all elementary rotations `X(F(a, b), 0)`,
+    every off-diagonal `X(0, elemD ε p q)` (`p ≠ q`) lies in `InDyadicLie`. -/
+theorem lower_elemD_all {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
+    (hε : ε = 1 ∨ ε = -1)
+    (hskew : ∀ a b : Fin m, a.val < b.val → InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie ε gen (lowerBlock (elemD ε v w)))
+    {p q : Fin m} (hpq : p ≠ q) :
+    InDyadicLie ε gen (lowerBlock (elemD ε p q)) := by
+  by_cases hpw : p = w
+  · subst p
+    have h1 : InDyadicLie ε gen (lowerBlock (elemD ε w v)) := lower_elemD_swap hε hseed
+    by_cases hqv : q = v
+    · subst q; exact h1
+    · exact lower_elemD_shift_right hε hskew hqv hpq.symm hvw.symm h1
+  · have h1 : InDyadicLie ε gen (lowerBlock (elemD ε p w)) := by
+      by_cases hpv : p = v
+      · subst p; exact hseed
+      · exact lower_elemD_shift_left hskew hpv hpw hvw hseed
+    by_cases hqw : q = w
+    · subst q; exact h1
+    · exact lower_elemD_shift_right hε hskew hqw hpq.symm hpw h1
+
+end CliffordOddStep07
+
 
