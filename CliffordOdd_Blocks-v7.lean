@@ -853,23 +853,34 @@ private theorem matMul_sub_right {m : Nat} (A B C : Mat m) (r c : Fin m) :
   exact Int.mul_sub _ _ _
 
 /-- Bracket preservation for `H + D` when `ε = 1` (`n ≡ 3 mod 4`). -/
-/-- Bracket preservation for `H + D` when `ε = 1` (`n ≡ 3 mod 4`). -/
 theorem phiPlus_comm {m : Nat} (x y : BlockHD m) (r c : Fin m) :
     phiPlus (blockComm 1 x y) r c = matComm (phiPlus x) (phiPlus y) r c := by
-  simp only [phiPlus, blockComm, matComm, matScale, Int.one_mul]
+  change
+    ((matMul x.H y.H r c - matMul y.H x.H r c) +
+      1 * (matMul x.D y.D r c - matMul y.D x.D r c)) +
+    ((matMul x.D y.H r c - matMul y.H x.D r c) +
+      (matMul x.H y.D r c - matMul y.D x.H r c)) =
+    matMul (matAdd x.H x.D) (matAdd y.H y.D) r c -
+      matMul (matAdd y.H y.D) (matAdd x.H x.D) r c
   rw [matMul_add_left, matMul_add_right, matMul_add_right,
       matMul_add_left, matMul_add_right, matMul_add_right]
-  simp only [matAdd, matSub]
   omega
 
 /-- Bracket preservation for `H - D` when `ε = 1` (`n ≡ 3 mod 4`). -/
 theorem phiMinus_comm {m : Nat} (x y : BlockHD m) (r c : Fin m) :
     phiMinus (blockComm 1 x y) r c = matComm (phiMinus x) (phiMinus y) r c := by
-  simp only [phiMinus, blockComm, matComm, matScale, Int.one_mul]
+  change
+    ((matMul x.H y.H r c - matMul y.H x.H r c) +
+      1 * (matMul x.D y.D r c - matMul y.D x.D r c)) -
+    ((matMul x.D y.H r c - matMul y.H x.D r c) +
+      (matMul x.H y.D r c - matMul y.D x.H r c)) =
+    matMul (matSub x.H x.D) (matSub y.H y.D) r c -
+      matMul (matSub y.H y.D) (matSub x.H x.D) r c
   rw [matMul_sub_left, matMul_sub_right, matMul_sub_right,
       matMul_sub_left, matMul_sub_right, matMul_sub_right]
-  simp only [matAdd, matSub]
   omega
+
+
 
 
 /-- Injectivity of `X(H, D) ↦ (H + D, H - D)` over `Int`. -/
