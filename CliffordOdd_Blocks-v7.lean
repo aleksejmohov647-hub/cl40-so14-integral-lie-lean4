@@ -2051,13 +2051,9 @@ theorem lowerSkewDoubleSum_mem {m : Nat} {gen : BlockHD m → Prop}
       dsimp only [lowerBlock, blockZero]
       congr 1
       funext r c
-      simp [elemD_self]
+      simp [elemD_self, matZero]
     rw [hz]
     exact InDyadicLie.smul _ InDyadicLie.zero
   · exact InDyadicLie.smul _ (lower_elemD_all (Or.inl rfl) hskew hvw hseed hpq)
 
 end CliffordOddStep13
-
-
-
-
