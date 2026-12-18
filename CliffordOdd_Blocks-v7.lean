@@ -1779,17 +1779,12 @@ theorem lower_elemDiagDiff_mem {m : Nat} {gen : BlockHD m → Prop}
       rw [← hsym, blockComm_upper_lower]
       dsimp only [lowerBlock, blockScale]
       congr 1
-      · funext r c
-        simp [matScale, matZero]
-      · funext r c
-        dsimp only [matScale]
-        exact comm_elemSkew_elemSym hst r c
+      funext r c
+      dsimp only [matScale]
+      exact comm_elemSkew_elemSym hst r c
     rw [← hcomm]
     exact InDyadicLie.comm
       (upper_elemSkew_mem hskew s t)
       (lower_elemD_all (Or.inr rfl) hskew hvw hseed hst)
 
 end CliffordOddStep08
-
-
-
