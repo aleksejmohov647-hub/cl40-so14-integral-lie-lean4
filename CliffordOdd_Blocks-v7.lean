@@ -3048,7 +3048,7 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
   have hoff_eq : lowerSymOffDiagSum D = blockScale 2 (lowerBlock offDiag) := by
     cases hsum : lowerSymOffDiagSum D with
     | mk Hsum Dsum =>
-      have hH : Hsum = matScale 2 matZero := by
+      have hH : Hsum = matScale 2 (matZero m) := by
         funext r c
         have h := (lowerSymOffDiagSum_entries D hsym r c).1
         rw [hsum] at h
@@ -3070,7 +3070,7 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
   have hdiag_eq : diagDiffSum v D = lowerBlock diagPart := by
     cases hsum : diagDiffSum v D with
     | mk Hsum Dsum =>
-      have hH : Hsum = matZero := by
+      have hH : Hsum = matZero m := by
         funext r c
         have h := (diagDiffSum_entries v D htr r c).1
         rw [hsum] at h
@@ -3086,7 +3086,7 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
     rw [← hdiag_eq]
     exact diagDiffSum_mem hskew hvw hseed v D
   have hsplit : lowerBlock D = blockAdd (lowerBlock offDiag) (lowerBlock diagPart) := by
-    have hH : (matZero : Mat m) = matAdd matZero matZero := by
+    have hH : matZero m = matAdd (matZero m) (matZero m) := by
       funext r c
       simp [matAdd, matZero]
     have hD : D = matAdd offDiag diagPart := by
