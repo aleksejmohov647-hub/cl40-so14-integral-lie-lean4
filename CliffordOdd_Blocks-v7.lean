@@ -1992,11 +1992,19 @@ theorem odd_full_generation_summary_both {n : Nat} {ε : Int}
 
 end CliffordOddStep12
 
+end CliffordOddStep11
+end CliffordOddStep10
+end CliffordOddStep09
+end CliffordOddStep08
+end CliffordOddStep07
+end CliffordOddStep06
+end CliffordOddStep05
 end CliffordOddStep04
 end CliffordOddStep03
 end CliffordOddStep02
 end CliffordOddStep01
 end CliffordOdd
+
 
 
 
