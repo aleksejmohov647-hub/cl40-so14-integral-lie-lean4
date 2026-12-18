@@ -2005,6 +2005,58 @@ end CliffordOddStep02
 end CliffordOddStep01
 end CliffordOdd
 
+namespace CliffordOddStep13
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+
+/-- Any block pair decomposes as `X(H, D) = X(H, 0) + X(0, D)`. -/
+theorem block_eq_add_upper_lower {m : Nat} (x : BlockHD m) :
+    x = blockAdd (upperBlock x.H) (lowerBlock x.D) := by
+  cases x with
+  | mk H D =>
+    dsimp only [blockAdd, upperBlock, lowerBlock]
+    congr 1 <;> funext r c <;> simp [matAdd, matZero]
+
+/-- Double sum reproducing `2 • X(0, D)` from `X(0, elemD 1 p q)` when `ε = 1`. -/
+def lowerSkewDoubleSum {m : Nat} (D : Mat m) : BlockHD m :=
+  blockSum m (fun p =>
+    blockSum m (fun q =>
+      if hp : p < m then
+        if hq : q < m then
+          blockScale (D ⟨p, hp⟩ ⟨q, hq⟩) (lowerBlock (elemD 1 ⟨p, hp⟩ ⟨q, hq⟩))
+        else blockZero m
+      else blockZero m))
+
+theorem lowerSkewDoubleSum_mem {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie 1 gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie 1 gen (lowerBlock (elemD 1 v w)))
+    (D : Mat m) :
+    InDyadicLie 1 gen (lowerSkewDoubleSum D) := by
+  apply blockSum_mem
+  intro p hp
+  apply blockSum_mem
+  intro q hq
+  rw [dite_eq_left hp, dite_eq_left hq]
+  by_cases hpq : (⟨p, hp⟩ : Fin m) = ⟨q, hq⟩
+  · have hz : lowerBlock (elemD 1 ⟨p, hp⟩ ⟨q, hq⟩) = blockZero m := by
+      rw [hpq]
+      dsimp only [lowerBlock, blockZero]
+      congr 1
+      funext r c
+      simp [elemD_self]
+    rw [hz]
+    exact InDyadicLie.smul _ InDyadicLie.zero
+  · exact InDyadicLie.smul _ (lower_elemD_all (Or.inl rfl) hskew hvw hseed hpq)
+
+end CliffordOddStep13
 
 
 
