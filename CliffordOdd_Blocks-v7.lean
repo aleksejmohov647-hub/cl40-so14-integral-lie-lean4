@@ -3487,12 +3487,24 @@ theorem elemD_upper_coord {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
     omega
   rcases hε with rfl | rfl
   · dsimp only [elemD, elemUnit]
-    rw [ite_eq_right hswap]
     by_cases h : r = a ∧ c = b
-    · rw [ite_eq_left h]
-      omega
-    · rw [ite_eq_right h]
-      omega
+    · rcases h with ⟨rfl, rfl⟩
+      have hne : r ≠ c := by
+        intro heq
+        have hv : r.val = c.val := congrArg Fin.val heq
+        omega
+      simp [hne]
+    · by_cases hra : r = a
+      · have hcb : c ≠ b := fun heq => h ⟨hra, heq⟩
+        have hrb : r ≠ b := by
+          intro heq
+          have hv : a.val = b.val := congrArg Fin.val (hra.symm.trans heq)
+          omega
+        simp [hra, hcb, hrb]
+      · by_cases hrb : r = b
+        · have hca : c ≠ a := fun heq => hswap ⟨hrb, heq⟩
+          simp [hra, hrb, hca]
+        · simp [hra, hrb]
   · rw [elemD_neg_one_eq_elemSym]
     dsimp only [CliffordOdd.elemSym]
     rw [ite_eq_right hswap]
@@ -3508,14 +3520,9 @@ theorem elemDiagDiff_coord {m : Nat} (s ref t : Fin m)
     (ht : t ≠ ref) :
     elemDiagDiff s ref t t = if t = s then 1 else 0 := by
   dsimp only [elemDiagDiff, elemUnit]
-  have hnotRef : ¬(t = ref ∧ t = ref) := fun h => ht h.1
-  rw [ite_eq_right hnotRef]
   by_cases hts : t = s
-  · have hEq : t = s ∧ t = s := ⟨hts, hts⟩
-    rw [ite_eq_left hEq, ite_eq_left hts]
-    omega
-  · have hNe : ¬(t = s ∧ t = s) := fun h => hts h.1
-    rw [ite_eq_right hNe, ite_eq_right hts]
-    omega
+  · subst hts
+    simp [ht]
+  · simp [hts, ht]
 
 end CliffordOddStep21a
