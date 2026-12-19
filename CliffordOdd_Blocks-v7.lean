@@ -3044,4 +3044,98 @@ theorem lowerSymOffDoubleSum_H {m : Nat} (D : Mat m) (r c : Fin m) :
         omega
   exact hz m
 
-end CliffordOddStep20a1
+namespace CliffordOddStep20a2
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOddStep19
+open CliffordOddStep20a1
+
+/-- `D`-компонента `lowerSymOffDoubleSum D` равна `D r c + D c r` при `r ≠ c`
+    и `0` на диагонали `r = c`. -/
+theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
+    (lowerSymOffDoubleSum D).D r c = if r = c then 0 else D r c + D c r := by
+  dsimp only [lowerSymOffDoubleSum]
+  rw [blockSum_D]
+  let rowVal : Nat → Int := fun p =>
+    (if p = r.val then (if p = c.val then 0 else D r c) else 0) +
+    (if p = c.val then (if p = r.val then 0 else D c r) else 0)
+  have houter :
+      sumFin m (fun p =>
+        (blockSum m (fun q =>
+          if hp : p < m then
+            if hq : q < m then
+              if p = q then blockZero m
+              else blockScale (D ⟨p, hp⟩ ⟨q, hq⟩) (lowerBlock (elemD (-1) ⟨p, hp⟩ ⟨q, hq⟩))
+            else blockZero m
+          else blockZero m)).D r c) =
+      sumFin m rowVal := by
+    apply sumFin_congr20
+    intro p hp
+    rw [blockSum_D]
+    let colVal : Nat → Int := fun q =>
+      (if q = c.val then (if p = r.val then (if p = q then 0 else D r c) else 0) else 0) +
+      (if q = r.val then (if p = c.val then (if p = q then 0 else D c r) else 0) else 0)
+    have hinner :
+        sumFin m (fun q =>
+          (if hp' : p < m then
+            if hq : q < m then
+              if p = q then blockZero m
+              else blockScale (D ⟨p, hp'⟩ ⟨q, hq⟩) (lowerBlock (elemD (-1) ⟨p, hp'⟩ ⟨q, hq⟩))
+            else blockZero m
+          else blockZero m).D r c) =
+        sumFin m colVal := by
+      apply sumFin_congr20
+      intro q hq
+      rw [dite_eq_left hp, dite_eq_left hq]
+      by_cases hpq : p = q
+      · subst hpq
+        simp [colVal, blockZero, matZero]
+      · rw [ite_eq_right hpq]
+        dsimp only [colVal, blockScale, lowerBlock, matScale]
+        rw [elemD_neg_one_eq_elemSym]
+        dsimp only [CliffordOdd.elemSym]
+        rw [Int.mul_add,
+            mul_pair_ind20 (D ⟨p, hp⟩ ⟨q, hq⟩) r c ⟨p, hp⟩ ⟨q, hq⟩,
+            mul_pair_ind20 (D ⟨p, hp⟩ ⟨q, hq⟩) r c ⟨q, hq⟩ ⟨p, hp⟩]
+        dsimp only
+        have h1 :
+            (if q = c.val then (if p = r.val then D ⟨p, hp⟩ ⟨q, hq⟩ else 0) else 0) =
+            (if q = c.val then (if p = r.val then (if p = q then 0 else D r c) else 0) else 0) := by
+          by_cases hqc : q = c.val
+          · by_cases hpr : p = r.val
+            · have ep : (⟨p, hp⟩ : Fin m) = r := Fin.ext hpr
+              have eq' : (⟨q, hq⟩ : Fin m) = c := Fin.ext hqc
+              rw [ep, eq']
+              simp [hqc, hpr, hpq]
+            · simp [hqc, hpr]
+          · simp [hqc]
+        have h2 :
+            (if p = c.val then (if q = r.val then D ⟨p, hp⟩ ⟨q, hq⟩ else 0) else 0) =
+            (if q = r.val then (if p = c.val then (if p = q then 0 else D c r) else 0) else 0) := by
+          by_cases hqr : q = r.val
+          · by_cases hpc : p = c.val
+            · have ep : (⟨p, hp⟩ : Fin m) = c := Fin.ext hpc
+              have eq' : (⟨q, hq⟩ : Fin m) = r := Fin.ext hqr
+              rw [ep, eq']
+              simp [hqr, hpc, hpq]
+            · simp [hqr, hpc]
+          · simp [hqr]
+        rw [h1, h2]
+    rw [hinner]
+    dsimp only [colVal, rowVal]
+    rw [sumFin_add20, sumFin_pick20 c, sumFin_pick20 r]
+  rw [houter]
+  dsimp only [rowVal]
+  rw [sumFin_add20, sumFin_pick20 r, sumFin_pick20 c]
+  by_cases hrc : r = c
+  · subst hrc
+    simp
+  · have hval : r.val ≠ c.val := fun h => hrc (Fin.ext h)
+    have hval' : c.val ≠ r.val := fun h => hval h.symm
+    simp [hrc, hval, hval']
+
+end CliffordOddStep20a2
+
