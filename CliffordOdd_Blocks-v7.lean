@@ -3124,7 +3124,7 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
             · have ep : (⟨p, hp⟩ : Fin m) = c := Fin.ext hpc
               have eq' : (⟨q, hq⟩ : Fin m) = r := Fin.ext hqr
               rw [ep, eq', ite_eq_right hpq]
-              rw [ite_eq_left hpc, ite_eq_left hqr]
+              rw [ite_eq_left hpc, ite_eq_left hqr, ite_eq_left hqr, ite_eq_left hpc]
 
             · simp [hqr, hpc]
           · simp [hqr]
