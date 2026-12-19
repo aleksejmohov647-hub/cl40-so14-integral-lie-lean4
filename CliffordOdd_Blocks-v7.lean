@@ -3210,7 +3210,7 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
               omega
             rw [ite_eq_right hrc, ite_eq_right hrc, hsym]
             omega
-    rw [heq]
+    rw [← heq]
     exact lowerSymOffDoubleSum_mem hskew hvw hseed D
   have hdiag_mem : InDyadicLie (-1) gen (diagDiffSum v D) :=
     diagDiffSum_mem hskew hvw hseed v D
@@ -3220,13 +3220,14 @@ theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
       dsimp only [blockAdd, lowerBlock, offD]
       congr 1
       · funext r c
+        dsimp only [matAdd, matZero]
         have hp : Hd r c = (diagDiffSum v D).H r c := by rw [hd]
         rw [hp, diagDiffSum_H]
-        simp [matAdd, matZero]
+        omega
       · funext r c
+        dsimp only [matAdd]
         have hp : Dd r c = (diagDiffSum v D).D r c := by rw [hd]
         rw [hp, diagDiffSum_entry v D htr r c]
-        dsimp only [matAdd]
         by_cases hrc : r = c
         · subst hrc
           rw [ite_eq_left rfl, ite_eq_left rfl, Int.zero_add]
@@ -3243,7 +3244,12 @@ theorem block_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
     (x : BlockHD m)
     (hH : IsSkew x.H) (hD : IsEpsSym (-1) x.D) (htr : matTrace x.D = 0) :
     InDyadicLie (-1) gen x := by
-  rw [block_eq_add_upper_lower x]
+  have hx : x = blockAdd (upperBlock x.H) (lowerBlock x.D) := by
+    cases x with
+    | mk H D =>
+      dsimp only [blockAdd, upperBlock, lowerBlock]
+      congr 1 <;> (funext r c; simp [matAdd, matZero])
+  rw [hx]
   exact InDyadicLie.add
     (upperBlock_mem_of_isSkew hskew x.H hH)
     (lowerBlock_mem_eps_neg_one hskew hvw hseed x.D hD htr)
