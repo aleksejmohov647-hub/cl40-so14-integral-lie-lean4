@@ -2829,6 +2829,78 @@ private theorem mul_pair_ind {m : Nat} (a : Int) (r c u v : Fin m) :
   · have hnot : ¬(r = u ∧ c = v) := fun h => hvc (congrArg Fin.val h.2).symm
     rw [ite_eq_right hvc, ite_eq_right hnot, Int.mul_zero]
 
+open CliffordOddStep14
+
+/-- При `matTrace D = 0` сумма `diagDiffSum ref D` точно воспроизводит диагональ `D`
+    и равна `0` на всех внедиагональных позициях. -/
+theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
+    (htr : matTrace D = 0) (r c : Fin m) :
+    (diagDiffSum ref D).D r c = if r = c then D r r else 0 := by
+  dsimp only [diagDiffSum]
+  rw [blockSum_D]
+  have htr_eq : sumFin m (fun s => if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) = 0 := htr
+  by_cases hrc : r = c
+  · subst hrc
+    have hrr : r = r := rfl
+    rw [ite_eq_left hrr]
+    let fDiag : Nat → Int :=
+      fun s => if s = r.val then (if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) else 0
+    let fRef : Nat → Int :=
+      fun s => if r = ref then (if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) else 0
+    have hcongr :
+        sumFin m (fun s =>
+          (if hs : s < m then
+            blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
+          else blockZero m).D r r) =
+        sumFin m (fun s => fDiag s - fRef s) := by
+      apply sumFin_congr20
+      intro s hs
+      dsimp only [fDiag, fRef, blockScale, lowerBlock, matScale, elemDiagDiff]
+      rw [dite_eq_left hs, dite_eq_left hs, dite_eq_left hs, Int.mul_sub]
+      have h1 :
+          D ⟨s, hs⟩ ⟨s, hs⟩ * (if r = ⟨s, hs⟩ ∧ r = ⟨s, hs⟩ then (1 : Int) else 0) =
+          if s = r.val then D ⟨s, hs⟩ ⟨s, hs⟩ else 0 := by
+        by_cases hsr : s = r.val
+        · have hand : r = ⟨s, hs⟩ ∧ r = ⟨s, hs⟩ := ⟨Fin.ext hsr.symm, Fin.ext hsr.symm⟩
+          rw [ite_eq_left hsr, ite_eq_left hand, Int.mul_one]
+        · have hnot : ¬(r = ⟨s, hs⟩ ∧ r = ⟨s, hs⟩) := fun h => hsr (congrArg Fin.val h.1).symm
+          rw [ite_eq_right hsr, ite_eq_right hnot, Int.mul_zero]
+      have h2 :
+          D ⟨s, hs⟩ ⟨s, hs⟩ * (if r = ref ∧ r = ref then (1 : Int) else 0) =
+          if r = ref then D ⟨s, hs⟩ ⟨s, hs⟩ else 0 := by
+        by_cases hrref : r = ref
+        · have hand : r = ref ∧ r = ref := ⟨hrref, hrref⟩
+          rw [ite_eq_left hrref, ite_eq_left hand, Int.mul_one]
+        · have hnot : ¬(r = ref ∧ r = ref) := fun h => hrref h.1
+          rw [ite_eq_right hrref, ite_eq_right hnot, Int.mul_zero]
+      rw [h1, h2]
+    rw [hcongr, sumFin_sub20]
+    have hpick : sumFin m fDiag = D r r := by
+      dsimp only [fDiag]
+      rw [sumFin_pick20 r, dite_eq_left r.isLt]
+    have href_zero : sumFin m fRef = 0 := by
+      dsimp only [fRef]
+      by_cases hrref : r = ref
+      · simp only [ite_eq_left hrref]
+        exact htr_eq
+      · simp only [ite_eq_right hrref]
+        exact sumFin_zero m
+    rw [hpick, href_zero, Int.sub_zero]
+  · rw [ite_eq_right hrc]
+    have hz :
+        sumFin m (fun s =>
+          (if hs : s < m then
+            blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
+          else blockZero m).D r c) =
+        sumFin m (fun _ => (0 : Int)) := by
+      apply sumFin_congr20
+      intro s hs
+      have hne1 : ¬(r = ⟨s, hs⟩ ∧ c = ⟨s, hs⟩) := fun h => hrc (h.1.trans h.2.symm)
+      have hne2 : ¬(r = ref ∧ c = ref) := fun h => hrc (h.1.trans h.2.symm)
+      simp [hs, blockScale, lowerBlock, matScale, elemDiagDiff, hne1, hne2]
+    rw [hz, sumFin_zero]
+
 end CliffordOddStep19
+
 
 
