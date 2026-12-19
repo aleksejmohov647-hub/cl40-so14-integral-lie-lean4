@@ -3191,7 +3191,7 @@ theorem upperBlock_mem_local {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
       · rw [dite_eq_left hq]
         by_cases hpq : p < q
         · rw [ite_eq_left hpq]
-          exact InDyadicLie.scale (H ⟨p, hp⟩ ⟨q, hq⟩) (hskew ⟨p, hp⟩ ⟨q, hq⟩ hpq)
+          exact InDyadicLie.smul (H ⟨p, hp⟩ ⟨q, hq⟩) (hskew ⟨p, hp⟩ ⟨q, hq⟩ hpq)
         · rw [ite_eq_right hpq]
           exact InDyadicLie.zero
       · rw [dite_eq_right hq]
@@ -3252,7 +3252,7 @@ theorem upperBlock_mem_local {m : Nat} {ε : Int} {gen : BlockHD m → Prop}
               have hsub : ∀ x y : Int, x - y = x + -y := fun x y => by omega
               rw [hsub, a1, a2]
             · rw [ite_eq_right hpq]
-              simp [blockZero, matZero]
+              simp [blockZero, matZero, hpq]
           rw [sumFin_congr20 m _ _ hcol, sumFin_add20, sumFin_pick20 c, sumFin_pick20 r]
         rw [sumFin_congr20 m _ _ hrow, sumFin_add20, sumFin_pick20 r, sumFin_pick20 c]
         by_cases hlt : r.val < c.val
