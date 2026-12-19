@@ -3584,3 +3584,53 @@ private theorem blockSum_D_single {m : Nat} (r c : Fin m) :
             hf k (by omega) (by omega), Int.add_zero]
 
 end CliffordOddStep21b
+namespace CliffordOddStep21b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+
+inductive BasisTag (m : Nat) (ref : Fin m) where
+  | upper (p q : Fin m) (hlt : p.val < q.val)
+  | lowerOff (p q : Fin m) (hlt : p.val < q.val)
+  | lowerDiag (s : Fin m) (hne : s ≠ ref)
+  deriving DecidableEq
+
+def IsValidTag {m : Nat} (ε : Int) {ref : Fin m} : BasisTag m ref → Prop
+  | .upper _ _ _ => True
+  | .lowerOff _ _ _ => True
+  | .lowerDiag _ _ => ε = -1
+
+def basisVec {m : Nat} (ε : Int) (ref : Fin m) : BasisTag m ref → BlockHD m
+  | .upper p q _ => upperBlock (CliffordOdd.elemSkew p q)
+  | .lowerOff p q _ => lowerBlock (elemD ε p q)
+  | .lowerDiag s _ => lowerBlock (elemDiagDiff s ref)
+
+private theorem matTrace_elemDiagDiff {m : Nat} (s ref : Fin m) :
+    matTrace (elemDiagDiff s ref) = 0 := by
+  unfold matTrace
+  have hsub : ∀ k : Nat,
+      (if hk : k < m then elemDiagDiff s ref ⟨k, hk⟩ ⟨k, hk⟩ else 0) =
+      (if k = s.val then (1 : Int) else 0) +
+      (if k = ref.val then (-1 : Int) else 0) := by
+    intro k
+    by_cases hk : k < m
+    · rw [dite_eq_left hk]
+      dsimp only [elemDiagDiff]
+      have h1 : (⟨k, hk⟩ = s ∧ ⟨k, hk⟩ = s) ↔ k = s.val :=
+        ⟨fun h => congrArg Fin.val h.1, fun h => ⟨Fin.ext h, Fin.ext h⟩⟩
+      have h2 : (⟨k, hk⟩ = ref ∧ ⟨k, hk⟩ = ref) ↔ k = ref.val :=
+        ⟨fun h => congrArg Fin.val h.1, fun h => ⟨Fin.ext h, Fin.ext h⟩⟩
+      simp only [h1, h2]
+      by_cases hks : k = s.val <;> by_cases hkr : k = ref.val <;> simp [hks, hkr] <;> omega
+    · have hns : k ≠ s.val := fun h => hk (h ▸ s.isLt)
+      have hnr : k ≠ ref.val := fun h => hk (h ▸ ref.isLt)
+      simp [hk, hns, hnr]
+  rw [funext hsub, sumFin_add20, sumFin_delta, sumFin_delta,
+      ite_eq_left s.isLt, ite_eq_left ref.isLt]
+  omega
