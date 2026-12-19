@@ -3496,14 +3496,14 @@ theorem elemD_upper_coord {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
       simp [hne]
     · by_cases hra : r = a
       · have hcb : c ≠ b := fun heq => h ⟨hra, heq⟩
-        have hrb : r ≠ b := by
+        have hab_ne : a ≠ b := by
           intro heq
-          have hv : a.val = b.val := congrArg Fin.val (hra.symm.trans heq)
+          have hv : a.val = b.val := congrArg Fin.val heq
           omega
-        simp [hra, hcb, hrb]
+        simp [hra, hcb, hab_ne]
       · by_cases hrb : r = b
         · have hca : c ≠ a := fun heq => hswap ⟨hrb, heq⟩
-          simp [hra, hrb, hca]
+          simp [hrb, hca]
         · simp [hra, hrb]
   · rw [elemD_neg_one_eq_elemSym]
     dsimp only [CliffordOdd.elemSym]
