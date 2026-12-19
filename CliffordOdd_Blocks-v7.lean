@@ -3537,6 +3537,26 @@ open CliffordOddStep19
 open CliffordOddStep20a1
 open CliffordOddStep21a
 
+private theorem blockSum_H_zero {m : Nat} (r c : Fin m) :
+    ∀ (k : Nat) (f : Nat → BlockHD m),
+      (∀ i, i < k → (f i).H r c = 0) →
+      (blockSum k f).H r c = 0
+  | 0, _, _ => rfl
+  | k + 1, f, hf => by
+      rw [blockSum_H]; dsimp only [sumFin]; rw [← blockSum_H r c k f]
+      rw [blockSum_H_zero r c k f (fun i hi => hf i (by omega)),
+          hf k (by omega), Int.add_zero]
+
+private theorem blockSum_D_zero {m : Nat} (r c : Fin m) :
+    ∀ (k : Nat) (f : Nat → BlockHD m),
+      (∀ i, i < k → (f i).D r c = 0) →
+      (blockSum k f).D r c = 0
+  | 0, _, _ => rfl
+  | k + 1, f, hf => by
+      rw [blockSum_D]; dsimp only [sumFin]; rw [← blockSum_D r c k f]
+      rw [blockSum_D_zero r c k f (fun i hi => hf i (by omega)),
+          hf k (by omega), Int.add_zero]
+
 private theorem blockSum_H_single {m : Nat} (r c : Fin m) :
     ∀ (k j : Nat) (f : Nat → BlockHD m), j < k →
       (∀ i, i < k → i ≠ j → (f i).H r c = 0) →
