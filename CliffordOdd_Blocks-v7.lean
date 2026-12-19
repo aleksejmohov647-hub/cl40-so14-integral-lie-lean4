@@ -3449,3 +3449,73 @@ theorem inDyadicLie_iff_isAdmissibleBlock {m : Nat} {ε : Int}
     · exact block_mem_eps_neg_one hskew hvw hseed x hx.1 hx.2.1 (hx.2.2 rfl)
 
 end CliffordOddStep20b2
+namespace CliffordOddStep21a
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOddStep19
+
+/-- На строго верхнетреугольных позициях `(r, c)` (`r < c`) базисный элемент
+    `elemSkew a b` (`a < b`) равен `1` при `(r, c) = (a, b)` и `0` иначе. -/
+theorem elemSkew_upper_coord {m : Nat} (a b r c : Fin m)
+    (hab : a.val < b.val) (hrc : r.val < c.val) :
+    CliffordOdd.elemSkew a b r c = if r = a ∧ c = b then 1 else 0 := by
+  dsimp only [CliffordOdd.elemSkew]
+  have hswap : ¬(r = b ∧ c = a) := by
+    intro h
+    have h1 : r.val = b.val := congrArg Fin.val h.1
+    have h2 : c.val = a.val := congrArg Fin.val h.2
+    omega
+  rw [ite_eq_right hswap]
+  by_cases h : r = a ∧ c = b
+  · rw [ite_eq_left h, ite_eq_left h]
+    omega
+  · rw [ite_eq_right h, ite_eq_right h]
+    omega
+
+/-- На строго верхнетреугольных позициях `(r, c)` (`r < c`) базисный элемент
+    `elemD ε a b` (`a < b`, `ε ∈ {1, -1}`) равен `1` при `(r, c) = (a, b)` и `0` иначе. -/
+theorem elemD_upper_coord {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (a b r c : Fin m) (hab : a.val < b.val) (hrc : r.val < c.val) :
+    elemD ε a b r c = if r = a ∧ c = b then 1 else 0 := by
+  have hswap : ¬(r = b ∧ c = a) := by
+    intro h
+    have h1 : r.val = b.val := congrArg Fin.val h.1
+    have h2 : c.val = a.val := congrArg Fin.val h.2
+    omega
+  rcases hε with rfl | rfl
+  · dsimp only [elemD]
+    rw [ite_eq_right hswap]
+    by_cases h : r = a ∧ c = b
+    · rw [ite_eq_left h, ite_eq_left h]
+      omega
+    · rw [ite_eq_right h, ite_eq_right h]
+      omega
+  · rw [elemD_neg_one_eq_elemSym]
+    dsimp only [CliffordOdd.elemSym]
+    rw [ite_eq_right hswap]
+    by_cases h : r = a ∧ c = b
+    · rw [ite_eq_left h, ite_eq_left h]
+      omega
+    · rw [ite_eq_right h, ite_eq_right h]
+      omega
+
+/-- На диагональных позициях `(t, t)` (`t ≠ ref`) базисный элемент
+    `elemDiagDiff s ref` равен `1` при `t = s` и `0` иначе. -/
+theorem elemDiagDiff_coord {m : Nat} (s ref t : Fin m)
+    (ht : t ≠ ref) :
+    elemDiagDiff s ref t t = if t = s then 1 else 0 := by
+  dsimp only [elemDiagDiff]
+  have hnotRef : ¬(t = ref ∧ t = ref) := fun h => ht h.1
+  rw [ite_eq_right hnotRef]
+  by_cases hts : t = s
+  · have hEq : t = s ∧ t = s := ⟨hts, hts⟩
+    rw [ite_eq_left hEq, ite_eq_left hts]
+    omega
+  · have hNe : ¬(t = s ∧ t = s) := fun h => hts h.1
+    rw [ite_eq_right hNe, ite_eq_right hts]
+    omega
+
+end CliffordOddStep21a
