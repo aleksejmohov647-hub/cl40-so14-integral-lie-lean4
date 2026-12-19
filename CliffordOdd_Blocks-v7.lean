@@ -2975,9 +2975,9 @@ theorem sumFin_pick20 {m : Nat} (t : Fin m) (g : Nat → Int) :
     apply sumFin_congr20
     intro k _
     by_cases h : k = t.val
-    · rw [ite_eq_left h]
+    · rw [ite_eq_left h, ite_eq_left h]
       exact congrArg g h
-    · rw [ite_eq_right h]
+    · rw [ite_eq_right h, ite_eq_right h]
   rw [hrew, sumFin_delta, ite_eq_left t.isLt]
 
 theorem mul_pair_ind20 {m : Nat} (a : Int) (r c u v : Fin m) :
@@ -3045,4 +3045,3 @@ theorem lowerSymOffDoubleSum_H {m : Nat} (D : Mat m) (r c : Fin m) :
   exact hz m
 
 end CliffordOddStep20a1
-
