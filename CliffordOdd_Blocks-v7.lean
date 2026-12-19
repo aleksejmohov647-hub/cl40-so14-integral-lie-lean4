@@ -3143,3 +3143,132 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
     simp [hrc, hval, hval']
 
 end CliffordOddStep20a2
+namespace CliffordOddStep20b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOddStep14
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep20a2
+
+/-- `H`-компонента `diagDiffSum ref D` тождественно равна `0`. -/
+theorem diagDiffSum_H {m : Nat} (ref : Fin m) (D : Mat m) (r c : Fin m) :
+    (diagDiffSum ref D).H r c = 0 := by
+  dsimp only [diagDiffSum]
+  rw [blockSum_H]
+  have hz : ∀ k : Nat,
+      sumFin k (fun s =>
+        (if hs : s < m then
+          blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
+        else blockZero m).H r c) = 0 := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+        dsimp only [sumFin]
+        rw [ih]
+        by_cases hk : k < m
+        · rw [dite_eq_left hk]
+          simp [blockScale, lowerBlock, matScale, matZero]
+        · rw [dite_eq_right hk]
+          simp [blockZero, matZero]
+  exact hz m
+
+/-- Для `ε = -1` всякая симметричная бесследовая матрица `D` лежит в `InDyadicLie (-1) gen`
+    как `lowerBlock D` (опорный индекс берётся прямо из затравки `v`). -/
+theorem lowerBlock_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie (-1) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie (-1) gen (lowerBlock (elemD (-1) v w)))
+    (D : Mat m) (hD : IsEpsSym (-1) D) (htr : matTrace D = 0) :
+    InDyadicLie (-1) gen (lowerBlock D) := by
+  let offD : Mat m := fun r c => if r = c then 0 else D r c
+  have hoff_mem : InDyadicLie (-1) gen (lowerBlock offD) := by
+    apply InDyadicLie.half
+    have heq : lowerSymOffDoubleSum D = blockScale 2 (lowerBlock offD) := by
+      cases hsum : lowerSymOffDoubleSum D with
+      | mk Hsum Dsum =>
+        dsimp only [blockScale, lowerBlock, offD]
+        congr 1
+        · funext r c
+          have hp : Hsum r c = (lowerSymOffDoubleSum D).H r c := by rw [hsum]
+          rw [hp, lowerSymOffDoubleSum_H]
+          simp [matScale, matZero]
+        · funext r c
+          have hp : Dsum r c = (lowerSymOffDoubleSum D).D r c := by rw [hsum]
+          rw [hp, lowerSymOffDoubleSum_D]
+          dsimp only [matScale]
+          by_cases hrc : r = c
+          · rw [ite_eq_left hrc, ite_eq_left hrc, Int.mul_zero]
+          · have hsym : D c r = D r c := by
+              have h := hD r c
+              rw [Int.neg_one_mul] at h
+              omega
+            rw [ite_eq_right hrc, ite_eq_right hrc, hsym]
+            omega
+    rw [heq]
+    exact lowerSymOffDoubleSum_mem hskew hvw hseed D
+  have hdiag_mem : InDyadicLie (-1) gen (diagDiffSum v D) :=
+    diagDiffSum_mem hskew hvw hseed v D
+  have hdecomp : lowerBlock D = blockAdd (lowerBlock offD) (diagDiffSum v D) := by
+    cases hd : diagDiffSum v D with
+    | mk Hd Dd =>
+      dsimp only [blockAdd, lowerBlock, offD]
+      congr 1
+      · funext r c
+        have hp : Hd r c = (diagDiffSum v D).H r c := by rw [hd]
+        rw [hp, diagDiffSum_H]
+        simp [matAdd, matZero]
+      · funext r c
+        have hp : Dd r c = (diagDiffSum v D).D r c := by rw [hd]
+        rw [hp, diagDiffSum_entry v D htr r c]
+        dsimp only [matAdd]
+        by_cases hrc : r = c
+        · subst hrc
+          rw [ite_eq_left rfl, ite_eq_left rfl, Int.zero_add]
+        · rw [ite_eq_right hrc, ite_eq_right hrc, Int.add_zero]
+  rw [hdecomp]
+  exact InDyadicLie.add hoff_mem hdiag_mem
+
+/-- Для `ε = -1` каждый допустимый блок `x = (H, D)` лежит в `InDyadicLie (-1) gen`. -/
+theorem block_mem_eps_neg_one {m : Nat} {gen : BlockHD m → Prop}
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie (-1) gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie (-1) gen (lowerBlock (elemD (-1) v w)))
+    (x : BlockHD m)
+    (hH : IsSkew x.H) (hD : IsEpsSym (-1) x.D) (htr : matTrace x.D = 0) :
+    InDyadicLie (-1) gen x := by
+  rw [block_eq_add_upper_lower x]
+  exact InDyadicLie.add
+    (upperBlock_mem_of_isSkew hskew x.H hH)
+    (lowerBlock_mem_eps_neg_one hskew hvw hseed x.D hD htr)
+
+/-- Двусторонняя характеризация замыкания `InDyadicLie ε gen` для обоих знаков `ε ∈ {1, -1}`. -/
+theorem inDyadicLie_iff_isAdmissibleBlock {m : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1)
+    {gen : BlockHD m → Prop}
+    (hgen : ∀ x, gen x → IsAdmissibleBlock ε x)
+    (hskew : ∀ a b : Fin m, a.val < b.val →
+      InDyadicLie ε gen (upperBlock (CliffordOdd.elemSkew a b)))
+    {v w : Fin m} (hvw : v ≠ w)
+    (hseed : InDyadicLie ε gen (lowerBlock (elemD ε v w)))
+    (x : BlockHD m) :
+    InDyadicLie ε gen x ↔ IsAdmissibleBlock ε x := by
+  constructor
+  · exact inDyadicLie_sound hε hgen
+  · intro hx
+    rcases hε with rfl | rfl
+    · have hDskew : ∀ r c : Fin m, x.D c r = -x.D r c := by
+        intro r c
+        have h := hx.2.1 r c
+        rw [Int.one_mul] at h
+        exact h
+      exact block_mem_eps_one hskew hvw hseed x hx.1 hDskew
+    · exact block_mem_eps_neg_one hskew hvw hseed x hx.1 hx.2.1 (hx.2.2 rfl)
+
+end CliffordOddStep20b
