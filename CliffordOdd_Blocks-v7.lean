@@ -3470,9 +3470,9 @@ theorem elemSkew_upper_coord {m : Nat} (a b r c : Fin m)
     omega
   rw [ite_eq_right hswap]
   by_cases h : r = a ∧ c = b
-  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_left h]
     omega
-  · rw [ite_eq_right h, ite_eq_right h]
+  · rw [ite_eq_right h]
     omega
 
 /-- На строго верхнетреугольных позициях `(r, c)` (`r < c`) базисный элемент
@@ -3486,20 +3486,20 @@ theorem elemD_upper_coord {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
     have h2 : c.val = a.val := congrArg Fin.val h.2
     omega
   rcases hε with rfl | rfl
-  · dsimp only [elemD]
+  · dsimp only [elemD, elemUnit]
     rw [ite_eq_right hswap]
     by_cases h : r = a ∧ c = b
-    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_left h]
       omega
-    · rw [ite_eq_right h, ite_eq_right h]
+    · rw [ite_eq_right h]
       omega
   · rw [elemD_neg_one_eq_elemSym]
     dsimp only [CliffordOdd.elemSym]
     rw [ite_eq_right hswap]
     by_cases h : r = a ∧ c = b
-    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_left h]
       omega
-    · rw [ite_eq_right h, ite_eq_right h]
+    · rw [ite_eq_right h]
       omega
 
 /-- На диагональных позициях `(t, t)` (`t ≠ ref`) базисный элемент
@@ -3507,7 +3507,7 @@ theorem elemD_upper_coord {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
 theorem elemDiagDiff_coord {m : Nat} (s ref t : Fin m)
     (ht : t ≠ ref) :
     elemDiagDiff s ref t t = if t = s then 1 else 0 := by
-  dsimp only [elemDiagDiff]
+  dsimp only [elemDiagDiff, elemUnit]
   have hnotRef : ¬(t = ref ∧ t = ref) := fun h => ht h.1
   rw [ite_eq_right hnotRef]
   by_cases hts : t = s
