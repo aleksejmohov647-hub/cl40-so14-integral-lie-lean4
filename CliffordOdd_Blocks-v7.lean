@@ -3120,9 +3120,12 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
             (if q = r.val then (if p = c.val then (if p = q then 0 else D c r) else 0) else 0) := by
           by_cases hqr : q = r.val
           · by_cases hpc : p = c.val
+                
             · have ep : (⟨p, hp⟩ : Fin m) = c := Fin.ext hpc
               have eq' : (⟨q, hq⟩ : Fin m) = r := Fin.ext hqr
               rw [ep, eq', ite_eq_right hpq]
+              rw [ite_eq_left hpc, ite_eq_left hqr]
+
             · simp [hqr, hpc]
           · simp [hqr]
         rw [h1, h2]
