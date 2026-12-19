@@ -2940,110 +2940,6 @@ theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
         hne1, hne2, ↓reduceIte, Int.sub_zero, Int.mul_zero]
     rw [hz, CliffordOdd.sumFin_zero]
 
-namespace CliffordOddStep20a1
-open CliffordOdd
-open CliffordOdd.CliffordOddStep01
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
-open CliffordOddStep14
-open CliffordOddStep19
-
-theorem sumFin_add20 :
-    ∀ (k : Nat) (f g : Nat → Int),
-      sumFin k (fun i => f i + g i) = sumFin k f + sumFin k g
-  | 0, _, _ => rfl
-  | k + 1, f, g => by
-      dsimp only [sumFin]
-      rw [sumFin_add20 k f g]
-      omega
-
-theorem sumFin_congr20 :
-    ∀ (k : Nat) (f g : Nat → Int),
-      (∀ i, i < k → f i = g i) → sumFin k f = sumFin k g
-  | 0, _, _, _ => rfl
-  | k + 1, f, g, h => by
-      dsimp only [sumFin]
-      rw [sumFin_congr20 k f g (fun i hi => h i (by omega)), h k (by omega)]
-
-theorem sumFin_pick20 {m : Nat} (t : Fin m) (g : Nat → Int) :
-    sumFin m (fun k => if k = t.val then g k else 0) = g t.val := by
-  have hrew :
-      sumFin m (fun k => if k = t.val then g k else 0) =
-      sumFin m (fun k => if k = t.val then g t.val else 0) := by
-    apply sumFin_congr20
-    intro k _
-    by_cases h : k = t.val
-    · rw [ite_eq_left h, ite_eq_left h]
-      exact congrArg g h
-    · rw [ite_eq_right h, ite_eq_right h]
-  rw [hrew, sumFin_delta, ite_eq_left t.isLt]
-
-theorem mul_pair_ind20 {m : Nat} (a : Int) (r c u v : Fin m) :
-    a * (if r = u ∧ c = v then (1 : Int) else 0) =
-      if v.val = c.val then (if u.val = r.val then a else 0) else 0 := by
-  by_cases hvc : v.val = c.val
-  · rw [ite_eq_left hvc]
-    by_cases hur : u.val = r.val
-    · have hand : r = u ∧ c = v := ⟨Fin.ext hur.symm, Fin.ext hvc.symm⟩
-      rw [ite_eq_left hur, ite_eq_left hand, Int.mul_one]
-    · have hnot : ¬(r = u ∧ c = v) := fun h => hur (congrArg Fin.val h.1).symm
-      rw [ite_eq_right hur, ite_eq_right hnot, Int.mul_zero]
-  · have hnot : ¬(r = u ∧ c = v) := fun h => hvc (congrArg Fin.val h.2).symm
-    rw [ite_eq_right hvc, ite_eq_right hnot, Int.mul_zero]
-
-/-- `H`-компонента `lowerSymOffDoubleSum D` тождественно равна `0`. -/
-theorem lowerSymOffDoubleSum_H {m : Nat} (D : Mat m) (r c : Fin m) :
-    (lowerSymOffDoubleSum D).H r c = 0 := by
-  dsimp only [lowerSymOffDoubleSum]
-  rw [blockSum_H]
-  have hz : ∀ k : Nat,
-      sumFin k (fun p =>
-        (blockSum m (fun q =>
-          if hp : p < m then
-            if hq : q < m then
-              if p = q then blockZero m
-              else blockScale (D ⟨p, hp⟩ ⟨q, hq⟩) (lowerBlock (elemD (-1) ⟨p, hp⟩ ⟨q, hq⟩))
-            else blockZero m
-          else blockZero m)).H r c) = 0 := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        dsimp only [sumFin]
-        rw [ih, blockSum_H]
-        have hz2 : ∀ j : Nat,
-            sumFin j (fun q =>
-              (if hp : k < m then
-                if hq : q < m then
-                  if k = q then blockZero m
-                  else blockScale (D ⟨k, hp⟩ ⟨q, hq⟩) (lowerBlock (elemD (-1) ⟨k, hp⟩ ⟨q, hq⟩))
-                else blockZero m
-              else blockZero m).H r c) = 0 := by
-          intro j
-          induction j with
-          | zero => rfl
-          | succ j ih2 =>
-              dsimp only [sumFin]
-              rw [ih2]
-              by_cases hk : k < m
-              · rw [dite_eq_left hk]
-                by_cases hj : j < m
-                · rw [dite_eq_left hj]
-                  by_cases hkj : k = j
-                  · rw [ite_eq_left hkj]
-                    simp [blockZero, matZero]
-                  · rw [ite_eq_right hkj]
-                    simp [blockScale, lowerBlock, matScale, matZero]
-                · rw [dite_eq_right hj]
-                  simp [blockZero, matZero]
-              · rw [dite_eq_right hk]
-                simp [blockZero, matZero]
-        rw [hz2 m]
-        omega
-  exact hz m
-
 namespace CliffordOddStep20a2
 open CliffordOdd
 open CliffordOdd.CliffordOddStep01
@@ -3108,8 +3004,8 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
           · by_cases hpr : p = r.val
             · have ep : (⟨p, hp⟩ : Fin m) = r := Fin.ext hpr
               have eq' : (⟨q, hq⟩ : Fin m) = c := Fin.ext hqc
-              rw [ep, eq']
-              simp [hqc, hpr, hpq]
+              rw [ep, eq', ite_eq_right hpq]
+              simp [hqc, hpr]
             · simp [hqc, hpr]
           · simp [hqc]
         have h2 :
@@ -3119,8 +3015,8 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
           · by_cases hpc : p = c.val
             · have ep : (⟨p, hp⟩ : Fin m) = c := Fin.ext hpc
               have eq' : (⟨q, hq⟩ : Fin m) = r := Fin.ext hqr
-              rw [ep, eq']
-              simp [hqr, hpc, hpq]
+              rw [ep, eq', ite_eq_right hpq]
+              simp [hqr, hpc]
             · simp [hqr, hpc]
           · simp [hqr]
         rw [h1, h2]
@@ -3138,4 +3034,3 @@ theorem lowerSymOffDoubleSum_D {m : Nat} (D : Mat m) (r c : Fin m) :
     simp [hrc, hval, hval']
 
 end CliffordOddStep20a2
-
