@@ -2773,6 +2773,15 @@ theorem inDyadicLie_sound {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
 
 #print axioms inDyadicLie_sound
 
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07
+
 /-- Двойная сумма внедиагональных симметричных элементов `elemD (-1) p q` (`p ≠ q`),
     воспроизводящая `D r c + D c r` вне диагонали и `0` на диагонали. -/
 def lowerSymOffDoubleSum {m : Nat} (D : Mat m) : BlockHD m :=
@@ -2798,11 +2807,11 @@ theorem lowerSymOffDoubleSum_mem {m : Nat} {gen : BlockHD m → Prop}
   intro p hp
   apply blockSum_mem
   intro q hq
-  rw [dif_pos hp, dif_pos hq]
+  rw [dite_eq_left hp, dite_eq_left hq]
   by_cases hpq : p = q
-  · rw [if_pos hpq]
+  · rw [ite_eq_left hpq]
     exact InDyadicLie.zero
-  · rw [if_neg hpq]
+  · rw [ite_eq_right hpq]
     have hne : (⟨p, hp⟩ : Fin m) ≠ ⟨q, hq⟩ := fun h => hpq (congrArg Fin.val h)
     exact InDyadicLie.smul _ (lower_elemD_all (Or.inr rfl) hskew hvw hseed hne)
 
@@ -2811,12 +2820,13 @@ private theorem mul_pair_ind {m : Nat} (a : Int) (r c u v : Fin m) :
     a * (if r = u ∧ c = v then (1 : Int) else 0) =
       if v.val = c.val then (if u.val = r.val then a else 0) else 0 := by
   by_cases hvc : v.val = c.val
-  · rw [if_pos hvc]
+  · rw [ite_eq_left hvc]
     by_cases hur : u.val = r.val
-    · have hu : r = u := Fin.ext hur.symm
-      have hv : c = v := Fin.ext hvc.symm
-      rw [if_pos hur, if_pos ⟨hu, hv⟩, Int.mul_one]
-    · have hne : r ≠ u := fun h => hur (congrArg Fin.val h).symm
-      rw [if_neg hur, if_neg (fun h => hne h.1), Int.mul_zero]
-  · have hne : c ≠ v := fun h => hvc (congrArg Fin.val h).symm
-    rw [if_neg hvc, if_neg (fun h => hne h.2), Int.mul_zero]
+    · have hand : r = u ∧ c = v := ⟨Fin.ext hur.symm, Fin.ext hvc.symm⟩
+      rw [ite_eq_left hur, ite_eq_left hand, Int.mul_one]
+    · have hnot : ¬(r = u ∧ c = v) := fun h => hur (congrArg Fin.val h.1).symm
+      rw [ite_eq_right hur, ite_eq_right hnot, Int.mul_zero]
+  · have hnot : ¬(r = u ∧ c = v) := fun h => hvc (congrArg Fin.val h.2).symm
+    rw [ite_eq_right hvc, ite_eq_right hnot, Int.mul_zero]
+
+end CliffordOddStep20
