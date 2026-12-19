@@ -3634,3 +3634,45 @@ private theorem matTrace_elemDiagDiff {m : Nat} (s ref : Fin m) :
   rw [funext hsub, sumFin_add20, sumFin_delta, sumFin_delta,
       ite_eq_left s.isLt, ite_eq_left ref.isLt]
   omega
+theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) (t : BasisTag m ref) (ht : IsValidTag ε t) :
+    IsAdmissibleBlock ε (basisVec ε ref t) := by
+  have htrZero : matTrace (matZero m) = 0 := by
+    unfold matTrace matZero
+    have hf : (fun k => if _ : k < m then (0 : Int) else 0) = fun _ => 0 := by
+      funext k; by_cases hk : k < m <;> simp [hk]
+    rw [hf, CliffordOdd.sumFin_zero]
+  cases t with
+  | upper p q _ =>
+      exact ⟨elemSkew_isSkew_pred p q,
+        fun r c => by simp [upperBlock, matZero], fun _ => htrZero⟩
+  | lowerOff p q hpq =>
+      refine ⟨fun r c => by simp [lowerBlock, matZero],
+        elemD_isEpsSym (eps_sq_eq_one_of_unit hε) p q, fun hneg => ?_⟩
+      unfold matTrace lowerBlock
+      dsimp only
+      have hne : p ≠ q := fun h => by
+        have hv : p.val = q.val := congrArg Fin.val h
+        omega
+      have hf : (fun k => if hk : k < m then
+          elemD ε p q ⟨k, hk⟩ ⟨k, hk⟩ else 0) = fun _ => 0 := by
+        funext k
+        by_cases hk : k < m
+        · rw [dite_eq_left hk, hneg, elemD_neg_one_eq_elemSym]
+          dsimp only [CliffordOdd.elemSym]
+          have h1 : ¬(⟨k, hk⟩ = p ∧ ⟨k, hk⟩ = q) :=
+            fun h => hne (h.1.symm.trans h.2)
+          have h2 : ¬(⟨k, hk⟩ = q ∧ ⟨k, hk⟩ = p) :=
+            fun h => hne (h.2.symm.trans h.1)
+          simp [h1, h2]
+        · rw [dite_eq_right hk]
+      rw [hf, CliffordOdd.sumFin_zero]
+  | lowerDiag s _ =>
+      have hneg : ε = -1 := ht
+      refine ⟨fun r c => by simp [lowerBlock, matZero], ?_, fun _ => matTrace_elemDiagDiff s ref⟩
+      intro r c
+      dsimp only [lowerBlock, elemDiagDiff]
+      rw [hneg, Int.neg_one_mul]
+      by_cases hrs : r = s <;> by_cases hcs : c = s <;>
+        by_cases hrr : r = ref <;> by_cases hcr : c = ref <;>
+        simp [hrs, hcs, hrr, hcr]
