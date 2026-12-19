@@ -2829,5 +2829,6 @@ private theorem mul_pair_ind {m : Nat} (a : Int) (r c u v : Fin m) :
   · have hnot : ¬(r = u ∧ c = v) := fun h => hvc (congrArg Fin.val h.2).symm
     rw [ite_eq_right hvc, ite_eq_right hnot, Int.mul_zero]
 
-end CliffordOddStep20
+end CliffordOddStep19
+
 
