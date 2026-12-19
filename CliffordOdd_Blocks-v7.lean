@@ -2831,6 +2831,36 @@ private theorem mul_pair_ind {m : Nat} (a : Int) (r c u v : Fin m) :
 
 open CliffordOddStep14
 
+private theorem sumFin_congr20b :
+    ∀ (k : Nat) (f g : Nat → Int),
+      (∀ i, i < k → f i = g i) → sumFin k f = sumFin k g
+  | 0, _, _, _ => rfl
+  | k + 1, f, g, h => by
+      dsimp only [sumFin]
+      rw [sumFin_congr20b k f g (fun i hi => h i (by omega)), h k (by omega)]
+
+private theorem sumFin_sub20b :
+    ∀ (k : Nat) (f g : Nat → Int),
+      sumFin k (fun i => f i - g i) = sumFin k f - sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by
+      dsimp only [sumFin]
+      rw [sumFin_sub20b k f g]
+      omega
+
+private theorem sumFin_pick20b {m : Nat} (t : Fin m) (g : Nat → Int) :
+    sumFin m (fun k => if k = t.val then g k else 0) = g t.val := by
+  have hrew :
+      sumFin m (fun k => if k = t.val then g k else 0) =
+      sumFin m (fun k => if k = t.val then g t.val else 0) := by
+    apply sumFin_congr20b
+    intro k _
+    by_cases h : k = t.val
+    · rw [ite_eq_left h, ite_eq_left h]
+      exact congrArg g h
+    · rw [ite_eq_right h, ite_eq_right h]
+  rw [hrew, sumFin_delta, ite_eq_left t.isLt]
+
 /-- При `matTrace D = 0` сумма `diagDiffSum ref D` точно воспроизводит диагональ `D`
     и равна `0` на всех внедиагональных позициях. -/
 theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
@@ -2853,10 +2883,10 @@ theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
             blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
           else blockZero m).D r r) =
         sumFin m (fun s => fDiag s - fRef s) := by
-      apply sumFin_congr20
+      apply sumFin_congr20b
       intro s hs
-      dsimp only [fDiag, fRef, blockScale, lowerBlock, matScale, elemDiagDiff]
-      rw [dite_eq_left hs, dite_eq_left hs, dite_eq_left hs, Int.mul_sub]
+      simp only [fDiag, fRef, blockScale, lowerBlock, matScale, elemDiagDiff,
+        hs, ↓reduceDIte, Int.mul_sub]
       have h1 :
           D ⟨s, hs⟩ ⟨s, hs⟩ * (if r = ⟨s, hs⟩ ∧ r = ⟨s, hs⟩ then (1 : Int) else 0) =
           if s = r.val then D ⟨s, hs⟩ ⟨s, hs⟩ else 0 := by
@@ -2874,17 +2904,26 @@ theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
         · have hnot : ¬(r = ref ∧ r = ref) := fun h => hrref h.1
           rw [ite_eq_right hrref, ite_eq_right hnot, Int.mul_zero]
       rw [h1, h2]
-    rw [hcongr, sumFin_sub20]
+    rw [hcongr, sumFin_sub20b]
     have hpick : sumFin m fDiag = D r r := by
       dsimp only [fDiag]
-      rw [sumFin_pick20 r, dite_eq_left r.isLt]
+      rw [sumFin_pick20b r, dite_eq_left r.isLt]
     have href_zero : sumFin m fRef = 0 := by
-      dsimp only [fRef]
       by_cases hrref : r = ref
-      · simp only [ite_eq_left hrref]
-        exact htr_eq
-      · simp only [ite_eq_right hrref]
-        exact sumFin_zero m
+      · have hEq :
+            sumFin m fRef =
+            sumFin m (fun s => if hs : s < m then D ⟨s, hs⟩ ⟨s, hs⟩ else 0) := by
+          apply sumFin_congr20b
+          intro s _
+          dsimp only [fRef]
+          rw [ite_eq_left hrref]
+        rw [hEq, htr_eq]
+      · have hEq : sumFin m fRef = sumFin m (fun _ => (0 : Int)) := by
+          apply sumFin_congr20b
+          intro s _
+          dsimp only [fRef]
+          rw [ite_eq_right hrref]
+        rw [hEq, CliffordOdd.sumFin_zero]
     rw [hpick, href_zero, Int.sub_zero]
   · rw [ite_eq_right hrc]
     have hz :
@@ -2893,14 +2932,12 @@ theorem diagDiffSum_entry {m : Nat} (ref : Fin m) (D : Mat m)
             blockScale (D ⟨s, hs⟩ ⟨s, hs⟩) (lowerBlock (elemDiagDiff ⟨s, hs⟩ ref))
           else blockZero m).D r c) =
         sumFin m (fun _ => (0 : Int)) := by
-      apply sumFin_congr20
+      apply sumFin_congr20b
       intro s hs
       have hne1 : ¬(r = ⟨s, hs⟩ ∧ c = ⟨s, hs⟩) := fun h => hrc (h.1.trans h.2.symm)
       have hne2 : ¬(r = ref ∧ c = ref) := fun h => hrc (h.1.trans h.2.symm)
-      simp [hs, blockScale, lowerBlock, matScale, elemDiagDiff, hne1, hne2]
-    rw [hz, sumFin_zero]
+      simp only [hs, ↓reduceDIte, blockScale, lowerBlock, matScale, elemDiagDiff,
+        hne1, hne2, ↓reduceIte, Int.sub_zero, Int.mul_zero]
+    rw [hz, CliffordOdd.sumFin_zero]
 
 end CliffordOddStep19
-
-
-
