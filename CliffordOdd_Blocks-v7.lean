@@ -3589,51 +3589,12 @@ open CliffordOdd
 open CliffordOdd.CliffordOddStep01
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
 open CliffordOddStep19
 open CliffordOddStep20a1
 open CliffordOddStep21a
 
-inductive BasisTag (m : Nat) (ref : Fin m) where
-  | upper (p q : Fin m) (hlt : p.val < q.val)
-  | lowerOff (p q : Fin m) (hlt : p.val < q.val)
-  | lowerDiag (s : Fin m) (hne : s ≠ ref)
-  deriving DecidableEq
-
-def IsValidTag {m : Nat} (ε : Int) {ref : Fin m} : BasisTag m ref → Prop
-  | .upper _ _ _ => True
-  | .lowerOff _ _ _ => True
-  | .lowerDiag _ _ => ε = -1
-
-def basisVec {m : Nat} (ε : Int) (ref : Fin m) : BasisTag m ref → BlockHD m
-  | .upper p q _ => upperBlock (CliffordOdd.elemSkew p q)
-  | .lowerOff p q _ => lowerBlock (elemD ε p q)
-  | .lowerDiag s _ => lowerBlock (elemDiagDiff s ref)
-
-private theorem matTrace_elemDiagDiff {m : Nat} (s ref : Fin m) :
-    matTrace (elemDiagDiff s ref) = 0 := by
-  unfold matTrace
-  have hsub : ∀ k : Nat,
-      (if hk : k < m then elemDiagDiff s ref ⟨k, hk⟩ ⟨k, hk⟩ else 0) =
-      (if k = s.val then (1 : Int) else 0) +
-      (if k = ref.val then (-1 : Int) else 0) := by
-    intro k
-    by_cases hk : k < m
-    · rw [dite_eq_left hk]
-      dsimp only [elemDiagDiff]
-      have h1 : (⟨k, hk⟩ = s ∧ ⟨k, hk⟩ = s) ↔ k = s.val :=
-        ⟨fun h => congrArg Fin.val h.1, fun h => ⟨Fin.ext h, Fin.ext h⟩⟩
-      have h2 : (⟨k, hk⟩ = ref ∧ ⟨k, hk⟩ = ref) ↔ k = ref.val :=
-        ⟨fun h => congrArg Fin.val h.1, fun h => ⟨Fin.ext h, Fin.ext h⟩⟩
-      simp only [h1, h2]
-      by_cases hks : k = s.val <;> by_cases hkr : k = ref.val <;> simp [hks, hkr] <;> omega
-    · have hns : k ≠ s.val := fun h => hk (h ▸ s.isLt)
-      have hnr : k ≠ ref.val := fun h => hk (h ▸ ref.isLt)
-      simp [hk, hns, hnr]
-  rw [funext hsub, sumFin_add20, sumFin_delta, sumFin_delta,
-      ite_eq_left s.isLt, ite_eq_left ref.isLt]
-  omega
 theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
     (ref : Fin m) (t : BasisTag m ref) (ht : IsValidTag ε t) :
     IsAdmissibleBlock ε (basisVec ε ref t) := by
@@ -3644,9 +3605,11 @@ theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
     rw [hf, CliffordOdd.sumFin_zero]
   cases t with
   | upper p q _ =>
+      dsimp only [basisVec]
       exact ⟨elemSkew_isSkew_pred p q,
         fun r c => by simp [upperBlock, matZero], fun _ => htrZero⟩
   | lowerOff p q hpq =>
+      dsimp only [basisVec]
       refine ⟨fun r c => by simp [lowerBlock, matZero],
         elemD_isEpsSym (eps_sq_eq_one_of_unit hε) p q, fun hneg => ?_⟩
       unfold matTrace lowerBlock
@@ -3668,6 +3631,7 @@ theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
         · rw [dite_eq_right hk]
       rw [hf, CliffordOdd.sumFin_zero]
   | lowerDiag s _ =>
+      dsimp only [basisVec]
       have hneg : ε = -1 := ht
       refine ⟨fun r c => by simp [lowerBlock, matZero], ?_, fun _ => matTrace_elemDiagDiff s ref⟩
       intro r c
@@ -3676,3 +3640,5 @@ theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
       by_cases hrs : r = s <;> by_cases hcs : c = s <;>
         by_cases hrr : r = ref <;> by_cases hcr : c = ref <;>
         simp [hrs, hcs, hrr, hcr]
+
+end CliffordOddStep21b
