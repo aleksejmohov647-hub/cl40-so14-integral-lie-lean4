@@ -3526,3 +3526,41 @@ theorem elemDiagDiff_coord {m : Nat} (s ref t : Fin m)
   · simp [hts, ht]
 
 end CliffordOddStep21a
+namespace CliffordOddStep21b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+
+private theorem blockSum_H_single {m : Nat} (r c : Fin m) :
+    ∀ (k j : Nat) (f : Nat → BlockHD m), j < k →
+      (∀ i, i < k → i ≠ j → (f i).H r c = 0) →
+      (blockSum k f).H r c = (f j).H r c
+  | 0, _, _, hj, _ => by omega
+  | k + 1, j, f, hj, hf => by
+      rw [blockSum_H]; dsimp only [sumFin]; rw [← blockSum_H r c k f]
+      by_cases hjk : j = k
+      · subst hjk
+        rw [blockSum_H_zero r c j f (fun i hi => hf i (by omega) (by omega)), Int.zero_add]
+      · rw [blockSum_H_single r c k j f (by omega) (fun i hi h => hf i (by omega) h),
+            hf k (by omega) (by omega), Int.add_zero]
+
+private theorem blockSum_D_single {m : Nat} (r c : Fin m) :
+    ∀ (k j : Nat) (f : Nat → BlockHD m), j < k →
+      (∀ i, i < k → i ≠ j → (f i).D r c = 0) →
+      (blockSum k f).D r c = (f j).D r c
+  | 0, _, _, hj, _ => by omega
+  | k + 1, j, f, hj, hf => by
+      rw [blockSum_D]; dsimp only [sumFin]; rw [← blockSum_D r c k f]
+      by_cases hjk : j = k
+      · subst hjk
+        rw [blockSum_D_zero r c j f (fun i hi => hf i (by omega) (by omega)), Int.zero_add]
+      · rw [blockSum_D_single r c k j f (by omega) (fun i hi h => hf i (by omega) h),
+            hf k (by omega) (by omega), Int.add_zero]
+
+end CliffordOddStep21b
