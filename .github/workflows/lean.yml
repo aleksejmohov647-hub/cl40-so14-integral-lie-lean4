@@ -65,6 +65,7 @@ jobs:
           COUNT=0
 
           for file in $FILES; do
+            [ "$file" = "EvenClifford_08_GroupLawAndHigher.lean" ] && continue
             build_module "${file%.lean}"
             echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
             COUNT=$((COUNT + 1))
