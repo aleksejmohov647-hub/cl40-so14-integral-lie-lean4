@@ -3866,6 +3866,7 @@ open CliffordOdd.CliffordOddStep01.CliffordOddStep02
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
 open CliffordOddStep19
 open CliffordOddStep20a1
 open CliffordOddStep21a
@@ -3884,26 +3885,24 @@ theorem basis_linear_independent {m k : Nat} {ε : Int}
     | succ n ih =>
         dsimp only [blockSum]; rw [ih]
         dsimp only [blockAdd, blockZero, blockScale, matAdd, matScale, matZero]
-        congr 1 <;> (funext r c; simp)
+        congr 1 <;> (funext r c; rw [Int.zero_mul, Int.add_zero])
   exact basis_coeff_unique hε ref B.tag B.inj coeff (fun _ => 0) (hzero.trans (hzSum k).symm)
 
 theorem basis_dim_eq_oddLieDimChecked {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
     let m := pairCount n
     oddLieDimChecked n =
-      some (if n % 4 = 3 then
-        CliffordOddStep09.skewParamCount m + CliffordOddStep09.skewParamCount m
-      else
-        CliffordOddStep09.skewParamCount m + (CliffordOddStep09.symParamCount m - 1)) := by
+      some (if n % 4 = 3 then skewParamCount m + skewParamCount m
+            else skewParamCount m + (symParamCount m - 1)) := by
   dsimp only [oddLieDimChecked]; rw [ite_eq_left ⟨hn, hodd⟩]; congr 1
   by_cases h3 : n % 4 = 3
   · rw [ite_eq_left h3, ite_eq_left h3]
-    exact (CliffordOddStep09.dim_eps_one_eq (pairCount n)).symm
+    exact (dim_eps_one_eq (pairCount n)).symm
   · rw [ite_eq_right h3, ite_eq_right h3]
     have h4 : 4 ≤ 2 ^ (n - 1) := by
       calc
         4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) (by omega)
     have hm : 1 ≤ pairCount n := by dsimp only [pairCount]; omega
-    exact (CliffordOddStep09.dim_eps_neg_one_eq hm).symm
+    exact (dim_eps_neg_one_eq hm).symm
 
 end CliffordOddStep21b
