@@ -3906,3 +3906,59 @@ theorem basis_dim_eq_oddLieDimChecked {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1
     exact (dim_eps_neg_one_eq hm).symm
 
 end CliffordOddStep21b
+namespace CliffordOddStep22a
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+open CliffordOddStep21b
+
+def extractCoord {m : Nat} {ref : Fin m} (x : BlockHD m) : BasisTag m ref → Int
+  | .upper a b _ => x.H a b
+  | .lowerOff a b _ => x.D a b
+  | .lowerDiag s _ => x.D s s
+
+theorem extractCoord_blockSum {m k : Nat} {ref : Fin m}
+    (f : Nat → BlockHD m) (t : BasisTag m ref) :
+    extractCoord (blockSum k f) t = sumFin k (fun i => extractCoord (f i) t) := by
+  cases t with
+  | upper a b _ => exact blockSum_H a b k f
+  | lowerOff a b _ => exact blockSum_D a b k f
+  | lowerDiag s _ => exact blockSum_D s s k f
+
+theorem extractCoord_blockScale {m : Nat} {ref : Fin m}
+    (c : Int) (x : BlockHD m) (t : BasisTag m ref) :
+    extractCoord (blockScale c x) t = c * extractCoord x t := by
+  cases t <;> rfl
+
+theorem extractCoord_basisVec_self {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) (t : BasisTag m ref) :
+    extractCoord (basisVec ε ref t) t = 1 := by
+  cases t with
+  | upper a b hab =>
+      dsimp only [extractCoord, basisVec, upperBlock]
+      exact (elemSkew_upper_coord a b a b hab hab).trans (ite_eq_left ⟨rfl, rfl⟩)
+  | lowerOff a b hab =>
+      dsimp only [extractCoord, basisVec, lowerBlock]
+      exact (elemD_upper_coord hε a b a b hab hab).trans (ite_eq_left ⟨rfl, rfl⟩)
+  | lowerDiag s hs =>
+      dsimp only [extractCoord, basisVec, lowerBlock]
+      exact (elemDiagDiff_coord s ref s hs).trans (ite_eq_left rfl)
+
+theorem extractCoord_basisVec_ne {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) {t₁ t₂ : BasisTag m ref} (hne : t₁ ≠ t₂) :
+    extractCoord (basisVec ε ref t₁) t₂ = 0 := by
+  cases t₂ with
+  | upper a b hab =>
+      exact basisVec_coord_off hε ref (t₁ := t₁) (t₂ := .upper a b hab) hne
+  | lowerOff a b hab =>
+      exact basisVec_coord_off hε ref (t₁ := t₁) (t₂ := .lowerOff a b hab) hne
+  | lowerDiag s hs =>
+      exact basisVec_coord_off hε ref (t₁ := t₁) (t₂ := .lowerDiag s hs) hne
+
+end CliffordOddStep22a
