@@ -70,5 +70,82 @@ theorem decode_antiBit_add (m : Nat) (X Y : Mat (2 * m)) (u : Fin m) :
   dsimp only [decodeBitSyndrome, matAdd]
   exact isOddInt_add _ _
 
-#print axioms decode_antiBit_add
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 2 (испр.): antiCarry .. end EvenClifford08GroupLawAndHigher
+def antiCarry (m : Nat) (X Y : Mat (2 * m)) : Int :=
+  sumNat m (fun k =>
+    if hk : k < m then
+      let xu : Fin (2 * m) := ⟨k, by omega⟩
+      let xc : Fin (2 * m) := ⟨2 * m - 1 - k, by omega⟩
+      if X xu xc % 2 = 1 ∧ Y xu xc % 2 = 1 then 1 else 0
+    else 0)
+
+theorem antiParitySum_add_carry (m : Nat) (X Y : Mat (2 * m)) :
+    antiParitySum m X + antiParitySum m Y =
+      antiParitySum m (matAdd X Y) + 2 * antiCarry m X Y := by
+  unfold antiParitySum antiCarry matAdd
+  have hstep : ∀ r, r ≤ m →
+      sumNat r (fun k => if hk : k < m then X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 else 0) +
+      sumNat r (fun k => if hk : k < m then Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 else 0) =
+      sumNat r (fun k => if hk : k < m then
+        (X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ +
+         Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩) % 2 else 0) +
+      2 * sumNat r (fun k => if hk : k < m then
+        if X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1 ∧
+           Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1 then (1 : Int) else 0
+        else 0) := by
+    intro r hr
+    induction r with
+    | zero => unfold sumNat; omega
+    | succ n ih =>
+        have hn : n < m := by omega
+        simp only [sumNat, hn, dite_true]
+        have hprev := ih (by omega)
+        set a : Int := X ⟨n, by omega⟩ ⟨2 * m - 1 - n, by omega⟩
+        set b : Int := Y ⟨n, by omega⟩ ⟨2 * m - 1 - n, by omega⟩
+        by_cases h1 : a % 2 = 1 ∧ b % 2 = 1
+        · rw [ite_eq_left h1]; omega
+        · rw [ite_eq_right h1]; omega
+  exact hstep m (Nat.le_refl m)
+
+private theorem tauBit_step_mod4 (dx dy c : Int)
+    (hX : dx % 4 = 0 ∨ dx % 4 = 2) (hY : dy % 4 = 0 ∨ dy % 4 = 2) :
+    ((dx + dy + 2 * c) % 4 == 2) = xor (xor (dx % 4 == 2) (dy % 4 == 2)) (isOddInt c) := by
+  unfold isOddInt
+  have hc : c % 2 = 0 ∨ c % 2 = 1 := by omega
+  rcases hX with hx | hx <;> rcases hY with hy | hy <;> rcases hc with hc | hc
+  · have hxy : (dx + dy + 2 * c) % 4 = 0 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 2 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 2 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 0 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 2 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 0 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 0 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+  · have hxy : (dx + dy + 2 * c) % 4 = 2 := by omega
+    rw [hx, hy, hc, hxy]; rfl
+
+theorem decode_tauBit_add (m : Nat) (X Y : Mat (2 * m)) :
+    (decodeBitSyndrome m (matAdd X Y)).tauBit =
+      xor (xor ((decodeBitSyndrome m X).tauBit) ((decodeBitSyndrome m Y).tauBit))
+          (isOddInt (antiCarry m X Y)) := by
+  dsimp only [decodeBitSyndrome]
+  by_cases hm : 0 < m
+  · rw [ite_eq_left hm, ite_eq_left hm, ite_eq_left hm]
+    have htau := tauM_add m X Y
+    have hcar := antiParitySum_add_carry m X Y
+    have hlin :
+        tauM m (matAdd X Y) - antiParitySum m (matAdd X Y) =
+          (tauM m X - antiParitySum m X) + (tauM m Y - antiParitySum m Y) +
+            2 * antiCarry m X Y := by omega
+    rw [hlin]
+    exact tauBit_step_mod4 _ _ _ (tauM_sub_antiParitySum_mod4 m X) (tauM_sub_antiParitySum_mod4 m Y)
+  · rw [ite_eq_right hm, ite_eq_right hm, ite_eq_right hm]; rfl
+
+#print axioms decode_tauBit_add
 end EvenClifford08GroupLawAndHigher
