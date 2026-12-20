@@ -346,6 +346,7 @@ theorem skew_eq_sum_upperPair {N : Nat} {A : IMat N} (hA : IsSkew A) :
       exact upperPairTerm_eq_zero A r r hu hv
         (fun huv ⟨h1, h2⟩ => by omega) (fun huv ⟨h1, h2⟩ => by omega)
 
+-- EvenIntegralLattice.lean | Блок 2 (фикс строки 362): sandwich_four_skew .. end EvenIntegralLattice
 theorem sandwich_four_skew {N : Nat} {gen : IMat N → Prop}
     (hgen : ∀ B, gen B → IsSkew B)
     (h4 : ∀ u v : Fin N, u.val < v.val → InLieSpan gen (matScale 4 (elemF u v))) :
@@ -358,9 +359,9 @@ theorem sandwich_four_skew {N : Nat} {gen : IMat N → Prop}
     funext r c
     dsimp only [matScale]
     have hA' := congrFun (congrFun (skew_eq_sum_upperPair hA) r) c
-    rw [hA', sumMat_apply, ← sumFin_mul_left 4 N]
+    rw [hA', sumMat_apply, ← sumFin_mul_left 4 N, sumMat_apply]
     apply sumFin_congr; intro u _
-    rw [sumMat_apply, sumMat_apply, ← sumFin_mul_left 4 N]
+    rw [sumMat_apply, ← sumFin_mul_left 4 N, sumMat_apply]
     dsimp only [matScale]
     rfl
   rw [hEq]
@@ -368,5 +369,3 @@ theorem sandwich_four_skew {N : Nat} {gen : IMat N → Prop}
 
 #print axioms sandwich_four_skew
 end EvenIntegralLattice
-
-
