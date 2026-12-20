@@ -4254,66 +4254,6 @@ def tagEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref 
     .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
 
 end CliffordOddStep23c
-namespace CliffordOddStep23c
-open CliffordOdd
-open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
-open CliffordOddStep21b
-open CliffordOddStep23a
-open CliffordOddStep23b
-
-def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
-    BasisListing 1 ref (m * (m - 1)) where
-  tag := tagEpsOne ref hm
-  valid i _ := by dsimp only [tagEpsOne]; repeat (first | trivial | split)
-  inj i j hi hj heq := by
-    have hdim : m * (m - 1) = triNum m + triNum m := (dim_eps_one_eq m).symm
-    rw [hdim] at hi hj; dsimp only [tagEpsOne] at heq
-    by_cases hi1 : i < triNum m <;> by_cases hj1 : j < triNum m
-    · rw [dite_eq_left hi1, dite_eq_left hj1] at heq
-      injection heq with hp hq
-      have h1 : (triUnpackBound m i).1 = (triUnpackBound m j).1 := congrArg Fin.val hp
-      have h2 : (triUnpackBound m i).2 = (triUnpackBound m j).2 := congrArg Fin.val hq
-      rw [← (triUnpackBound_spec m i hi1).2.2, ← (triUnpackBound_spec m j hj1).2.2, h1, h2]
-    · have hj2 : j - triNum m < triNum m := by omega
-      rw [dite_eq_left hi1, dite_eq_right hj1, dite_eq_left hj2] at heq; cases heq
-    · have hi2 : i - triNum m < triNum m := by omega
-      rw [dite_eq_right hi1, dite_eq_left hi2, dite_eq_left hj1] at heq; cases heq
-    · have hi2 : i - triNum m < triNum m := by omega
-      have hj2 : j - triNum m < triNum m := by omega
-      rw [dite_eq_right hi1, dite_eq_left hi2, dite_eq_right hj1, dite_eq_left hj2] at heq
-      injection heq with hp hq
-      have h1 : (triUnpackBound m (i - triNum m)).1 = (triUnpackBound m (j - triNum m)).1 :=
-        congrArg Fin.val hp
-      have h2 : (triUnpackBound m (i - triNum m)).2 = (triUnpackBound m (j - triNum m)).2 :=
-        congrArg Fin.val hq
-      have hs : i - triNum m = j - triNum m := by
-        rw [← (triUnpackBound_spec m (i - triNum m) hi2).2.2,
-            ← (triUnpackBound_spec m (j - triNum m) hj2).2.2, h1, h2]
-      omega
-  surj t ht := by
-    have hdim : m * (m - 1) = triNum m + triNum m := (dim_eps_one_eq m).symm
-    cases t with
-    | upper p q hpq =>
-        have hlt := triIdx_lt hpq q.isLt
-        refine ⟨triIdx p.val q.val, by omega, ?_⟩
-        dsimp only [tagEpsOne]; rw [dite_eq_left hlt]
-        have hs := triUnpackBound_spec m (triIdx p.val q.val) hlt
-        rcases triIdx_inj hs.1 hpq hs.2.2 with ⟨hp, hq⟩
-        exact upper_ext hp hq
-    | lowerOff p q hpq =>
-        have hlt := triIdx_lt hpq q.isLt
-        have hnot : ¬(triNum m + triIdx p.val q.val < triNum m) := by omega
-        have hsub : triNum m + triIdx p.val q.val - triNum m = triIdx p.val q.val :=
-          Nat.add_sub_cancel_left _ _
-        have hlt2 : triNum m + triIdx p.val q.val - triNum m < triNum m := by omega
-        refine ⟨triNum m + triIdx p.val q.val, by omega, ?_⟩
-        dsimp only [tagEpsOne]; rw [dite_eq_right hnot, dite_eq_left hlt2]
-        have hs := triUnpackBound_spec m (triNum m + triIdx p.val q.val - triNum m) hlt2
-        rcases triIdx_inj hs.1 hpq (hs.2.2.trans hsub) with ⟨hp, hq⟩
-        exact lowerOff_ext hp hq
-    | lowerDiag _ _ => exact False.elim (by cases ht)
-
-end CliffordOddStep23c
 namespace CliffordOddStep23d
 open CliffordOdd
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
@@ -4338,35 +4278,42 @@ def unskipRefVal {m : Nat} (ref s : Fin m) : Nat :=
 theorem skipRefVal_lt {m : Nat} (ref : Fin m) {d : Nat} (hd : d < m - 1) :
     skipRefVal ref d < m := by
   dsimp only [skipRefVal]
-  by_cases h : d < ref.val <;> omega
+  by_cases h : d < ref.val
+  · rw [ite_eq_left h]; omega
+  · rw [ite_eq_right h]; omega
 
 theorem skipRefVal_ne {m : Nat} (ref : Fin m) (d : Nat) :
     skipRefVal ref d ≠ ref.val := by
   dsimp only [skipRefVal]
-  by_cases h : d < ref.val <;> omega
+  by_cases h : d < ref.val
+  · rw [ite_eq_left h]; omega
+  · rw [ite_eq_right h]; omega
+
+theorem skipRefVal_strictMono {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
+    (hlt : d₁ < d₂) : skipRefVal ref d₁ < skipRefVal ref d₂ := by
+  dsimp only [skipRefVal]
+  by_cases h1 : d₁ < ref.val <;> by_cases h2 : d₂ < ref.val
+  · rw [ite_eq_left h1, ite_eq_left h2]; omega
+  · rw [ite_eq_left h1, ite_eq_right h2]; omega
+  · rw [ite_eq_right h1, ite_eq_left h2]; omega
+  · rw [ite_eq_right h1, ite_eq_right h2]; omega
 
 theorem skipRefVal_inj {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
     (heq : skipRefVal ref d₁ = skipRefVal ref d₂) : d₁ = d₂ := by
-  dsimp only [skipRefVal] at heq
-  by_cases h1 : d₁ < ref.val <;> by_cases h2 : d₂ < ref.val <;> omega
+  by_cases h1 : d₁ < d₂
+  · have hlt := skipRefVal_strictMono ref h1; omega
+  · by_cases h2 : d₂ < d₁
+    · have hlt := skipRefVal_strictMono ref h2; omega
+    · omega
 
-theorem skip_unskip {m : Nat} (ref s : Fin m) (hs : s ≠ ref) :
-    unskipRefVal ref s < m - 1 ∧ skipRefVal ref (unskipRefVal ref s) = s.val := by
-  have hne : s.val ≠ ref.val := fun h => hs (Fin.ext h)
-  dsimp only [unskipRefVal, skipRefVal]
-  by_cases h : s.val < ref.val
-  · rw [ite_eq_left h, ite_eq_left h]; omega
-  · have hge : ¬(s.val - 1 < ref.val) := by omega
-    rw [ite_eq_right h, ite_eq_right hge]; omega
-
-def tagEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
-  if i < triNum m + triNum m then
-    tagEpsOne ref hm i
-  else if hd : i - (triNum m + triNum m) < m - 1 then
-    let d := i - (triNum m + triNum m)
-    .lowerDiag ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩
-      (fun h => skipRefVal_ne ref d (congrArg Fin.val h))
-  else
-    .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
+theorem unskip_skip {m : Nat} (ref : Fin m) {d : Nat} (hd : d < m - 1) :
+    unskipRefVal ref ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩ = d := by
+  dsimp only [unskipRefVal]
+  by_cases h : d < ref.val
+  · have hs : skipRefVal ref d = d := by dsimp only [skipRefVal]; rw [ite_eq_left h]
+    rw [hs, ite_eq_left h]
+  · have hs : skipRefVal ref d = d + 1 := by dsimp only [skipRefVal]; rw [ite_eq_right h]
+    have hge : ¬(d + 1 < ref.val) := by omega
+    rw [hs, ite_eq_right hge]; omega
 
 end CliffordOddStep23d
