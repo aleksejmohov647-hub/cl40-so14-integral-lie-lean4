@@ -130,16 +130,17 @@ theorem elemF_mul_adj {N : Nat} (a b c : Fin N)
     rw [dite_eq_left hk]
     have hkb : (⟨k, hk⟩ : Fin N) ≠ b := fun heq => hne (congrArg Fin.val heq)
     by_cases hka : (⟨k, hk⟩ : Fin N) = a
-    · rw [hka]; dsimp only [elemF]
-      simp [hab, hac]
-    · have hz : elemF a b r ⟨k, hk⟩ = 0 := by
+    · have hz2 : elemF b c ⟨k, hk⟩ s = 0 := by
+        rw [hka]; dsimp only [elemF]; simp [hab, hac]
+      rw [hz2, Int.mul_zero]
+    · have hz1 : elemF a b r ⟨k, hk⟩ = 0 := by
         dsimp only [elemF]; simp [hka, hkb]
-      rw [hz, Int.zero_mul]
+      rw [hz1, Int.zero_mul]
   rw [hsingle, dite_eq_left b.isLt]
   have hbf : (⟨b.val, b.isLt⟩ : Fin N) = b := Fin.ext rfl
   rw [hbf]; dsimp only [elemF]
   by_cases hra : r = a <;> by_cases hsc : s = c <;>
-    simp [hra, hsc, Ne.symm hab, Ne.symm hbc]
+    simp [hra, hsc, hbc, Ne.symm hab, Ne.symm hbc]
 
 theorem elemF_comm_adj {N : Nat} (a b c : Fin N)
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -155,4 +156,3 @@ theorem elemF_comm_adj {N : Nat} (a b c : Fin N)
 
 #print axioms elemF_comm_adj
 end EvenIntegralLattice
-
