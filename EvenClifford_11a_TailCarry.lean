@@ -163,5 +163,74 @@ theorem tailCarrySum_eq_zero_of_even_left (f g : Nat → Int) :
         (fun k hk1 hk2 => hf k (by omega) (by omega))
       omega
 
-end EvenClifford11b
+import EvenClifford_11b_Z4Add
+
+namespace EvenClifford11c
+
+open EvenClifford11a EvenClifford11b
+
+/-- Zero tail function has zero parity sum. -/
+theorem tailParitySum_zero (lo len : Nat) :
+    tailParitySum (fun _ => 0) lo len = 0 := by
+  induction len generalizing lo with
+  | zero => rfl
+  | succ len ih =>
+      simp only [tailParitySum]
+      have h0 : parityNat 0 = 0 := rfl
+      rw [h0, ih (lo + 1)]
+
+/-- Even function on `[lo, lo + len)` has zero parity sum. -/
+theorem tailParitySum_eq_zero_of_even (h : Nat → Int) :
+    ∀ lo len,
+      (∀ k, lo ≤ k → k < lo + len → h k % 2 = 0) →
+      tailParitySum h lo len = 0
+  | _, 0, _ => rfl
+  | lo, len + 1, hh => by
+      simp only [tailParitySum]
+      have h0 : h lo % 2 = 0 := hh lo (by omega) (by omega)
+      have hp : parityNat (h lo) = 0 := by unfold parityNat; rw [h0]; rfl
+      have ht := tailParitySum_eq_zero_of_even h (lo + 1) len
+        (fun k hk1 hk2 => hh k (by omega) (by omega))
+      omega
+
+/-- Zero tail function produces zero carry on either side. -/
+theorem tailCarrySum_zero_left (g : Nat → Int) (lo len : Nat) :
+    tailCarrySum (fun _ => 0) g lo len = 0 :=
+  tailCarrySum_eq_zero_of_even_left (fun _ => 0) g lo len (fun _ _ _ => rfl)
+
+theorem tailCarrySum_zero_right (f : Nat → Int) (lo len : Nat) :
+    tailCarrySum f (fun _ => 0) lo len = 0 := by
+  rw [tailCarrySum_comm]
+  exact tailCarrySum_zero_left f lo len
+
+/-- Tail parity sum is invariant under pointwise negation. -/
+theorem tailParitySum_neg (f : Nat → Int) :
+    ∀ lo len, tailParitySum (fun k => -f k) lo len = tailParitySum f lo len
+  | _, 0 => rfl
+  | lo, len + 1 => by
+      simp only [tailParitySum]
+      have hhead := parityNat_neg (f lo)
+      have htail := tailParitySum_neg f (lo + 1) len
+      omega
+
+/-- Sum of parity sums for `f` and `-f` equals the self-carry mod 4. -/
+theorem tailParitySum_add_neg_eq_carry_mod4 (f : Nat → Int) (lo len : Nat) :
+    (tailParitySum f lo len + tailParitySum (fun k => -f k) lo len) % 4 =
+      tailCarrySum f (fun k => -f k) lo len % 4 := by
+  rw [tailParitySum_neg, tailCarrySum_neg_self]
+  omega
+
+/-- Adding an even coset shift `h` leaves `tailParitySum` unchanged. -/
+theorem tailParitySum_add_even_coset (f h : Nat → Int) (lo len : Nat)
+    (hh : ∀ k, lo ≤ k → k < lo + len → h k % 2 = 0) :
+    tailParitySum (fun k => f k + h k) lo len = tailParitySum f lo len := by
+  have hlift := tailParitySum_add_lift f h lo len
+  have hpar := tailParitySum_eq_zero_of_even h lo len hh
+  have hcar : tailCarrySum f h lo len = 0 := by
+    rw [tailCarrySum_comm]
+    exact tailCarrySum_eq_zero_of_even_left h f lo len hh
+  omega
+
+end EvenClifford11c
+
 
