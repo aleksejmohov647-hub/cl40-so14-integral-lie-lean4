@@ -3757,3 +3757,48 @@ theorem basisVec_coord_off {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
           rw [ite_eq_right hst]
 
 end CliffordOddStep21b
+namespace CliffordOddStep21b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+
+structure BasisListing {m : Nat} (ε : Int) (ref : Fin m) (k : Nat) where
+  tag : Nat → BasisTag m ref
+  valid : ∀ i, i < k → IsValidTag ε (tag i)
+  inj : ∀ i j, i < k → j < k → tag i = tag j → i = j
+  surj : ∀ t : BasisTag m ref, IsValidTag ε t → ∃ i, i < k ∧ tag i = t
+
+theorem pick_proj_eq {k j : Nat} (hj : j < k) (g : Nat → Int)
+    (hother : ∀ i, i < k → i ≠ j → g i = 0) :
+    sumFin k g = g j := by
+  have hcongr : sumFin k g = sumFin k (fun i => if i = j then g j else 0) := by
+    apply sumFin_congr20
+    intro i hi
+    by_cases hij : i = j
+    · subst hij; simp
+    · rw [ite_eq_right hij, hother i hi hij]
+  rw [hcongr, sumFin_delta, ite_eq_left hj]
+
+theorem pick_H_eq {m k j : Nat} (r c : Fin m) (hj : j < k)
+    (f : Nat → BlockHD m) (val : Int)
+    (hother : ∀ i, i < k → i ≠ j → (f i).H r c = 0)
+    (hsum : (blockSum k f).H r c = val) : (f j).H r c = val := by
+  rw [blockSum_H] at hsum
+  rw [pick_proj_eq hj (fun i => (f i).H r c) hother] at hsum
+  exact hsum
+
+theorem pick_D_eq {m k j : Nat} (r c : Fin m) (hj : j < k)
+    (f : Nat → BlockHD m) (val : Int)
+    (hother : ∀ i, i < k → i ≠ j → (f i).D r c = 0)
+    (hsum : (blockSum k f).D r c = val) : (f j).D r c = val := by
+  rw [blockSum_D] at hsum
+  rw [pick_proj_eq hj (fun i => (f i).D r c) hother] at hsum
+  exact hsum
+
+end CliffordOddStep21b
