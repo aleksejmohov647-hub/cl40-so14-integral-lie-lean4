@@ -4269,19 +4269,23 @@ def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
     have hdim : m * (m - 1) = triNum m + triNum m := (dim_eps_one_eq m).symm
     rw [hdim] at hi hj; dsimp only [tagEpsOne] at heq
     by_cases hi1 : i < triNum m <;> by_cases hj1 : j < triNum m
-    · rw [dif_pos hi1, dif_pos hj1] at heq
+    · rw [dite_eq_left hi1, dite_eq_left hj1] at heq
       injection heq with hp hq
-      have h1 := congrArg Fin.val hp; have h2 := congrArg Fin.val hq
+      have h1 : (triUnpackBound m i).1 = (triUnpackBound m j).1 := congrArg Fin.val hp
+      have h2 : (triUnpackBound m i).2 = (triUnpackBound m j).2 := congrArg Fin.val hq
       rw [← (triUnpackBound_spec m i hi1).2.2, ← (triUnpackBound_spec m j hj1).2.2, h1, h2]
     · have hj2 : j - triNum m < triNum m := by omega
-      rw [dif_pos hi1, dif_neg hj1, dif_pos hj2] at heq; cases heq
+      rw [dite_eq_left hi1, dite_eq_right hj1, dite_eq_left hj2] at heq; cases heq
     · have hi2 : i - triNum m < triNum m := by omega
-      rw [dif_neg hi1, dif_pos hi2, dif_pos hj1] at heq; cases heq
+      rw [dite_eq_right hi1, dite_eq_left hi2, dite_eq_left hj1] at heq; cases heq
     · have hi2 : i - triNum m < triNum m := by omega
       have hj2 : j - triNum m < triNum m := by omega
-      rw [dif_neg hi1, dif_pos hi2, dif_neg hj1, dif_pos hj2] at heq
+      rw [dite_eq_right hi1, dite_eq_left hi2, dite_eq_right hj1, dite_eq_left hj2] at heq
       injection heq with hp hq
-      have h1 := congrArg Fin.val hp; have h2 := congrArg Fin.val hq
+      have h1 : (triUnpackBound m (i - triNum m)).1 = (triUnpackBound m (j - triNum m)).1 :=
+        congrArg Fin.val hp
+      have h2 : (triUnpackBound m (i - triNum m)).2 = (triUnpackBound m (j - triNum m)).2 :=
+        congrArg Fin.val hq
       have hs : i - triNum m = j - triNum m := by
         rw [← (triUnpackBound_spec m (i - triNum m) hi2).2.2,
             ← (triUnpackBound_spec m (j - triNum m) hj2).2.2, h1, h2]
@@ -4292,7 +4296,7 @@ def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
     | upper p q hpq =>
         have hlt := triIdx_lt hpq q.isLt
         refine ⟨triIdx p.val q.val, by omega, ?_⟩
-        dsimp only [tagEpsOne]; rw [dif_pos hlt]
+        dsimp only [tagEpsOne]; rw [dite_eq_left hlt]
         have hs := triUnpackBound_spec m (triIdx p.val q.val) hlt
         rcases triIdx_inj hs.1 hpq hs.2.2 with ⟨hp, hq⟩
         exact upper_ext hp hq
@@ -4303,7 +4307,7 @@ def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
           Nat.add_sub_cancel_left _ _
         have hlt2 : triNum m + triIdx p.val q.val - triNum m < triNum m := by omega
         refine ⟨triNum m + triIdx p.val q.val, by omega, ?_⟩
-        dsimp only [tagEpsOne]; rw [dif_neg hnot, dif_pos hlt2]
+        dsimp only [tagEpsOne]; rw [dite_eq_right hnot, dite_eq_left hlt2]
         have hs := triUnpackBound_spec m (triNum m + triIdx p.val q.val - triNum m) hlt2
         rcases triIdx_inj hs.1 hpq (hs.2.2.trans hsub) with ⟨hp, hq⟩
         exact lowerOff_ext hp hq
