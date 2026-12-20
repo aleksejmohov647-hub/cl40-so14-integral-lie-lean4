@@ -4362,5 +4362,99 @@ theorem tagEpsOne_ne_lowerDiag {m : Nat} (ref : Fin m) (hm : 2 ≤ m)
     · rw [dite_eq_left h2]; intro h; cases h
     · rw [dite_eq_right h2]; intro h; cases h
 
+def listingEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
+    BasisListing (-1) ref (m * m - 1) where
+  tag := tagEpsNegOne ref hm
+  valid i _ := by
+    dsimp only [tagEpsNegOne]
+    by_cases h1 : i < triNum m + triNum m
+    · rw [ite_eq_left h1]; dsimp only [tagEpsOne]
+      by_cases ha : i < triNum m
+      · rw [dite_eq_left ha]; trivial
+      · rw [dite_eq_right ha]
+        by_cases hb : i - triNum m < triNum m
+        · rw [dite_eq_left hb]; trivial
+        · rw [dite_eq_right hb]; trivial
+    · rw [ite_eq_right h1]
+      by_cases hd : i - (triNum m + triNum m) < m - 1
+      · rw [dite_eq_left hd]; rfl
+      · rw [dite_eq_right hd]; trivial
+  inj i j hi hj heq := by
+    have hsplit := dim_eps_neg_one_split (m := m) (by omega)
+    rw [hsplit] at hi hj; dsimp only [tagEpsNegOne] at heq
+    by_cases hi1 : i < triNum m + triNum m <;> by_cases hj1 : j < triNum m + triNum m
+    · rw [ite_eq_left hi1, ite_eq_left hj1] at heq; dsimp only [tagEpsOne] at heq
+      by_cases ia : i < triNum m <;> by_cases ja : j < triNum m
+      · rw [dite_eq_left ia, dite_eq_left ja] at heq; injection heq with hp hq
+        have h1 : (triUnpackBound m i).1 = (triUnpackBound m j).1 := congrArg Fin.val hp
+        have h2 : (triUnpackBound m i).2 = (triUnpackBound m j).2 := congrArg Fin.val hq
+        rw [← (triUnpackBound_spec m i ia).2.2, ← (triUnpackBound_spec m j ja).2.2, h1, h2]
+      · have jb : j - triNum m < triNum m := by omega
+        rw [dite_eq_left ia, dite_eq_right ja, dite_eq_left jb] at heq; cases heq
+      · have ib : i - triNum m < triNum m := by omega
+        rw [dite_eq_right ia, dite_eq_left ib, dite_eq_left ja] at heq; cases heq
+      · have ib : i - triNum m < triNum m := by omega
+        have jb : j - triNum m < triNum m := by omega
+        rw [dite_eq_right ia, dite_eq_left ib, dite_eq_right ja, dite_eq_left jb] at heq
+        injection heq with hp hq
+        have h1 : (triUnpackBound m (i - triNum m)).1 = (triUnpackBound m (j - triNum m)).1 :=
+          congrArg Fin.val hp
+        have h2 : (triUnpackBound m (i - triNum m)).2 = (triUnpackBound m (j - triNum m)).2 :=
+          congrArg Fin.val hq
+        have hs : i - triNum m = j - triNum m := by
+          rw [← (triUnpackBound_spec m (i - triNum m) ib).2.2,
+              ← (triUnpackBound_spec m (j - triNum m) jb).2.2, h1, h2]
+        omega
+    · have hjd : j - (triNum m + triNum m) < m - 1 := by omega
+      rw [ite_eq_left hi1, ite_eq_right hj1, dite_eq_left hjd] at heq
+      exact False.elim (tagEpsOne_ne_lowerDiag ref hm i _ _ heq)
+    · have hid : i - (triNum m + triNum m) < m - 1 := by omega
+      rw [ite_eq_right hi1, dite_eq_left hid, ite_eq_left hj1] at heq
+      exact False.elim (tagEpsOne_ne_lowerDiag ref hm j _ _ heq.symm)
+    · have hid : i - (triNum m + triNum m) < m - 1 := by omega
+      have hjd : j - (triNum m + triNum m) < m - 1 := by omega
+      rw [ite_eq_right hi1, dite_eq_left hid, ite_eq_right hj1, dite_eq_left hjd] at heq
+      injection heq with hs
+      have hdiff := skipRefVal_inj ref (congrArg Fin.val hs)
+      omega
+  surj t _ := by
+    have hsplit := dim_eps_neg_one_split (m := m) (by omega)
+    cases t with
+    | upper p q hpq =>
+        have hlt := triIdx_lt hpq q.isLt
+        have hlt2 : triIdx p.val q.val < triNum m + triNum m := by omega
+        refine ⟨triIdx p.val q.val, by rw [hsplit]; omega, ?_⟩
+        dsimp only [tagEpsNegOne]; rw [ite_eq_left hlt2]
+        dsimp only [tagEpsOne]; rw [dite_eq_left hlt]
+        have hs := triUnpackBound_spec m (triIdx p.val q.val) hlt
+        rcases triIdx_inj hs.1 hpq hs.2.2 with ⟨hp, hq⟩
+        exact upper_ext hp hq
+    | lowerOff p q hpq =>
+        have hlt := triIdx_lt hpq q.isLt
+        let idx := triNum m + triIdx p.val q.val
+        have hidx1 : idx < triNum m + triNum m := by dsimp only [idx]; omega
+        have hidx2 : ¬(idx < triNum m) := by dsimp only [idx]; omega
+        have hsub : idx - triNum m = triIdx p.val q.val := Nat.add_sub_cancel_left _ _
+        have hlt2 : idx - triNum m < triNum m := by rw [hsub]; exact hlt
+        refine ⟨idx, by rw [hsplit]; dsimp only [idx]; omega, ?_⟩
+        dsimp only [tagEpsNegOne]; rw [ite_eq_left hidx1]
+        dsimp only [tagEpsOne]; rw [dite_eq_right hidx2, dite_eq_left hlt2]
+        have hs := triUnpackBound_spec m (idx - triNum m) hlt2
+        rcases triIdx_inj hs.1 hpq (hs.2.2.trans hsub) with ⟨hp, hq⟩
+        exact lowerOff_ext hp hq
+    | lowerDiag s hs =>
+        rcases skip_unskip ref s hs with ⟨hd, hskip⟩
+        let idx := (triNum m + triNum m) + unskipRefVal ref s
+        have hnot : ¬(idx < triNum m + triNum m) := by dsimp only [idx]; omega
+        have hsub : idx - (triNum m + triNum m) = unskipRefVal ref s := Nat.add_sub_cancel_left _ _
+        have hd' : idx - (triNum m + triNum m) < m - 1 := by rw [hsub]; exact hd
+        refine ⟨idx, by rw [hsplit]; dsimp only [idx]; omega, ?_⟩
+        dsimp only [tagEpsNegOne]; rw [ite_eq_right hnot, dite_eq_left hd']
+        apply lowerDiag_ext
+        change skipRefVal ref (idx - (triNum m + triNum m)) = s.val
+        rw [hsub]; exact hskip
+
+#print axioms listingEpsNegOne
 end CliffordOddStep23d
+
 
