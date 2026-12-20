@@ -44,9 +44,10 @@ jobs:
             local mod="$1"
             local src="${mod}.lean"
             local out="build/${mod}.olean"
+            local done_mark="build/${mod}.ok"
 
             [ -f "$src" ] || return 0
-            [ -f "$out" ] && return 0
+            [ -f "$done_mark" ] && return 0
 
             for dep in $(grep -E '^[[:space:]]*import[[:space:]]+' "$src" | awk '{print $2}'); do
               build_module "$dep"
@@ -54,19 +55,12 @@ jobs:
 
             echo "::notice::Starting $src"
             echo "Verifying $src..."
-            if [ "$src" = "CliffordOdd_Blocks-v7.lean" ]; then
-              LEAN_PATH=build lean "$src" || {
-                rc=$?
-                echo "::error::Failed on $src with exit code $rc"
-                exit $rc
-              }
+            if grep -qE "^[[:space:]]*import[[:space:]]+${mod}([[:space:]]|$)" $FILES; then
+              LEAN_PATH=build lean -o "$out" "$src"
             else
-              LEAN_PATH=build lean -o "$out" "$src" || {
-                rc=$?
-                echo "::error::Failed on $src with exit code $rc"
-                exit $rc
-              }
+              LEAN_PATH=build lean "$src"
             fi
+            touch "$done_mark"
           }
 
           echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
