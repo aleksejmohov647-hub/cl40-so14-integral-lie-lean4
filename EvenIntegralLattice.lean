@@ -155,4 +155,63 @@ theorem elemF_comm_adj {N : Nat} (a b c : Fin N)
   rfl
 
 #print axioms elemF_comm_adj
+theorem sumFin_zero : ∀ (k : Nat) (f : Nat → Int),
+    (∀ i, i < k → f i = 0) → sumFin k f = 0
+  | 0, _, _ => rfl
+  | k + 1, f, h => by
+      dsimp only [sumFin]
+      rw [sumFin_zero k f (fun i hi => h i (by omega)), h k (by omega)]
+      omega
+
+theorem sumFin_single : ∀ (k idx : Nat) (f : Nat → Int),
+    idx < k → (∀ i, i < k → i ≠ idx → f i = 0) → sumFin k f = f idx
+  | 0, _, _, hidx, _ => by omega
+  | k + 1, idx, f, hidx, hzero => by
+      dsimp only [sumFin]
+      by_cases h : idx = k
+      · subst h
+        rw [sumFin_zero idx f (fun i hi => hzero i (by omega) (by omega))]
+        omega
+      · have hlt : idx < k := by omega
+        rw [sumFin_single k idx f hlt (fun i hi hne => hzero i (by omega) hne),
+            hzero k (by omega) (Ne.symm h)]
+        omega
+
+theorem elemF_mul_adj {N : Nat} (a b c : Fin N)
+    (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) (r s : Fin N) :
+    matMul (elemF a b) (elemF b c) r s = if r = a ∧ s = c then 1 else 0 := by
+  unfold matMul
+  have hsingle :
+      sumFin N (fun k => if hk : k < N then elemF a b r ⟨k, hk⟩ * elemF b c ⟨k, hk⟩ s else 0) =
+      (if hk : b.val < N then elemF a b r ⟨b.val, hk⟩ * elemF b c ⟨b.val, hk⟩ s else 0) := by
+    apply sumFin_single N b.val _ b.isLt
+    intro k hk hne
+    rw [dite_eq_left hk]
+    have hkb : (⟨k, hk⟩ : Fin N) ≠ b := fun heq => hne (congrArg Fin.val heq)
+    by_cases hka : (⟨k, hk⟩ : Fin N) = a
+    · have hz2 : elemF b c ⟨k, hk⟩ s = 0 := by
+        rw [hka]; dsimp only [elemF]; simp [hab, hac]
+      rw [hz2, Int.mul_zero]
+    · have hz1 : elemF a b r ⟨k, hk⟩ = 0 := by
+        dsimp only [elemF]; simp [hka, hkb]
+      rw [hz1, Int.zero_mul]
+  rw [hsingle, dite_eq_left b.isLt]
+  have hbf : (⟨b.val, b.isLt⟩ : Fin N) = b := Fin.ext rfl
+  rw [hbf]; dsimp only [elemF]
+  by_cases hra : r = a <;> by_cases hsc : s = c <;>
+    simp [hra, hsc, hbc, Ne.symm hab, Ne.symm hbc]
+
+theorem elemF_comm_adj {N : Nat} (a b c : Fin N)
+    (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
+    matComm (elemF a b) (elemF b c) = elemF a c := by
+  funext r s
+  dsimp only [matComm, matSub]
+  rw [elemF_mul_adj a b c hab hbc hac r s]
+  have h1 := (matMul_transpose_of_isSkew (elemF_isSkew a b) (elemF_isSkew b c) r s).symm
+  rw [h1, elemF_mul_adj a b c hab hbc hac s r]
+  have heq : (s = a ∧ r = c) ↔ (r = c ∧ s = a) := and_comm
+  simp only [heq]
+  rfl
+
+#print axioms elemF_comm_adj
 end EvenIntegralLattice
