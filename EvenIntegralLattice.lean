@@ -72,7 +72,7 @@ theorem matMul_transpose_of_isSkew {N : Nat} {A B : IMat N}
   apply sumFin_congr
   intro k hk
   rw [dite_eq_left hk, dite_eq_left hk]
-  rw [hA ⟨k, hk⟩ r, hB c ⟨k, hk⟩, Int.neg_mul_neg, Int.mul_comm]
+  rw [hA ⟨k, hk⟩ c, hB r ⟨k, hk⟩, Int.neg_mul_neg, Int.mul_comm]
 
 theorem matComm_isSkew {N : Nat} {A B : IMat N}
     (hA : IsSkew A) (hB : IsSkew B) : IsSkew (matComm A B) := by
@@ -97,4 +97,3 @@ theorem inLieSpan_isSkew {N : Nat} {gen : IMat N → Prop}
 
 #print axioms inLieSpan_isSkew
 end EvenIntegralLattice
-
