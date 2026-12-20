@@ -43,9 +43,10 @@ inductive InLieSpan {N : Nat} (gen : IMat N → Prop) : IMat N → Prop where
 theorem elemF_isSkew {N : Nat} (u v : Fin N) : IsSkew (elemF u v) := by
   intro r c
   dsimp only [elemF]
-  by_cases h1 : c = u ∧ r = v <;> by_cases h2 : c = v ∧ r = u <;>
-    by_cases h3 : r = u ∧ c = v <;> by_cases h4 : r = v ∧ c = u <;>
-    simp_all
+  have h1 : (c = u ∧ r = v) ↔ (r = v ∧ c = u) := and_comm
+  have h2 : (c = v ∧ r = u) ↔ (r = u ∧ c = v) := and_comm
+  simp only [h1, h2]
+  omega
 
 theorem elemF_self {N : Nat} (u r c : Fin N) : elemF u u r c = 0 := by
   dsimp only [elemF]
