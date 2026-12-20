@@ -219,5 +219,79 @@ theorem decodeBitSyndrome_matAdd (m : Nat) (X Y : Mat (2 * m)) :
     · have h := decode_tauBit_add m X Y
       rw [hxy, ← antiCarryBool_decode_eq m X Y] at h; exact h
 
-#print axioms decodeBitSyndrome_matAdd
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 4 (испр.): zeroSyndrome .. end EvenClifford08GroupLawAndHigher
+def zeroSyndrome (m : Nat) : BitSyndrome m where
+  pairUpper _ _ := false
+  pairCross _ _ := false
+  antiBit _ := false
+  tauBit := false
+
+def unitAnti0 (m : Nat) : BitSyndrome m where
+  pairUpper _ _ := false
+  pairCross _ _ := false
+  antiBit u := u.val == 0
+  tauBit := false
+
+theorem antiCarryBool_unitAnti0_self {m : Nat} (hm : 1 ≤ m) :
+    antiCarryBool m (unitAnti0 m).antiBit (unitAnti0 m).antiBit = true := by
+  unfold antiCarryBool unitAnti0
+  dsimp only
+  have hsingle :
+      sumNat m (fun k =>
+        if hk : k < m then
+          if ((k == 0) && (k == 0)) then (1 : Int) else 0
+        else 0) = 1 := by
+    rw [sumNat_single m 0 _ (by omega)]
+    · rw [dite_eq_left (by omega)]
+      rfl
+    · intro k hk hk0
+      rw [dite_eq_left hk]
+      have hbeq : (k == 0) = false := beq_eq_false_iff_ne.mpr hk0
+      rw [hbeq]
+      rfl
+  rw [hsingle]
+  rfl
+
+theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
+    let b1 := unitAnti0 m
+    let b2 := syndromeAdd m b1 b1
+    let b4 := syndromeAdd m b2 b2
+    b2 ≠ zeroSyndrome m ∧ b4 = zeroSyndrome m := by
+  dsimp only
+  have hc := antiCarryBool_unitAnti0_self hm
+  constructor
+  · intro heq
+    have ht := congrArg BitSyndrome.tauBit heq
+    dsimp only [syndromeAdd, unitAnti0, zeroSyndrome] at ht
+    rw [hc] at ht
+    cases ht
+  · have ha2 : (syndromeAdd m (unitAnti0 m) (unitAnti0 m)).antiBit = fun _ => false := by
+      funext u
+      dsimp only [syndromeAdd, unitAnti0]
+      cases (u.val == 0) <;> rfl
+    have hc2 : antiCarryBool m (fun _ => false) (fun _ => false) = false := by
+      unfold antiCarryBool
+      have hz : ∀ r, sumNat r (fun k => if _ : k < m then (0 : Int) else 0) = 0 := by
+        intro r
+        induction r with
+        | zero => rfl
+        | succ n ih => simp only [sumNat]; rw [ih]; split <;> rfl
+      rw [hz m]
+      rfl
+    cases hb2 : syndromeAdd m (unitAnti0 m) (unitAnti0 m) with
+    | mk u2 c2 a2 t2 =>
+      have ha_eq : a2 = fun _ => false := by
+        have := congrArg BitSyndrome.antiBit hb2
+        rw [ha2] at this
+        exact this.symm
+      dsimp only [syndromeAdd, zeroSyndrome]
+      rw [ha_eq, hc2]
+      congr 1
+      · funext u v
+        cases u2 u v <;> rfl
+      · funext u v
+        cases c2 u v <;> rfl
+      · cases t2 <;> rfl
+
+#print axioms unitAnti0_order_four
 end EvenClifford08GroupLawAndHigher
