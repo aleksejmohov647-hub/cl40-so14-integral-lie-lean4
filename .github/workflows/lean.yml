@@ -10,7 +10,6 @@ jobs:
   verify-lean:
     name: Verify Lean 4 Certificates
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -27,50 +26,25 @@ jobs:
 
       - name: Find and verify Lean 4 files
         run: |
-          FILES=$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort)
+          FILES=$(find . -name "*.lean" -not -path "./.lake/*")
           if [ -z "$FILES" ]; then
-            echo "Error: No .lean files found!"
+            echo "Error: No .lean files found in repository!"
             exit 1
           fi
-
-          if grep -rnE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" $FILES; then
-            echo "Error: 'sorry' or custom 'axiom' found!"
-            exit 1
-          fi
-
-          mkdir -p build
-
-          build_module() {
-            local mod="$1"
-            local src="${mod}.lean"
-            local out="build/${mod}.olean"
-            local done_mark="build/${mod}.ok"
-
-            [ -f "$src" ] || return 0
-            [ -f "$done_mark" ] && return 0
-
-            for dep in $(grep -E '^[[:space:]]*import[[:space:]]+' "$src" | awk '{print $2}'); do
-              build_module "$dep"
-            done
-
-            echo "::notice::Starting $src"
-            echo "Verifying $src..."
-            if grep -qE "^[[:space:]]*import[[:space:]]+${mod}([[:space:]]|$)" $FILES; then
-              LEAN_PATH=build lean -o "$out" "$src"
-            else
-              LEAN_PATH=build lean "$src"
-            fi
-            touch "$done_mark"
-          }
 
           echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
           COUNT=0
-
           for file in $FILES; do
-            build_module "${file%.lean}"
+            echo "Checking $file..."
+            if grep -nE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b)" "$file"; then
+              echo "Error: 'sorry' or custom 'axiom' found in $file!"
+              exit 1
+            fi
+            lean "$file"
             echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
             COUNT=$((COUNT + 1))
           done
 
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Total verified:** $COUNT file(s) with zero \`sorry\` or custom \`axiom\`." >> $GITHUB_STEP_SUMMARY
+          echo "Successfully verified $COUNT Lean 4 file(s) with zero sorry/axioms."
