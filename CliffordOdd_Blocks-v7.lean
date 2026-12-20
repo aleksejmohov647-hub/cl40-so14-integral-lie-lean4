@@ -4130,3 +4130,49 @@ theorem coeff_eq_extractCoord_of_eq {m k j : Nat} {ε : Int}
     (hrep.symm.trans (eq_synth_extractCoord hε ref B hx)) j hj
 
 end CliffordOddStep22d
+namespace CliffordOddStep23a
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+open CliffordOddStep21b
+
+def triNum (q : Nat) : Nat := q * (q - 1) / 2
+
+def triIdx (p q : Nat) : Nat := triNum q + p
+
+theorem triNum_eq_skewParamCount (m : Nat) : triNum m = skewParamCount m := rfl
+
+theorem triNum_succ (q : Nat) : triNum (q + 1) = triNum q + q := by
+  cases q with
+  | zero => rfl
+  | succ r =>
+      rcases even_mul_succ r with ⟨t, ht⟩
+      have h1 : (r + 2) * (r + 1) = 2 * (t + (r + 1)) := by
+        calc
+          (r + 2) * (r + 1) = r * (r + 1) + 2 * (r + 1) := Nat.add_mul r 2 (r + 1)
+          _ = 2 * (t + (r + 1)) := by rw [ht]; omega
+      have h2 : (r + 1) * r = 2 * t := by rw [Nat.mul_comm (r + 1) r]; exact ht
+      dsimp only [triNum]
+      rw [Nat.add_sub_cancel, Nat.add_sub_cancel, h1, h2]
+      omega
+
+theorem triNum_mono {a b : Nat} (hab : a ≤ b) : triNum a ≤ triNum b := by
+  induction hab with
+  | refl => exact Nat.le_refl _
+  | @step k _ ih => rw [triNum_succ k]; omega
+
+theorem triIdx_lt {p q m : Nat} (hpq : p < q) (hqm : q < m) :
+    triIdx p q < triNum m := by
+  dsimp only [triIdx]
+  have h1 : triNum q + p < triNum (q + 1) := by
+    rw [triNum_succ q]; omega
+  exact Nat.lt_of_lt_of_le h1 (triNum_mono hqm)
+
+end CliffordOddStep23a
