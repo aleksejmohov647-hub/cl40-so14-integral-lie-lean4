@@ -429,5 +429,55 @@ theorem higher_even_pair_threshold {n : Nat} (hn : 4 ≤ n)
 
 #print axioms higher_even_four_skew
 #print axioms higher_even_pair_threshold
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 7 (испр.): antiEntry .. end EvenClifford08GroupLawAndHigher
+def antiEntry (m : Nat) (X : Mat (2 * m)) (k : Nat) : Int :=
+  if hk : k < m then X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ else 0
+
+def phiZ4 (m : Nat) (X : Mat (2 * m)) : Int :=
+  (tauM m X - antiParitySum m X + 2 * antiEntry m X 0) % 4
+
+theorem antiEntry_add (m : Nat) (X Y : Mat (2 * m)) (k : Nat) :
+    antiEntry m (matAdd X Y) k = antiEntry m X k + antiEntry m Y k := by
+  unfold antiEntry matAdd
+  by_cases hk : k < m
+  · rw [dite_eq_left hk, dite_eq_left hk, dite_eq_left hk]
+  · rw [dite_eq_right hk, dite_eq_right hk, dite_eq_right hk]; omega
+
+/-- Проекция на прямой множитель `ℤ / 4ℤ` — строгий аддитивный гомоморфизм
+    при условии чётности остальных антидиагональных координат `k ≥ 1`. -/
+theorem phiZ4_add_of_tail_even (m : Nat) (X Y : Mat (2 * m))
+    (hX : ∀ k, 1 ≤ k → k < m → antiEntry m X k % 2 = 0)
+    (_hY : ∀ k, 1 ≤ k → k < m → antiEntry m Y k % 2 = 0) :
+    phiZ4 m (matAdd X Y) = (phiZ4 m X + phiZ4 m Y) % 4 := by
+  unfold phiZ4
+  have hcarry :
+      antiCarry m X Y =
+        if antiEntry m X 0 % 2 = 1 ∧ antiEntry m Y 0 % 2 = 1 then 1 else 0 := by
+    by_cases hm : 0 < m
+    · unfold antiCarry
+      rw [sumNat_single m 0 _ hm]
+      · unfold antiEntry
+        rw [dite_eq_left hm, dite_eq_left hm, dite_eq_left hm]
+      · intro k hk hk0
+        rw [dite_eq_left hk]
+        have hx0 : X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0 := by
+          have h := hX k (by omega) hk
+          unfold antiEntry at h; rw [dite_eq_left hk] at h; exact h
+        rw [ite_eq_right (fun h => by omega)]
+    · unfold antiCarry
+      have hm0 : m = 0 := by omega
+      subst hm0
+      have hx0 : antiEntry 0 X 0 = 0 := by unfold antiEntry; rw [dite_eq_right (by omega)]
+      rw [hx0]; rfl
+  have htau := tauM_add m X Y
+  have hap := antiParitySum_add_carry m X Y
+  have ha0 := antiEntry_add m X Y 0
+  rw [hcarry] at hap
+  by_cases h0 : antiEntry m X 0 % 2 = 1 ∧ antiEntry m Y 0 % 2 = 1
+  · rw [ite_eq_left h0] at hap; omega
+  · rw [ite_eq_right h0] at hap; omega
+
+#print axioms phiZ4_add_of_tail_even
 end EvenClifford08GroupLawAndHigher
+
 
