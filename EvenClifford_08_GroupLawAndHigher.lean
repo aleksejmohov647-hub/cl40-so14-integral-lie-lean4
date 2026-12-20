@@ -365,14 +365,19 @@ theorem higher_even_four_skew {n : Nat} (hn : 4 ≤ n)
     InGeneratedLattice (halfDimEven n) (matSmul 4 X) :=
   four_skew_in_generated (halfDimEven n) (halfDimEven_ge_two hn) X hSkew
 
+-- EvenClifford_08_GroupLawAndHigher.lean | фикс строки 375: tau_pair_first_gen
 private theorem tau_pair_first_gen {m : Nat} {x : Fin (2 * m)} (hx : x.val < m) :
     tauM m (F x (comp x)) = 1 := by
   have hne : x ≠ comp x := (comp_ne_self (by omega : (2 * m) % 2 = 0) x).symm
   unfold tauM
   rw [sumNat_single m x.val _ hx]
   · rw [dite_eq_left x.isLt]
+    have hx1 : (⟨x.val, x.isLt⟩ : Fin (2 * m)) = x := Fin.ext rfl
+    have hx2 : (⟨2 * m - 1 - x.val, by omega⟩ : Fin (2 * m)) = comp x := rfl
+    rw [hx1, hx2]
     unfold F
-    rw [fin_bne_true hne, fin_beq_true rfl, fin_beq_true rfl, fin_beq_false hne.symm]
+    rw [fin_bne_true hne, fin_beq_true (rfl : x = x),
+        fin_beq_true (rfl : comp x = comp x), fin_beq_false hne.symm]
     rfl
   · intro j hj hjx
     have hj2 : j < 2 * m := by omega
@@ -384,6 +389,7 @@ private theorem tau_pair_first_gen {m : Nat} {x : Fin (2 * m)} (hx : x.val < m) 
     unfold F
     rw [fin_beq_false ne1, fin_beq_false ne2, bool_and_false]
     rfl
+
 
 theorem higher_even_pair_threshold {n : Nat} (hn : 4 ≤ n)
     (x y : Fin (2 * halfDimEven n)) (hxy : x ≠ y) (d : Int) :
