@@ -4021,3 +4021,63 @@ theorem extractCoord_listing_eq_zero_of_invalid {m k : Nat} {ε : Int}
     (fun i hi he => hinv (he ▸ B.valid i hi))
 
 end CliffordOddStep22b
+namespace CliffordOddStep22c
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+open CliffordOddStep21b
+open CliffordOddStep22a
+private theorem sumFin_sub22 : ∀ (k : Nat) (f g : Nat → Int),
+    sumFin k (fun i => f i - g i) = sumFin k f - sumFin k g
+  | 0, _, _ => rfl
+  | k + 1, f, g => by dsimp only [sumFin]; rw [sumFin_sub22 k f g]; omega
+private theorem mat_eq_of_upper {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    {A B : Mat m} (hA : IsEpsSym ε A) (hB : IsEpsSym ε B)
+    (hup : ∀ r c : Fin m, r.val < c.val → A r c = B r c)
+    (hdg : ε = -1 → ∀ s : Fin m, A s s = B s s) : A = B := by
+  funext r c
+  by_cases hlt : r.val < c.val
+  · exact hup r c hlt
+  · by_cases hgt : c.val < r.val
+    · rw [hA c r, hB c r, hup c r hgt]
+    · have hrc : r = c := Fin.ext (by omega)
+      subst hrc
+      rcases hε with rfl | rfl
+      · have ha := hA r r; have hb := hB r r
+        rw [Int.one_mul] at ha hb; omega
+      · exact hdg rfl r
+private theorem diag_eq_of_ne_ref {m : Nat} (ref : Fin m)
+    {A B : Mat m} (htrA : matTrace A = 0) (htrB : matTrace B = 0)
+    (hne : ∀ s : Fin m, s ≠ ref → A s s = B s s) : ∀ s : Fin m, A s s = B s s := by
+  have hsub : sumFin m (fun k => if hk : k < m then A ⟨k, hk⟩ ⟨k, hk⟩ - B ⟨k, hk⟩ ⟨k, hk⟩ else 0) = 0 := by
+    have heq : sumFin m (fun k => if hk : k < m then A ⟨k, hk⟩ ⟨k, hk⟩ - B ⟨k, hk⟩ ⟨k, hk⟩ else 0) =
+        matTrace A - matTrace B := by
+      unfold matTrace; rw [← sumFin_sub22]
+      apply sumFin_congr20; intro k hk; rw [dite_eq_left hk, dite_eq_left hk, dite_eq_left hk]
+    rw [heq, htrA, htrB]; omega
+  have hpick : sumFin m (fun k => if hk : k < m then A ⟨k, hk⟩ ⟨k, hk⟩ - B ⟨k, hk⟩ ⟨k, hk⟩ else 0) =
+      A ref ref - B ref ref := by
+    rw [pick_proj_eq ref.isLt _ (fun k hk hkr => by
+      rw [dite_eq_left hk, hne ⟨k, hk⟩ (fun h => hkr (congrArg Fin.val h))]; omega),
+      dite_eq_left ref.isLt]
+  intro s; by_cases hs : s = ref
+  · subst hs; omega
+  · exact hne s hs
+theorem eq_of_extractCoord_eq {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) {x y : BlockHD m} (hx : IsAdmissibleBlock ε x) (hy : IsAdmissibleBlock ε y)
+    (hcoord : ∀ t : BasisTag m ref, IsValidTag ε t → extractCoord x t = extractCoord y t) : x = y := by
+  cases x with | mk xH xD => cases y with | mk yH yD =>
+    have hH1 : IsEpsSym 1 xH := fun r c => by rw [Int.one_mul]; exact hx.1 r c
+    have hH2 : IsEpsSym 1 yH := fun r c => by rw [Int.one_mul]; exact hy.1 r c
+    congr 1
+    · exact mat_eq_of_upper (Or.inl rfl) hH1 hH2
+        (fun r c hlt => hcoord (.upper r c hlt) trivial) (fun h => by cases h)
+    · exact mat_eq_of_upper hε hx.2.1 hy.2.1 (fun r c hlt => hcoord (.lowerOff r c hlt) trivial)
+        (fun hneg => diag_eq_of_ne_ref ref (hx.2.2 hneg) (hy.2.2 hneg) (fun s hs => hcoord (.lowerDiag s hs) hneg))
+end CliffordOddStep22c
