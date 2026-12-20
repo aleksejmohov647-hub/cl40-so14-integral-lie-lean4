@@ -4243,13 +4243,13 @@ theorem lowerOff_ext {m : Nat} {ref p₁ q₁ p₂ q₂ : Fin m}
 
 def tagEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
   if h1 : i < triNum m then
-    let pq := triUnpackBound m i
     have hs := triUnpackBound_spec m i h1
-    .upper ⟨pq.1, by omega⟩ ⟨pq.2, hs.2.1⟩ hs.1
+    .upper ⟨(triUnpackBound m i).1, Nat.lt_trans hs.1 hs.2.1⟩
+      ⟨(triUnpackBound m i).2, hs.2.1⟩ hs.1
   else if h2 : i - triNum m < triNum m then
-    let pq := triUnpackBound m (i - triNum m)
     have hs := triUnpackBound_spec m (i - triNum m) h2
-    .lowerOff ⟨pq.1, by omega⟩ ⟨pq.2, hs.2.1⟩ hs.1
+    .lowerOff ⟨(triUnpackBound m (i - triNum m)).1, Nat.lt_trans hs.1 hs.2.1⟩
+      ⟨(triUnpackBound m (i - triNum m)).2, hs.2.1⟩ hs.1
   else
     .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
 
