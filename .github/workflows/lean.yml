@@ -25,6 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ulimit -s unlimited
           mkdir -p build
 
           check_no_sorry_axiom() {
@@ -50,7 +51,7 @@ jobs:
               echo "Error: forbidden sorry or axiom declaration found in ${src}"
               exit 1
             fi
-            LEAN_PATH=build lean -o "$out" "$src"
+            LEAN_PATH=build lean -j 1 -M 4096 -o "$out" "$src"
           }
 
           while IFS= read -r file; do
