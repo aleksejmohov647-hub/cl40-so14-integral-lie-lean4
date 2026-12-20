@@ -310,4 +310,53 @@ theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
       rfl
 
 #print axioms unitAnti0_order_four
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 5: halfDimEven .. end EvenClifford08GroupLawAndHigher
+def halfDimEven (n : Nat) : Nat := 2 ^ (n - 1) - 1
+
+theorem two_mul_halfDimEven {n : Nat} (hn : 1 ≤ n) :
+    2 * halfDimEven n = 2 ^ n - 2 := by
+  unfold halfDimEven
+  have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    cases n with
+    | zero => omega
+    | succ k =>
+      rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
+  have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
+  omega
+
+def popcountBelow : Nat → Nat → Nat
+  | _, 0 => 0
+  | mask, k + 1 => popcountBelow mask k + (if mask.testBit k then 1 else 0)
+
+def clSignGen (n a b : Nat) : Int :=
+  let swaps := sumNat n (fun j =>
+    if b.testBit j then Int.ofNat (popcountBelow (a >>> (j + 1)) n) else 0)
+  if swaps % 2 == 0 then 1 else -1
+
+def phaseGen (n mc : Nat) : Int :=
+  if popcountBelow mc n % 2 == 1 then 1 else -1
+
+def compGenA (n j : Nat) : Mat (2 * halfDimEven n) := fun r c =>
+  let bc := c.val + 1
+  let br := r.val + 1
+  let bj := 1 <<< j
+  if (bj ^^^ bc) == br then phaseGen n bc * clSignGen n bj bc else 0
+
+def compGenB (n j : Nat) : Mat (2 * halfDimEven n) := fun r c =>
+  let bc := c.val + 1
+  let br := r.val + 1
+  let bj := 1 <<< j
+  if (bc ^^^ bj) == br then phaseGen n bc * clSignGen n bc bj else 0
+
+theorem halfDimEven_ge_two {n : Nat} (hn : 4 ≤ n) :
+    2 ≤ halfDimEven n := by
+  unfold halfDimEven
+  have h8 : 8 ≤ 2 ^ (n - 1) := by
+    calc
+      8 = 2 ^ 3 := rfl
+      _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  omega
+
+#print axioms two_mul_halfDimEven
+#print axioms halfDimEven_ge_two
 end EvenClifford08GroupLawAndHigher
