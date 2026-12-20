@@ -307,5 +307,66 @@ theorem upperPairTerm_self_gt {N : Nat} {A : IMat N} (hA : IsSkew A) {r c : Fin 
   have hc : (⟨c.val, c.isLt⟩ : Fin N) = c := Fin.ext rfl
   rw [hr, hc, hA c r]; omega
 
+-- EvenIntegralLattice.lean | Блок 2: skew_eq_sum_upperPair .. end EvenIntegralLattice
+theorem skew_eq_sum_upperPair {N : Nat} {A : IMat N} (hA : IsSkew A) :
+    A = sumMat N (fun u => sumMat N (fun v => upperPairTerm A u v)) := by
+  funext r c
+  rw [sumMat_apply]
+  have hrow : ∀ u, u < N →
+      sumMat N (fun v => upperPairTerm A u v) r c =
+      sumFin N (fun v => upperPairTerm A u v r c) := fun u _ => sumMat_apply N _ r c
+  rw [sumFin_congr N _ _ hrow]
+  by_cases hrc : r.val < c.val
+  · rw [sumFin_single N r.val _ r.isLt]
+    · rw [sumFin_single N c.val _ c.isLt]
+      · exact (upperPairTerm_self_lt A hrc).symm
+      · intro v hv hvc
+        exact upperPairTerm_eq_zero A r c r.isLt hv
+          (fun _ ⟨_, h⟩ => hvc h) (fun huv ⟨h, _⟩ => by omega)
+    · intro u hu hur
+      apply sumFin_zero N; intro v hv
+      exact upperPairTerm_eq_zero A r c hu hv
+        (fun _ ⟨h, _⟩ => hur h) (fun huv ⟨h1, h2⟩ => by omega)
+  · by_cases hcr : c.val < r.val
+    · rw [sumFin_single N c.val _ c.isLt]
+      · rw [sumFin_single N r.val _ r.isLt]
+        · exact (upperPairTerm_self_gt hA hcr).symm
+        · intro v hv hvr
+          exact upperPairTerm_eq_zero A r c c.isLt hv
+            (fun huv ⟨h, _⟩ => by omega) (fun _ ⟨_, h⟩ => hvr h)
+      · intro u hu huc
+        apply sumFin_zero N; intro v hv
+        exact upperPairTerm_eq_zero A r c hu hv
+          (fun huv ⟨h1, h2⟩ => by omega) (fun _ ⟨h, _⟩ => huc h)
+    · have heq : r = c := Fin.ext (by omega)
+      subst heq
+      rw [isSkew_diag_zero hA r]
+      symm; apply sumFin_zero N; intro u hu
+      apply sumFin_zero N; intro v hv
+      exact upperPairTerm_eq_zero A r r hu hv
+        (fun huv ⟨h1, h2⟩ => by omega) (fun huv ⟨h1, h2⟩ => by omega)
+
+theorem sandwich_four_skew {N : Nat} {gen : IMat N → Prop}
+    (hgen : ∀ B, gen B → IsSkew B)
+    (h4 : ∀ u v : Fin N, u.val < v.val → InLieSpan gen (matScale 4 (elemF u v))) :
+    (∀ A : IMat N, IsSkew A → InLieSpan gen (matScale 4 A)) ∧
+    (∀ B : IMat N, InLieSpan gen B → IsSkew B) := by
+  refine ⟨?_, fun _ hB => inLieSpan_isSkew hgen hB⟩
+  intro A hA
+  have hEq : matScale 4 A =
+      sumMat N (fun u => sumMat N (fun v => matScale 4 (upperPairTerm A u v))) := by
+    funext r c
+    dsimp only [matScale]
+    have hA' := congrFun (congrFun (skew_eq_sum_upperPair hA) r) c
+    rw [hA', sumMat_apply, ← sumFin_mul_left 4 N]
+    apply sumFin_congr; intro u _
+    rw [sumMat_apply, sumMat_apply, ← sumFin_mul_left 4 N]
+    dsimp only [matScale]
+    rfl
+  rw [hEq]
+  exact four_skew_in_lieSpan h4 A
+
+#print axioms sandwich_four_skew
 end EvenIntegralLattice
+
 
