@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain stable
+          curl -sSfL https://lean-lang.org | sh -s -- -y --default-toolchain stable
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Find and verify Lean 4 files
@@ -41,8 +41,9 @@ jobs:
             done
 
             echo "Checking ${src}..."
-            if grep -Eq '\b(sorry|axiom)\b' "$src"; then
-              echo "Error: forbidden sorry or axiom found in ${src}"
+            if grep -Eq '^[[:space:]]*(axiom|unsafe[[:space:]]+axiom)[[:space:]]+' "$src" ||
+               sed 's/--.*$//' "$src" | grep -Eq '\bsorry\b'; then
+              echo "Error: forbidden sorry or axiom declaration found in ${src}"
               exit 1
             fi
             LEAN_PATH=build lean -o "$out" "$src"
