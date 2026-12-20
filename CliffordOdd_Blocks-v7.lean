@@ -4306,14 +4306,15 @@ theorem skipRefVal_inj {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
     · have hlt := skipRefVal_strictMono ref h2; omega
     · omega
 
-theorem unskip_skip {m : Nat} (ref : Fin m) {d : Nat} (hd : d < m - 1) :
-    unskipRefVal ref ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩ = d := by
+theorem unskip_skip {m : Nat} (ref s : Fin m) {d : Nat}
+    (hs : s.val = skipRefVal ref d) : unskipRefVal ref s = d := by
   dsimp only [unskipRefVal]
+  rw [hs]
   by_cases h : d < ref.val
-  · have hs : skipRefVal ref d = d := by dsimp only [skipRefVal]; rw [ite_eq_left h]
-    rw [hs, ite_eq_left h]
-  · have hs : skipRefVal ref d = d + 1 := by dsimp only [skipRefVal]; rw [ite_eq_right h]
+  · have hv : skipRefVal ref d = d := by dsimp only [skipRefVal]; rw [ite_eq_left h]
+    rw [hv, ite_eq_left h]
+  · have hv : skipRefVal ref d = d + 1 := by dsimp only [skipRefVal]; rw [ite_eq_right h]
     have hge : ¬(d + 1 < ref.val) := by omega
-    rw [hs, ite_eq_right hge]; omega
+    rw [hv, ite_eq_right hge]; omega
 
 end CliffordOddStep23d
