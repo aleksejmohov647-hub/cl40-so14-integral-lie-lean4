@@ -3694,3 +3694,170 @@ theorem basisVec_isAdmissible {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
         simp [hrs, hcs, hrr, hcr]
 
 end CliffordOddStep21b
+namespace CubicCartanBridgeFull
+open CubicSymmetryCriterion
+open CartanZ2Grading
+open CubicCartanBridge
+
+/-- Число установленных битов `w` в полуинтервале `[lo, hi)` для правого знака `e_w * e_k`. -/
+def rightCliffordCount (w lo : Nat) : Nat → Nat
+  | 0 => 0
+  | j + 1 =>
+      rightCliffordCount w lo j +
+        (if lo ≤ j ∧ w.testBit j then 1 else 0)
+
+def rightCliffordSign (n k w : Nat) : Int :=
+  if rightCliffordCount w (k + 1) n % 2 = 0 then 1 else -1
+
+theorem rightCliffordCount_xor_le (w k : Nat) :
+    ∀ hi : Nat,
+      rightCliffordCount (w ^^^ basisBit k) (k + 1) hi =
+        rightCliffordCount w (k + 1) hi
+  | 0 => rfl
+  | j + 1 => by
+      dsimp only [rightCliffordCount]
+      rw [rightCliffordCount_xor_le w k j]
+      by_cases hlo : k + 1 ≤ j
+      · have hne : j ≠ k := by omega
+        rw [testBit_xor_basisBit w k j]
+        simp [hlo, hne]
+      · simp [hlo]
+
+theorem rightCliffordSign_xor_self (n k w : Nat) :
+    rightCliffordSign n k (w ^^^ basisBit k) = rightCliffordSign n k w := by
+  dsimp only [rightCliffordSign]
+  rw [rightCliffordCount_xor_le w k n]
+
+/-- При `b < c` однобитовая маска `basisBit k` не имеет одновременно битов `b` и `c`,
+    поэтому правый множитель `cubicDelta a b c w (basisBit k)` тождественно равен `1`. -/
+theorem cubicDelta_right_eq_one {a b c k w : Nat} (hbc : b < c) :
+    cubicDelta a b c w (basisBit k) = 1 := by
+  dsimp only [cubicDelta]
+  rw [testBit_basisBit k b, testBit_basisBit k c]
+  by_cases hbk : b = k
+  · have hck : c ≠ k := by omega
+    simp [hbk, hck]
+  · simp [hbk]
+
+def compressedRN (n a b c k i j : Nat) : Int :=
+  if InWork n i ∧ InWork n j ∧ (j ^^^ basisBit k = i) then
+    rightCliffordSign n k j * cubicDelta a b c j (basisBit k)
+  else
+    0
+
+def compressedRMat (n a b c k : Nat) : MatD (2 ^ n - 2) :=
+  fun i j => compressedRN n a b c k (workMask n i) (workMask n j)
+
+/-- Безусловная симметричность всех правых сжатых генераторов `R_k` при `b < c`. -/
+theorem compressedRMat_isSymD {n a b c k : Nat} (hbc : b < c) :
+    IsSymD (compressedRMat n a b c k) := by
+  intro i j
+  dsimp only [compressedRMat, compressedRN]
+  by_cases hcond :
+      InWork n (workMask n j) ∧ InWork n (workMask n i) ∧
+        (workMask n i ^^^ basisBit k = workMask n j)
+  · rcases hcond with ⟨hj, hi, hij⟩
+    have hji : workMask n j ^^^ basisBit k = workMask n i := by
+      rw [← hij, xor_basisBit_involutive]
+    simp only [hi, hj, hij, hji, true_and, ↓reduceIte,
+      cubicDelta_right_eq_one hbc, Int.mul_one]
+    have hrhs :
+        rightCliffordSign n k (workMask n j) =
+          rightCliffordSign n k (workMask n i) := by
+      rw [← hij, rightCliffordSign_xor_self]
+    exact hrhs.symm
+  · have hcond' :
+        ¬(InWork n (workMask n i) ∧ InWork n (workMask n j) ∧
+          (workMask n j ^^^ basisBit k = workMask n i)) := by
+      rintro ⟨hi, hj, hji⟩
+      apply hcond
+      refine ⟨hj, hi, ?_⟩
+      rw [← hji, xor_basisBit_involutive]
+    simp [hcond, hcond']
+
+/-- Объединённое порождающее семейство `{L_k : k < n} ∪ {R_k : k < n}`. -/
+def bothGenSet (n a b c : Nat) (X : MatD (2 ^ n - 2)) : Prop :=
+  leftGenSet n a b c X ∨ (∃ k : Nat, k < n ∧ X = compressedRMat n a b c k)
+
+private theorem sub_one_lt_two_pow_sub_two {n x : Nat}
+    (hn : 3 ≤ n) (hx : InWork n x) : x - 1 < 2 ^ n - 2 := by
+  have h8 : 8 ≤ 2 ^ n := by
+    calc
+      8 = 2 ^ 3 := rfl
+      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) hn
+  have h1 : 1 ≤ x := hx.1
+  have h2 : x < 2 ^ n - 1 := hx.2
+  omega
+
+/-- Точный критерий на уровне матриц `MatD (2 ^ n - 2)` для любого `n ≥ 3` и `b < c < n`. -/
+theorem bothGenSet_isSymD_iff {n a b c : Nat}
+    (hn : 3 ≤ n) (ha : a < n) (hb : b < n) (hc : c < n) (hbc : b < c) :
+    (∀ X : MatD (2 ^ n - 2), bothGenSet n a b c X → IsSymD X) ↔
+      (a ≠ b ∧ a ≠ c) := by
+  constructor
+  · intro hall
+    have hL : ∀ k : Nat, k < n → IsSymD (compressedLMat n a b c k) :=
+      fun k hk => hall _ (Or.inl ⟨k, hk, rfl⟩)
+    have hfail : ∀ (w : Nat), InWork n w → InWork n (basisBit a ^^^ w) →
+        cubicDelta a b c (basisBit a) w = 1 →
+        cubicDelta a b c (basisBit a) (basisBit a ^^^ w) = -1 → False := by
+      intro w hw hu hd1 hd2
+      let iw : Fin (2 ^ n - 2) := ⟨w - 1, sub_one_lt_two_pow_sub_two hn hw⟩
+      let iu : Fin (2 ^ n - 2) := ⟨(basisBit a ^^^ w) - 1, sub_one_lt_two_pow_sub_two hn hu⟩
+      have hmw : workMask n iw = w := Nat.sub_add_cancel hw.1
+      have hmu : workMask n iu = basisBit a ^^^ w := Nat.sub_add_cancel hu.1
+      have h := hL a ha iw iu
+      dsimp only [compressedLMat, compressedLN] at h
+      rw [hmw, hmu] at h
+      have hback : basisBit a ^^^ (basisBit a ^^^ w) = w := by
+        rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+      simp only [hw, hu, hback, eq_self_iff_true, true_and, ↓reduceIte, deformedLeftSign] at h
+      have hsgn : leftCliffordSign a (basisBit a ^^^ w) = leftCliffordSign a w := by
+        rw [Nat.xor_comm (basisBit a) w]
+        exact leftCliffordSign_xor_self a w
+      rw [hsgn, hd1, hd2, Int.mul_one, Int.mul_neg_one] at h
+      exact leftCliffordSign_ne_zero a w (by omega)
+    refine ⟨?_, ?_⟩
+    · intro hab
+      rw [hab] at hfail ha
+      apply hfail (basisBit c) (basisBit_inWork (by omega) hc)
+        (twoBits_inWork hn ha hc (Nat.ne_of_lt hbc))
+      · dsimp only [cubicDelta]
+        rw [testBit_basisBit b b, testBit_basisBit c b, testBit_basisBit c c]
+        simp [hbc, Nat.ne_of_gt hbc]
+      · dsimp only [cubicDelta]
+        rw [Nat.xor_comm (basisBit b) (basisBit c),
+            testBit_basisBit b b,
+            testBit_xor_basisBit (basisBit c) b b,
+            testBit_xor_basisBit (basisBit c) b c]
+        simp [testBit_basisBit, hbc, Nat.ne_of_gt hbc]
+    · intro hac
+      rw [hac] at hfail ha
+      apply hfail (basisBit b) (basisBit_inWork (by omega) hb)
+        (twoBits_inWork hn ha hb (Nat.ne_of_gt hbc))
+      · dsimp only [cubicDelta]
+        rw [testBit_basisBit c c, testBit_basisBit b b, testBit_basisBit b c]
+        simp [hbc, Nat.ne_of_lt hbc]
+      · dsimp only [cubicDelta]
+        rw [Nat.xor_comm (basisBit c) (basisBit b),
+            testBit_basisBit c c,
+            testBit_xor_basisBit (basisBit b) c b,
+            testBit_xor_basisBit (basisBit b) c c]
+        simp [testBit_basisBit, hbc, Nat.ne_of_lt hbc]
+  · rintro ⟨hab, hac⟩ X (hL | ⟨k, _, rfl⟩)
+    · exact leftGenSet_isSymD hn ha hb hc hbc hab hac hL
+    · exact compressedRMat_isSymD hbc
+
+/-- При `a ∉ {b, c}` любой перекрёстный коммутатор `[L_i, R_j]` и всякая чётная скобка
+    над `bothGenSet` строго кососимметричны (`IsSkewD`) для всех `n ≥ 3`. -/
+theorem cross_comm_in_so {n a b c i j : Nat}
+    (hn : 3 ≤ n) (ha : a < n) (hb : b < n) (hc : c < n) (hbc : b < c)
+    (hab : a ≠ b) (hac : a ≠ c) (hi : i < n) (hj : j < n) :
+    IsSkewD (matCommD (compressedLMat n a b c i) (compressedRMat n a b c j)) := by
+  have hall := (bothGenSet_isSymD_iff hn ha hb hc hbc).mpr ⟨hab, hac⟩
+  exact even_bracket_in_so hall
+    (GradedLie.comm
+      (GradedLie.ofGen (Or.inl ⟨i, hi, rfl⟩))
+      (GradedLie.ofGen (Or.inr ⟨j, hj, rfl⟩)))
+
+end CubicCartanBridgeFull
