@@ -4081,3 +4081,52 @@ theorem eq_of_extractCoord_eq {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
     · exact mat_eq_of_upper hε hx.2.1 hy.2.1 (fun r c hlt => hcoord (.lowerOff r c hlt) trivial)
         (fun hneg => diag_eq_of_ne_ref ref (hx.2.2 hneg) (hy.2.2 hneg) (fun s hs => hcoord (.lowerDiag s hs) hneg))
 end CliffordOddStep22c
+namespace CliffordOddStep22d
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+open CliffordOddStep21b
+open CliffordOddStep22a
+open CliffordOddStep22b
+open CliffordOddStep22c
+
+def synthByListing {m k : Nat} (ε : Int) (ref : Fin m)
+    (B : BasisListing ε ref k) (coeff : Nat → Int) : BlockHD m :=
+  blockSum k (fun i => blockScale (coeff i) (basisVec ε ref (B.tag i)))
+
+theorem synthByListing_isAdmissible {m k : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) (B : BasisListing ε ref k) (coeff : Nat → Int) :
+    IsAdmissibleBlock ε (synthByListing ε ref B coeff) := by
+  let gen : BlockHD m → Prop := fun y => ∃ i, i < k ∧ y = basisVec ε ref (B.tag i)
+  apply inDyadicLie_sound hε (gen := gen)
+  · rintro _ ⟨i, hi, rfl⟩
+    exact basisVec_isAdmissible hε ref (B.tag i) (B.valid i hi)
+  · exact blockSum_mem k _ (fun i hi =>
+      InDyadicLie.smul (coeff i) (InDyadicLie.ofGen ⟨i, hi, rfl⟩))
+
+theorem eq_synth_extractCoord {m k : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
+    (ref : Fin m) (B : BasisListing ε ref k) {x : BlockHD m}
+    (hx : IsAdmissibleBlock ε x) :
+    x = synthByListing ε ref B (fun i => extractCoord x (B.tag i)) := by
+  apply eq_of_extractCoord_eq hε ref hx
+    (synthByListing_isAdmissible hε ref B (fun i => extractCoord x (B.tag i)))
+  intro t ht
+  rcases B.surj t ht with ⟨j, hj, rfl⟩
+  exact (extractCoord_linear_comb hε ref B.tag B.inj
+    (fun i => extractCoord x (B.tag i)) hj).symm
+
+theorem coeff_eq_extractCoord_of_eq {m k j : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m) (B : BasisListing ε ref k)
+    {x : BlockHD m} (hx : IsAdmissibleBlock ε x) (coeff : Nat → Int)
+    (hrep : x = synthByListing ε ref B coeff) (hj : j < k) :
+    coeff j = extractCoord x (B.tag j) :=
+  basis_coeff_unique hε ref B.tag B.inj coeff (fun i => extractCoord x (B.tag i))
+    (hrep.symm.trans (eq_synth_extractCoord hε ref B hx)) j hj
+
+end CliffordOddStep22d
