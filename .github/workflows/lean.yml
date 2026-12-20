@@ -10,6 +10,7 @@ jobs:
   verify-lean:
     name: Verify Lean 4 Certificates
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -25,12 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Find and verify Lean 4 files
-        env:
-          LEAN_NUM_THREADS: "2"
         run: |
-          ulimit -s unlimited || true
-          export LEAN_STACK_SIZE=262144
-
           FILES=$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort)
           if [ -z "$FILES" ]; then
             echo "Error: No .lean files found!"
