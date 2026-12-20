@@ -4176,3 +4176,45 @@ theorem triIdx_lt {p q m : Nat} (hpq : p < q) (hqm : q < m) :
   exact Nat.lt_of_lt_of_le h1 (triNum_mono hqm)
 
 end CliffordOddStep23a
+namespace CliffordOddStep23b
+open CliffordOdd
+open CliffordOddStep23a
+
+theorem triIdx_inj {p₁ q₁ p₂ q₂ : Nat}
+    (h₁ : p₁ < q₁) (h₂ : p₂ < q₂)
+    (heq : triIdx p₁ q₁ = triIdx p₂ q₂) : p₁ = p₂ ∧ q₁ = q₂ := by
+  have hq : q₁ = q₂ := by
+    by_cases hlt : q₁ < q₂
+    · have hb : triIdx p₁ q₁ < triNum q₂ := triIdx_lt h₁ hlt
+      dsimp only [triIdx] at hb heq; omega
+    · by_cases hgt : q₂ < q₁
+      · have hb : triIdx p₂ q₂ < triNum q₁ := triIdx_lt h₂ hgt
+        dsimp only [triIdx] at hb heq; omega
+      · omega
+  subst hq
+  dsimp only [triIdx] at heq
+  exact ⟨by omega, rfl⟩
+
+/-- Вычислимая распаковка индекса `i < triNum m` в пару `(p, q)` с `p < q < m`. -/
+def triUnpackBound : Nat → Nat → Nat × Nat
+  | 0, _ => (0, 1)
+  | m + 1, i =>
+      if i < triNum m then triUnpackBound m i
+      else (i - triNum m, m)
+
+theorem triUnpackBound_spec : ∀ (m i : Nat), i < triNum m →
+    let pq := triUnpackBound m i
+    pq.1 < pq.2 ∧ pq.2 < m ∧ triIdx pq.1 pq.2 = i
+  | 0, _, hi => by cases hi
+  | m + 1, i, hi => by
+      dsimp only [triUnpackBound]
+      by_cases hlt : i < triNum m
+      · rw [if_pos hlt]
+        rcases triUnpackBound_spec m i hlt with ⟨hpq, hqm, hidx⟩
+        exact ⟨hpq, by omega, hidx⟩
+      · rw [if_neg hlt]
+        rw [triNum_succ m] at hi
+        refine ⟨by omega, by omega, ?_⟩
+        dsimp only [triIdx]; omega
+
+end CliffordOddStep23b
