@@ -4314,3 +4314,55 @@ def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
     | lowerDiag _ _ => exact False.elim (by cases ht)
 
 end CliffordOddStep23c
+namespace CliffordOddStep23d
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOddStep21b
+open CliffordOddStep23a
+open CliffordOddStep23b
+open CliffordOddStep23c
+
+theorem lowerDiag_ext {m : Nat} {ref s₁ s₂ : Fin m}
+    {h₁ : s₁ ≠ ref} {h₂ : s₂ ≠ ref} (hs : s₁.val = s₂.val) :
+    (BasisTag.lowerDiag s₁ h₁ : BasisTag m ref) = BasisTag.lowerDiag s₂ h₂ := by
+  have es : s₁ = s₂ := Fin.ext hs
+  subst es; rfl
+
+def skipRefVal {m : Nat} (ref : Fin m) (d : Nat) : Nat :=
+  if d < ref.val then d else d + 1
+
+def unskipRefVal {m : Nat} (ref s : Fin m) : Nat :=
+  if s.val < ref.val then s.val else s.val - 1
+
+theorem skipRefVal_lt {m : Nat} (ref : Fin m) {d : Nat} (hd : d < m - 1) :
+    skipRefVal ref d < m := by
+  dsimp only [skipRefVal]
+  by_cases h : d < ref.val <;> omega
+
+theorem skipRefVal_ne {m : Nat} (ref : Fin m) (d : Nat) :
+    skipRefVal ref d ≠ ref.val := by
+  dsimp only [skipRefVal]
+  by_cases h : d < ref.val <;> omega
+
+theorem skipRefVal_inj {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
+    (heq : skipRefVal ref d₁ = skipRefVal ref d₂) : d₁ = d₂ := by
+  dsimp only [skipRefVal] at heq
+  by_cases h1 : d₁ < ref.val <;> by_cases h2 : d₂ < ref.val <;> omega
+
+theorem skip_unskip {m : Nat} (ref s : Fin m) (hs : s ≠ ref) :
+    unskipRefVal ref s < m - 1 ∧ skipRefVal ref (unskipRefVal ref s) = s.val := by
+  have hne : s.val ≠ ref.val := fun h => hs (Fin.ext h)
+  dsimp only [unskipRefVal, skipRefVal]
+  by_cases h : s.val < ref.val <;> omega
+
+def tagEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
+  if i < triNum m + triNum m then
+    tagEpsOne ref hm i
+  else if hd : i - (triNum m + triNum m) < m - 1 then
+    let d := i - (triNum m + triNum m)
+    .lowerDiag ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩
+      (fun h => skipRefVal_ne ref d (congrArg Fin.val h))
+  else
+    .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
+
+end CliffordOddStep23d
