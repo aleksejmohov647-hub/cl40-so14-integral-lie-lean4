@@ -14,10 +14,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Lean 4
-        uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
-          use-github-cache: false
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://githubusercontent.com | sh -s -- -y --default-toolchain stable
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Find and verify Lean 4 files
         shell: bash
