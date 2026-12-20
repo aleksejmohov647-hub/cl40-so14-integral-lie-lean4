@@ -3832,7 +3832,7 @@ theorem basis_coeff_unique {m k : Nat} {ε : Int}
       | .lowerDiag s _ => (blockScale (c i) (basisVec ε ref (tag i))).D s s = 0 := by
     intro c i hi hne
     have h := basisVec_coord_off hε ref (fun h => hne (hinj i j hi hj h))
-    cases tag j <;> (dsimp only [blockScale, matScale]; rw [h, Int.mul_zero])
+    cases htj : tag j <;> (rw [htj] at h; dsimp only [blockScale, matScale]; rw [h, Int.mul_zero])
   cases htj : tag j with
   | upper a b hab =>
       have hH : (blockSum k f₁).H a b = (blockSum k f₂).H a b := by rw [heq]
