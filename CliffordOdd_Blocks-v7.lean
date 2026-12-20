@@ -4341,4 +4341,26 @@ theorem dim_eps_neg_one_split {m : Nat} (hm : 1 ≤ m) :
       _ = m * m := by rw [Nat.sub_add_cancel hm]
   omega
 
+def tagEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
+  if i < triNum m + triNum m then
+    tagEpsOne ref hm i
+  else if hd : i - (triNum m + triNum m) < m - 1 then
+    let d := i - (triNum m + triNum m)
+    .lowerDiag ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩
+      (fun h => skipRefVal_ne ref d (congrArg Fin.val h))
+  else
+    .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
+
+theorem tagEpsOne_ne_lowerDiag {m : Nat} (ref : Fin m) (hm : 2 ≤ m)
+    (i : Nat) (s : Fin m) (hs : s ≠ ref) :
+    tagEpsOne ref hm i ≠ .lowerDiag s hs := by
+  dsimp only [tagEpsOne]
+  by_cases h1 : i < triNum m
+  · rw [dite_eq_left h1]; intro h; cases h
+  · rw [dite_eq_right h1]
+    by_cases h2 : i - triNum m < triNum m
+    · rw [dite_eq_left h2]; intro h; cases h
+    · rw [dite_eq_right h2]; intro h; cases h
+
 end CliffordOddStep23d
+
