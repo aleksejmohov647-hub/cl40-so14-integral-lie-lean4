@@ -251,7 +251,8 @@ theorem antiCarryBool_unitAnti0_self {m : Nat} (hm : 1 ≤ m) :
       rfl
   rw [hsingle]
   rfl
-
+ 
+-- EvenClifford_08_GroupLawAndHigher.lean | фикс строк 266 и 279: unitAnti0_order_four
 theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
     let b1 := unitAnti0 m
     let b2 := syndromeAdd m b1 b1
@@ -262,8 +263,9 @@ theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
   constructor
   · intro heq
     have ht := congrArg BitSyndrome.tauBit heq
-    dsimp only [syndromeAdd, unitAnti0, zeroSyndrome] at ht
+    dsimp only [syndromeAdd, zeroSyndrome] at ht
     rw [hc] at ht
+    dsimp only [unitAnti0] at ht
     cases ht
   · have ha2 : (syndromeAdd m (unitAnti0 m) (unitAnti0 m)).antiBit = fun _ => false := by
       funext u
@@ -271,12 +273,23 @@ theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
       cases (u.val == 0) <;> rfl
     have hc2 : antiCarryBool m (fun _ => false) (fun _ => false) = false := by
       unfold antiCarryBool
-      have hz : ∀ r, sumNat r (fun k => if _ : k < m then (0 : Int) else 0) = 0 := by
+      have hcongr :
+          sumNat m (fun k =>
+            if hk : k < m then
+              if (fun _ : Fin m => false) ⟨k, hk⟩ && (fun _ : Fin m => false) ⟨k, hk⟩
+              then (1 : Int) else 0
+            else 0) =
+          sumNat m (fun _ => (0 : Int)) := by
+        apply sumNat_congr
+        intro k hk
+        rw [dite_eq_left hk]
+        rfl
+      have hz : ∀ r, sumNat r (fun _ => (0 : Int)) = 0 := by
         intro r
         induction r with
         | zero => rfl
-        | succ n ih => simp only [sumNat]; rw [ih]; split <;> rfl
-      rw [hz m]
+        | succ n ih => simp only [sumNat]; rw [ih]; rfl
+      rw [hcongr, hz m]
       rfl
     cases hb2 : syndromeAdd m (unitAnti0 m) (unitAnti0 m) with
     | mk u2 c2 a2 t2 =>
@@ -284,14 +297,17 @@ theorem unitAnti0_order_four {m : Nat} (hm : 1 ≤ m) :
         have := congrArg BitSyndrome.antiBit hb2
         rw [ha2] at this
         exact this.symm
-      dsimp only [syndromeAdd, zeroSyndrome]
-      rw [ha_eq, hc2]
-      congr 1
-      · funext u v
+      have hu4 : (fun u v => xor (u2 u v) (u2 u v)) = fun _ _ => false := by
+        funext u v
         cases u2 u v <;> rfl
-      · funext u v
+      have hc4 : (fun u v => xor (c2 u v) (c2 u v)) = fun _ _ => false := by
+        funext u v
         cases c2 u v <;> rfl
-      · cases t2 <;> rfl
+      have ht4 : xor (xor t2 t2) false = false := by
+        cases t2 <;> rfl
+      dsimp only [syndromeAdd, zeroSyndrome]
+      rw [ha_eq, hc2, hu4, hc4, ht4]
+      rfl
 
 #print axioms unitAnti0_order_four
 end EvenClifford08GroupLawAndHigher
