@@ -3859,3 +3859,51 @@ theorem basis_coeff_unique {m k : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1) (re
       dsimp only [f, blockScale, matScale] at h1; rw [htj] at h1
       dsimp only [basisVec, lowerBlock] at h1; rw [hu, Int.mul_one, Int.mul_one] at h1; exact h1
 end CliffordOddStep21b
+namespace CliffordOddStep21b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+
+theorem basis_linear_independent {m k : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m) (B : BasisListing ε ref k)
+    (coeff : Nat → Int)
+    (hzero :
+      blockSum k (fun i => blockScale (coeff i) (basisVec ε ref (B.tag i))) = blockZero m) :
+    ∀ j, j < k → coeff j = 0 := by
+  have hzSum : ∀ n : Nat,
+      blockSum n (fun i => blockScale (0 : Int) (basisVec ε ref (B.tag i))) = blockZero m := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+        dsimp only [blockSum]; rw [ih]
+        dsimp only [blockAdd, blockZero, blockScale, matAdd, matScale, matZero]
+        congr 1 <;> (funext r c; simp)
+  exact basis_coeff_unique hε ref B.tag B.inj coeff (fun _ => 0) (hzero.trans (hzSum k).symm)
+
+theorem basis_dim_eq_oddLieDimChecked {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
+    let m := pairCount n
+    oddLieDimChecked n =
+      some (if n % 4 = 3 then
+        CliffordOddStep09.skewParamCount m + CliffordOddStep09.skewParamCount m
+      else
+        CliffordOddStep09.skewParamCount m + (CliffordOddStep09.symParamCount m - 1)) := by
+  dsimp only [oddLieDimChecked]; rw [ite_eq_left ⟨hn, hodd⟩]; congr 1
+  by_cases h3 : n % 4 = 3
+  · rw [ite_eq_left h3, ite_eq_left h3]
+    exact (CliffordOddStep09.dim_eps_one_eq (pairCount n)).symm
+  · rw [ite_eq_right h3, ite_eq_right h3]
+    have h4 : 4 ≤ 2 ^ (n - 1) := by
+      calc
+        4 = 2 ^ 2 := rfl
+        _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    have hm : 1 ≤ pairCount n := by dsimp only [pairCount]; omega
+    exact (CliffordOddStep09.dim_eps_neg_one_eq hm).symm
+
+end CliffordOddStep21b
