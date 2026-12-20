@@ -200,6 +200,7 @@ theorem tailCarrySum_zero_left (g : Nat → Int) (lo len : Nat) :
 
 theorem tailCarrySum_zero_right (f : Nat → Int) (lo len : Nat) :
 
-end EvenClifford11c
+end EvenClifford11a
+
 
 
