@@ -359,4 +359,69 @@ theorem halfDimEven_ge_two {n : Nat} (hn : 4 ≤ n) :
 
 #print axioms two_mul_halfDimEven
 #print axioms halfDimEven_ge_two
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 6 (испр., 56 строк): higher_even_four_skew .. end EvenClifford08GroupLawAndHigher
+theorem higher_even_four_skew {n : Nat} (hn : 4 ≤ n)
+    (X : Mat (2 * halfDimEven n)) (hSkew : IsSkew X) :
+    InGeneratedLattice (halfDimEven n) (matSmul 4 X) :=
+  four_skew_in_generated (halfDimEven n) (halfDimEven_ge_two hn) X hSkew
+
+private theorem tau_pair_first_gen {m : Nat} {x : Fin (2 * m)} (hx : x.val < m) :
+    tauM m (F x (comp x)) = 1 := by
+  have hne : x ≠ comp x := (comp_ne_self (by omega : (2 * m) % 2 = 0) x).symm
+  unfold tauM
+  rw [sumNat_single m x.val _ hx]
+  · rw [dite_eq_left x.isLt]
+    unfold F
+    rw [fin_bne_true hne, fin_beq_true rfl, fin_beq_true rfl, fin_beq_false hne.symm]
+    rfl
+  · intro j hj hjx
+    have hj2 : j < 2 * m := by omega
+    rw [dite_eq_left hj2]
+    have ne1 : x ≠ ⟨j, hj2⟩ := fun e => hjx (congrArg Fin.val e).symm
+    have ne2 : comp x ≠ ⟨j, hj2⟩ := fun e => by
+      have hv : (comp x).val = j := congrArg Fin.val e
+      dsimp only [comp] at hv; omega
+    unfold F
+    rw [fin_beq_false ne1, fin_beq_false ne2, bool_and_false]
+    rfl
+
+theorem higher_even_pair_threshold {n : Nat} (hn : 4 ≤ n)
+    (x y : Fin (2 * halfDimEven n)) (hxy : x ≠ y) (d : Int) :
+    InGeneratedLattice (halfDimEven n) (matSmul d (F x y)) ↔
+      (if y = comp x then (4 : Int) else 2) ∣ d := by
+  have hm : 2 ≤ halfDimEven n := halfDimEven_ge_two hn
+  by_cases hc : y = comp x
+  · subst y; rw [ite_eq_left rfl]; constructor
+    · intro h
+      have ht := tauMod4M_of_inLatticeInv _ _ (inGeneratedLattice_subset_inv _ h)
+      unfold TauMod4M at ht; rw [tauM_smul] at ht
+      by_cases hx : x.val < halfDimEven n
+      · rw [tau_pair_first_gen hx] at ht; omega
+      · have hcx : (comp x).val < halfDimEven n := by dsimp only [comp]; omega
+        have hfl : F x (comp x) = matSmul (-1) (F (comp x) (comp (comp x))) := by
+          rw [comp_comp]; funext i j
+          rw [matSmul, Int.neg_mul, Int.one_mul, F_antisymm (comp x) x i j]
+        rw [hfl, tauM_smul, tau_pair_first_gen hcx] at ht; omega
+    · rintro ⟨k, rfl⟩
+      have heq : matSmul (4 * k) (F x (comp x)) = matSmul k (matSmul 4 (K x)) := by
+        funext i j; simp only [matSmul, K, Int.mul_comm 4 k, Int.mul_assoc]
+      rw [heq]; exact InGeneratedLattice.smul k (four_Kx_in_generated_lattice _ hm x)
+  · rw [ite_eq_right hc]; constructor
+    · intro h
+      rcases inGeneratedLattice_subset_inv _ h with ⟨P, M, add, _, _, hp, hm', _, _⟩
+      have a := add x y; have b := add (comp x) (comp y)
+      have e : F x y x y = 1 := by
+        unfold F; rw [fin_bne_true hxy, fin_beq_true rfl, fin_beq_true rfl, fin_beq_false hxy.symm]; rfl
+      have ec : F x y (comp x) (comp y) = 0 := by
+        have h0 := (comp_ne_self (by omega : (2 * halfDimEven n) % 2 = 0) x).symm
+        unfold F; rw [fin_beq_false h0, fin_beq_false hc, bool_and_false]; rfl
+      rw [matSmul, e, Int.mul_one] at a; rw [matSmul, ec, Int.mul_zero, hp x y, hm' x y] at b; omega
+    · rintro ⟨k, rfl⟩
+      have heq : matSmul (2 * k) (F x y) = matSmul k (matSmul 2 (F x y)) := by
+        funext i j; simp only [matSmul, Int.mul_comm 2 k, Int.mul_assoc]
+      rw [heq]; exact InGeneratedLattice.smul k (two_F_in_generated_lattice _ x y hc)
+
+#print axioms higher_even_four_skew
+#print axioms higher_even_pair_threshold
 end EvenClifford08GroupLawAndHigher
+
