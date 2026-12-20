@@ -3884,8 +3884,8 @@ theorem basis_linear_independent {m k : Nat} {ε : Int}
     | zero => rfl
     | succ n ih =>
         dsimp only [blockSum]; rw [ih]
-        dsimp only [blockAdd, blockZero, blockScale, matAdd, matScale, matZero]
-        congr 1 <;> (funext r c; rw [Int.zero_mul, Int.add_zero])
+        dsimp only [blockAdd, blockZero, blockScale]
+        congr 1 <;> (funext r c; dsimp only [matAdd, matScale, matZero]; rw [Int.zero_mul, Int.add_zero])
   exact basis_coeff_unique hε ref B.tag B.inj coeff (fun _ => 0) (hzero.trans (hzSum k).symm)
 
 theorem basis_dim_eq_oddLieDimChecked {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
