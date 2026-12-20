@@ -4264,7 +4264,7 @@ open CliffordOddStep23b
 def listingEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) :
     BasisListing 1 ref (m * (m - 1)) where
   tag := tagEpsOne ref hm
-  valid i _ := by dsimp only [tagEpsOne]; split <;> [trivial; (split <;> trivial)]
+  valid i _ := by dsimp only [tagEpsOne]; repeat (first | trivial | split)
   inj i j hi hj heq := by
     have hdim : m * (m - 1) = triNum m + triNum m := (dim_eps_one_eq m).symm
     rw [hdim] at hi hj; dsimp only [tagEpsOne] at heq
