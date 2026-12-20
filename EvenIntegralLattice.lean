@@ -260,4 +260,52 @@ theorem four_skew_in_lieSpan {N : Nat} {gen : IMat N → Prop}
     exact InLieSpan.zero
 
 #print axioms four_skew_in_lieSpan
+-- EvenIntegralLattice.lean | Блок 1: upperPairTerm_eq_zero .. end EvenIntegralLattice
+theorem upperPairTerm_eq_zero {N : Nat} (A : IMat N) (r c : Fin N)
+    {u v : Nat} (hu : u < N) (hv : v < N)
+    (h1 : u < v → ¬(u = r.val ∧ v = c.val))
+    (h2 : u < v → ¬(u = c.val ∧ v = r.val)) :
+    upperPairTerm A u v r c = 0 := by
+  dsimp only [upperPairTerm]
+  rw [dite_eq_left hu, dite_eq_left hv]
+  by_cases huv : u < v
+  · rw [ite_eq_left huv]; dsimp only [matScale, elemF]
+    have n1 : ¬(r = ⟨u, hu⟩ ∧ c = ⟨v, hv⟩) := fun ⟨er, ec⟩ =>
+      h1 huv ⟨(congrArg Fin.val er).symm, (congrArg Fin.val ec).symm⟩
+    have n2 : ¬(r = ⟨v, hv⟩ ∧ c = ⟨u, hu⟩) := fun ⟨er, ec⟩ =>
+      h2 huv ⟨(congrArg Fin.val ec).symm, (congrArg Fin.val er).symm⟩
+    rw [ite_eq_right n1, ite_eq_right n2]; omega
+  · rw [ite_eq_right huv]; rfl
+
+theorem upperPairTerm_self_lt {N : Nat} (A : IMat N) {r c : Fin N}
+    (hrc : r.val < c.val) :
+    upperPairTerm A r.val c.val r c = A r c := by
+  dsimp only [upperPairTerm]
+  rw [dite_eq_left r.isLt, dite_eq_left c.isLt, ite_eq_left hrc]
+  dsimp only [matScale, elemF]
+  have p1 : r = ⟨r.val, r.isLt⟩ ∧ c = ⟨c.val, c.isLt⟩ := ⟨Fin.ext rfl, Fin.ext rfl⟩
+  have n2 : ¬(r = ⟨c.val, c.isLt⟩ ∧ c = ⟨r.val, r.isLt⟩) := fun ⟨er, _⟩ => by
+    have hval : r.val = c.val := congrArg Fin.val er
+    omega
+  rw [ite_eq_left p1, ite_eq_right n2]
+  have hr : (⟨r.val, r.isLt⟩ : Fin N) = r := Fin.ext rfl
+  have hc : (⟨c.val, c.isLt⟩ : Fin N) = c := Fin.ext rfl
+  rw [hr, hc]; omega
+
+theorem upperPairTerm_self_gt {N : Nat} {A : IMat N} (hA : IsSkew A) {r c : Fin N}
+    (hcr : c.val < r.val) :
+    upperPairTerm A c.val r.val r c = A r c := by
+  dsimp only [upperPairTerm]
+  rw [dite_eq_left c.isLt, dite_eq_left r.isLt, ite_eq_left hcr]
+  dsimp only [matScale, elemF]
+  have n1 : ¬(r = ⟨c.val, c.isLt⟩ ∧ c = ⟨r.val, r.isLt⟩) := fun ⟨er, _⟩ => by
+    have hval : r.val = c.val := congrArg Fin.val er
+    omega
+  have p2 : r = ⟨r.val, r.isLt⟩ ∧ c = ⟨c.val, c.isLt⟩ := ⟨Fin.ext rfl, Fin.ext rfl⟩
+  rw [ite_eq_right n1, ite_eq_left p2]
+  have hr : (⟨r.val, r.isLt⟩ : Fin N) = r := Fin.ext rfl
+  have hc : (⟨c.val, c.isLt⟩ : Fin N) = c := Fin.ext rfl
+  rw [hr, hc, hA c r]; omega
+
 end EvenIntegralLattice
+
