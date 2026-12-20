@@ -4218,3 +4218,39 @@ theorem triUnpackBound_spec : ∀ (m i : Nat), i < triNum m →
         dsimp only [triIdx]; omega
 
 end CliffordOddStep23b
+namespace CliffordOddStep23c
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOddStep21b
+open CliffordOddStep23a
+open CliffordOddStep23b
+
+theorem upper_ext {m : Nat} {ref p₁ q₁ p₂ q₂ : Fin m}
+    {h₁ : p₁.val < q₁.val} {h₂ : p₂.val < q₂.val}
+    (hp : p₁.val = p₂.val) (hq : q₁.val = q₂.val) :
+    (BasisTag.upper p₁ q₁ h₁ : BasisTag m ref) = BasisTag.upper p₂ q₂ h₂ := by
+  have ep : p₁ = p₂ := Fin.ext hp
+  have eq' : q₁ = q₂ := Fin.ext hq
+  subst ep; subst eq'; rfl
+
+theorem lowerOff_ext {m : Nat} {ref p₁ q₁ p₂ q₂ : Fin m}
+    {h₁ : p₁.val < q₁.val} {h₂ : p₂.val < q₂.val}
+    (hp : p₁.val = p₂.val) (hq : q₁.val = q₂.val) :
+    (BasisTag.lowerOff p₁ q₁ h₁ : BasisTag m ref) = BasisTag.lowerOff p₂ q₂ h₂ := by
+  have ep : p₁ = p₂ := Fin.ext hp
+  have eq' : q₁ = q₂ := Fin.ext hq
+  subst ep; subst eq'; rfl
+
+def tagEpsOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
+  if h1 : i < triNum m then
+    let pq := triUnpackBound m i
+    have hs := triUnpackBound_spec m i h1
+    .upper ⟨pq.1, by omega⟩ ⟨pq.2, hs.2.1⟩ hs.1
+  else if h2 : i - triNum m < triNum m then
+    let pq := triUnpackBound m (i - triNum m)
+    have hs := triUnpackBound_spec m (i - triNum m) h2
+    .lowerOff ⟨pq.1, by omega⟩ ⟨pq.2, hs.2.1⟩ hs.1
+  else
+    .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
+
+end CliffordOddStep23c
