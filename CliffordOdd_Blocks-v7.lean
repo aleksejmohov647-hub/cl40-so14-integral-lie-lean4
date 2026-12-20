@@ -4284,4 +4284,61 @@ theorem skipRefVal_ne {m : Nat} (ref : Fin m) (d : Nat) :
   · rw [ite_eq_left h]; omega
   · rw [ite_eq_right h]; omega
 
+
+theorem skipRefVal_strictMono {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
+    (hlt : d₁ < d₂) : skipRefVal ref d₁ < skipRefVal ref d₂ := by
+  dsimp only [skipRefVal]
+  by_cases h1 : d₁ < ref.val <;> by_cases h2 : d₂ < ref.val
+  · rw [ite_eq_left h1, ite_eq_left h2]; omega
+  · rw [ite_eq_left h1, ite_eq_right h2]; omega
+  · rw [ite_eq_right h1, ite_eq_left h2]; omega
+  · rw [ite_eq_right h1, ite_eq_right h2]; omega
+
+theorem skipRefVal_inj {m : Nat} (ref : Fin m) {d₁ d₂ : Nat}
+    (heq : skipRefVal ref d₁ = skipRefVal ref d₂) : d₁ = d₂ := by
+  by_cases h1 : d₁ < d₂
+  · have hlt := skipRefVal_strictMono ref h1; omega
+  · by_cases h2 : d₂ < d₁
+    · have hlt := skipRefVal_strictMono ref h2; omega
+    · omega
+
+theorem unskip_skip {m : Nat} (ref s : Fin m) {d : Nat}
+    (hs : s.val = skipRefVal ref d) : unskipRefVal ref s = d := by
+  dsimp only [unskipRefVal]
+  rw [hs]
+  by_cases h : d < ref.val
+  · have hv : skipRefVal ref d = d := by dsimp only [skipRefVal]; rw [ite_eq_left h]
+    rw [hv, ite_eq_left h]
+  · have hv : skipRefVal ref d = d + 1 := by dsimp only [skipRefVal]; rw [ite_eq_right h]
+    have hge : ¬(d + 1 < ref.val) := by omega
+    rw [hv, ite_eq_right hge]; omega
+
+theorem skip_unskip {m : Nat} (ref s : Fin m) (hs : s ≠ ref) :
+    unskipRefVal ref s < m - 1 ∧ skipRefVal ref (unskipRefVal ref s) = s.val := by
+  have hsLt : s.val < m := s.isLt
+  have hrLt : ref.val < m := ref.isLt
+  have hne : s.val ≠ ref.val := fun h => hs (Fin.ext h)
+  by_cases h : s.val < ref.val
+  · have hu : unskipRefVal ref s = s.val := by dsimp only [unskipRefVal]; rw [ite_eq_left h]
+    rw [hu]
+    refine ⟨by omega, ?_⟩
+    dsimp only [skipRefVal]; rw [ite_eq_left h]
+  · have hgt : ref.val < s.val := by omega
+    have hu : unskipRefVal ref s = s.val - 1 := by dsimp only [unskipRefVal]; rw [ite_eq_right h]
+    have hge : ¬(s.val - 1 < ref.val) := by omega
+    rw [hu]
+    refine ⟨by omega, ?_⟩
+    dsimp only [skipRefVal]; rw [ite_eq_right hge]; omega
+
+theorem dim_eps_neg_one_split {m : Nat} (hm : 1 ≤ m) :
+    m * m - 1 = (triNum m + triNum m) + (m - 1) := by
+  have h1 : triNum m + triNum m = m * (m - 1) := by
+    rw [triNum_eq_skewParamCount]; exact dim_eps_one_eq m
+  have h2 : m * (m - 1) + m = m * m := by
+    calc
+      m * (m - 1) + m = m * (m - 1) + m * 1 := by rw [Nat.mul_one]
+      _ = m * ((m - 1) + 1) := (Nat.mul_add m (m - 1) 1).symm
+      _ = m * m := by rw [Nat.sub_add_cancel hm]
+  omega
+
 end CliffordOddStep23d
