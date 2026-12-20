@@ -4317,6 +4317,7 @@ end CliffordOddStep23c
 namespace CliffordOddStep23d
 open CliffordOdd
 open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09
+open CliffordOddStep19
 open CliffordOddStep21b
 open CliffordOddStep23a
 open CliffordOddStep23b
@@ -4353,7 +4354,10 @@ theorem skip_unskip {m : Nat} (ref s : Fin m) (hs : s ≠ ref) :
     unskipRefVal ref s < m - 1 ∧ skipRefVal ref (unskipRefVal ref s) = s.val := by
   have hne : s.val ≠ ref.val := fun h => hs (Fin.ext h)
   dsimp only [unskipRefVal, skipRefVal]
-  by_cases h : s.val < ref.val <;> omega
+  by_cases h : s.val < ref.val
+  · rw [ite_eq_left h, ite_eq_left h]; omega
+  · have hge : ¬(s.val - 1 < ref.val) := by omega
+    rw [ite_eq_right h, ite_eq_right hge]; omega
 
 def tagEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
   if i < triNum m + triNum m then
