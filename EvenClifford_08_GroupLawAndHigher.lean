@@ -154,6 +154,69 @@ theorem decode_tauBit_add (m : Nat) (X Y : Mat (2 * m)) :
     subst hm0
     rfl
 
-#print axioms decode_tauBit_add
+-- EvenClifford_08_GroupLawAndHigher.lean | Блок 3 (испр.): antiCarryBool .. end EvenClifford08GroupLawAndHigher
+def antiCarryBool (m : Nat) (a b : Fin m → Bool) : Bool :=
+  (sumNat m (fun k =>
+    if hk : k < m then
+      if a ⟨k, hk⟩ && b ⟨k, hk⟩ then (1 : Int) else 0
+    else 0)) % 2 == 1
+
+def syndromeAdd (m : Nat) (b₁ b₂ : BitSyndrome m) : BitSyndrome m where
+  pairUpper u v := xor (b₁.pairUpper u v) (b₂.pairUpper u v)
+  pairCross u v := xor (b₁.pairCross u v) (b₂.pairCross u v)
+  antiBit u := xor (b₁.antiBit u) (b₂.antiBit u)
+  tauBit := xor (xor b₁.tauBit b₂.tauBit) (antiCarryBool m b₁.antiBit b₂.antiBit)
+
+private theorem bool_and_emod_one (a b : Int) :
+    ((a % 2 == 1) && (b % 2 == 1)) = true ↔ a % 2 = 1 ∧ b % 2 = 1 := by
+  simp only [Bool.and_eq_true, beq_iff_eq]
+
+theorem antiCarryBool_decode_eq (m : Nat) (X Y : Mat (2 * m)) :
+    antiCarryBool m (decodeBitSyndrome m X).antiBit (decodeBitSyndrome m Y).antiBit =
+      isOddInt (antiCarry m X Y) := by
+  unfold antiCarryBool isOddInt antiCarry
+  have hsum :
+      sumNat m (fun k =>
+        if hk : k < m then
+          if (decodeBitSyndrome m X).antiBit ⟨k, hk⟩ &&
+             (decodeBitSyndrome m Y).antiBit ⟨k, hk⟩ then (1 : Int) else 0
+        else 0) =
+      sumNat m (fun k =>
+        if hk : k < m then
+          if X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1 ∧
+             Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1 then (1 : Int) else 0
+        else 0) := by
+    apply sumNat_congr
+    intro k hk
+    rw [dite_eq_left hk, dite_eq_left hk]
+    dsimp only [decodeBitSyndrome, isOddInt]
+    by_cases hxy :
+        X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1 ∧
+        Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 1
+    · rw [ite_eq_left ((bool_and_emod_one _ _).mpr hxy), ite_eq_left hxy]
+    · rw [ite_eq_right (fun hb => hxy ((bool_and_emod_one _ _).mp hb)), ite_eq_right hxy]
+  rw [hsum]
+
+theorem decodeBitSyndrome_matAdd (m : Nat) (X Y : Mat (2 * m)) :
+    decodeBitSyndrome m (matAdd X Y) =
+      syndromeAdd m (decodeBitSyndrome m X) (decodeBitSyndrome m Y) := by
+  cases hxy : decodeBitSyndrome m (matAdd X Y) with
+  | mk uXY cXY aXY tXY =>
+    dsimp only [syndromeAdd]
+    congr 1
+    · funext u v
+      have h := decode_pairUpper_add m X Y u v
+      rw [hxy] at h; exact h
+    · funext u v
+      have h := decode_pairCross_add m X Y u v
+      rw [hxy] at h; exact h
+    · funext u
+      have h := decode_antiBit_add m X Y u
+      rw [hxy] at h; exact h
+    · have h := decode_tauBit_add m X Y
+      rw [hxy, ← antiCarryBool_decode_eq m X Y] at h; exact h
+
+#print axioms decodeBitSyndrome_matAdd
 end EvenClifford08GroupLawAndHigher
+
 
