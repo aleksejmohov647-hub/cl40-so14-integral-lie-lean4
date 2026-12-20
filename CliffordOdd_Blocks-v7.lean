@@ -3802,3 +3802,70 @@ theorem pick_D_eq {m k j : Nat} (r c : Fin m) (hj : j < k)
   exact hsum
 
 end CliffordOddStep21b
+namespace CliffordOddStep21b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+
+theorem basis_coeff_unique {m k : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m)
+    (tag : Nat → BasisTag m ref)
+    (hinj : ∀ i j, i < k → j < k → tag i = tag j → i = j)
+    (c₁ c₂ : Nat → Int)
+    (heq :
+      blockSum k (fun i => blockScale (c₁ i) (basisVec ε ref (tag i))) =
+      blockSum k (fun i => blockScale (c₂ i) (basisVec ε ref (tag i)))) :
+    ∀ j, j < k → c₁ j = c₂ j := by
+  intro j hj
+  let f₁ : Nat → BlockHD m := fun i => blockScale (c₁ i) (basisVec ε ref (tag i))
+  let f₂ : Nat → BlockHD m := fun i => blockScale (c₂ i) (basisVec ε ref (tag i))
+  have hoff : ∀ (c : Nat → Int) i, i < k → i ≠ j →
+      match tag j with
+      | .upper a b _ => (blockScale (c i) (basisVec ε ref (tag i))).H a b = 0
+      | .lowerOff a b _ => (blockScale (c i) (basisVec ε ref (tag i))).D a b = 0
+      | .lowerDiag s _ => (blockScale (c i) (basisVec ε ref (tag i))).D s s = 0 := by
+    intro c i hi hne
+    have h := basisVec_coord_off hε ref (fun h => hne (hinj i j hi hj h))
+    cases tag j <;> (dsimp only [blockScale, matScale]; rw [h, Int.mul_zero])
+  cases htj : tag j with
+  | upper a b hab =>
+      have hH : (blockSum k f₁).H a b = (blockSum k f₂).H a b := by rw [heq]
+      have h2 : (blockSum k f₂).H a b = (f₂ j).H a b := by
+        rw [blockSum_H]; exact pick_proj_eq hj _ (fun i hi hne => by
+          have ho := hoff c₂ i hi hne; rw [htj] at ho; exact ho)
+      have h1 := pick_H_eq a b hj f₁ ((f₂ j).H a b) (fun i hi hne => by
+        have ho := hoff c₁ i hi hne; rw [htj] at ho; exact ho) (hH.trans h2)
+      dsimp only [f₁, f₂, blockScale, matScale] at h1
+      rw [htj] at h1; dsimp only [basisVec, upperBlock] at h1
+      rw [elemSkew_upper_coord a b a b hab hab] at h1
+      simp only [and_self, ↓reduceIte, Int.mul_one] at h1; exact h1
+  | lowerOff a b hab =>
+      have hD : (blockSum k f₁).D a b = (blockSum k f₂).D a b := by rw [heq]
+      have h2 : (blockSum k f₂).D a b = (f₂ j).D a b := by
+        rw [blockSum_D]; exact pick_proj_eq hj _ (fun i hi hne => by
+          have ho := hoff c₂ i hi hne; rw [htj] at ho; exact ho)
+      have h1 := pick_D_eq a b hj f₁ ((f₂ j).D a b) (fun i hi hne => by
+        have ho := hoff c₁ i hi hne; rw [htj] at ho; exact ho) (hD.trans h2)
+      dsimp only [f₁, f₂, blockScale, matScale] at h1
+      rw [htj] at h1; dsimp only [basisVec, lowerBlock] at h1
+      rw [elemD_upper_coord hε a b a b hab hab] at h1
+      simp only [and_self, ↓reduceIte, Int.mul_one] at h1; exact h1
+  | lowerDiag s hs =>
+      have hD : (blockSum k f₁).D s s = (blockSum k f₂).D s s := by rw [heq]
+      have h2 : (blockSum k f₂).D s s = (f₂ j).D s s := by
+        rw [blockSum_D]; exact pick_proj_eq hj _ (fun i hi hne => by
+          have ho := hoff c₂ i hi hne; rw [htj] at ho; exact ho)
+      have h1 := pick_D_eq s s hj f₁ ((f₂ j).D s s) (fun i hi hne => by
+        have ho := hoff c₁ i hi hne; rw [htj] at ho; exact ho) (hD.trans h2)
+      dsimp only [f₁, f₂, blockScale, matScale] at h1
+      rw [htj] at h1; dsimp only [basisVec, lowerBlock] at h1
+      rw [elemDiagDiff_coord s ref s hs] at h1
+      simp only [↓reduceIte, Int.mul_one] at h1; exact h1
+
+end CliffordOddStep21b
