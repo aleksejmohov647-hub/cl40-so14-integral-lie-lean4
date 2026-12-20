@@ -157,4 +157,53 @@ theorem elemF_comm_adj {N : Nat} (a b c : Fin N)
   rfl
 
 #print axioms elemF_comm_adj
+-- EvenIntegralLattice.lean | строка 157: sumFin_mul_left .. end EvenIntegralLattice
+theorem sumFin_mul_left (k : Int) : ∀ (n : Nat) (f : Nat → Int),
+    sumFin n (fun i => k * f i) = k * sumFin n f
+  | 0, _ => by dsimp only [sumFin]; omega
+  | n + 1, f => by
+      dsimp only [sumFin]
+      rw [sumFin_mul_left k n f, ← Int.mul_add]
+
+theorem matMul_smul_left {N : Nat} (k : Int) (A B : IMat N) (r s : Fin N) :
+    matMul (matScale k A) B r s = k * matMul A B r s := by
+  unfold matMul matScale
+  rw [← sumFin_mul_left k N]
+  apply sumFin_congr
+  intro i hi
+  rw [dite_eq_left hi, dite_eq_left hi, Int.mul_assoc]
+
+theorem matMul_smul_right {N : Nat} (k : Int) (A B : IMat N) (r s : Fin N) :
+    matMul A (matScale k B) r s = k * matMul A B r s := by
+  unfold matMul matScale
+  rw [← sumFin_mul_left k N]
+  apply sumFin_congr
+  intro i hi
+  rw [dite_eq_left hi, dite_eq_left hi]
+  rw [← Int.mul_assoc, Int.mul_comm (A r ⟨i, hi⟩) k, Int.mul_assoc]
+
+theorem matComm_smul_left {N : Nat} (k : Int) (A B : IMat N) :
+    matComm (matScale k A) B = matScale k (matComm A B) := by
+  funext r s
+  dsimp only [matComm, matSub, matScale]
+  rw [matMul_smul_left, matMul_smul_right, ← Int.mul_sub]
+
+theorem inLieSpan_smul_chain {N : Nat} {gen : IMat N → Prop} (k : Int)
+    (a b c : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
+    (h1 : InLieSpan gen (matScale k (elemF a b)))
+    (h2 : InLieSpan gen (elemF b c)) :
+    InLieSpan gen (matScale k (elemF a c)) := by
+  have hc : matComm (matScale k (elemF a b)) (elemF b c) = matScale k (elemF a c) := by
+    rw [matComm_smul_left, elemF_comm_adj a b c hab hbc hac]
+  rw [← hc]
+  exact InLieSpan.comm h1 h2
+
+theorem inLieSpan_four_chain {N : Nat} {gen : IMat N → Prop}
+    (a b c : Fin N) (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
+    (h1 : InLieSpan gen (matScale 4 (elemF a b)))
+    (h2 : InLieSpan gen (elemF b c)) :
+    InLieSpan gen (matScale 4 (elemF a c)) :=
+  inLieSpan_smul_chain 4 a b c hab hbc hac h1 h2
+
+#print axioms inLieSpan_four_chain
 end EvenIntegralLattice
