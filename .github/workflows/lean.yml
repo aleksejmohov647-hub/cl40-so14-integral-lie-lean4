@@ -27,6 +27,10 @@ jobs:
           set -euo pipefail
           mkdir -p build
 
+          check_no_sorry_axiom() {
+            python3 -c 'import re, sys; s = open(sys.argv[1], encoding="utf-8").read(); s = re.sub(r"/-.*?-/", "", s, flags=re.S); s = re.sub(r"--[^\n]*", "", s); sys.exit(1 if (re.search(r"(?m)^\s*(?:unsafe\s+)?axiom\b", s) or re.search(r"\bsorry\b", s)) else 0)' "$1"
+          }
+
           build_module() {
             local mod="$1"
             local src
@@ -42,8 +46,7 @@ jobs:
             done
 
             echo "Checking ${src}..."
-            if grep -Eq '^[[:space:]]*(axiom|unsafe[[:space:]]+axiom)[[:space:]]+' "$src" ||
-               sed 's/--.*$//' "$src" | grep -Eq '\bsorry\b'; then
+            if ! check_no_sorry_axiom "$src"; then
               echo "Error: forbidden sorry or axiom declaration found in ${src}"
               exit 1
             fi
