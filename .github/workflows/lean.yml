@@ -54,18 +54,25 @@ jobs:
 
             echo "::notice::Starting $src"
             echo "Verifying $src..."
-            LEAN_PATH=build lean -o "$out" "$src" || {
-              rc=$?
-              echo "::error::Failed on $src with exit code $rc"
-              exit $rc
-            }
+            if [ "$src" = "CliffordOdd_Blocks-v7.lean" ]; then
+              LEAN_PATH=build lean "$src" || {
+                rc=$?
+                echo "::error::Failed on $src with exit code $rc"
+                exit $rc
+              }
+            else
+              LEAN_PATH=build lean -o "$out" "$src" || {
+                rc=$?
+                echo "::error::Failed on $src with exit code $rc"
+                exit $rc
+              }
+            fi
           }
 
           echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
           COUNT=0
 
           for file in $FILES; do
-            [ "$file" = "EvenClifford_08_GroupLawAndHigher.lean" ] && continue
             build_module "${file%.lean}"
             echo "- \`$file\`" >> $GITHUB_STEP_SUMMARY
             COUNT=$((COUNT + 1))
