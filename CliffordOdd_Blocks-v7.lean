@@ -4317,4 +4317,51 @@ theorem unskip_skip {m : Nat} (ref s : Fin m) {d : Nat}
     have hge : ¬(d + 1 < ref.val) := by omega
     rw [hv, ite_eq_right hge]; omega
 
+
+theorem skip_unskip {m : Nat} (ref s : Fin m) (hs : s ≠ ref) :
+    unskipRefVal ref s < m - 1 ∧ skipRefVal ref (unskipRefVal ref s) = s.val := by
+  have hne : s.val ≠ ref.val := fun h => hs (Fin.ext h)
+  by_cases h : s.val < ref.val
+  · have hu : unskipRefVal ref s = s.val := by dsimp only [unskipRefVal]; rw [ite_eq_left h]
+    rw [hu]
+    refine ⟨by omega, ?_⟩
+    dsimp only [skipRefVal]; rw [ite_eq_left h]
+  · have hu : unskipRefVal ref s = s.val - 1 := by dsimp only [unskipRefVal]; rw [ite_eq_right h]
+    have hge : ¬(s.val - 1 < ref.val) := by omega
+    rw [hu]
+    refine ⟨by omega, ?_⟩
+    dsimp only [skipRefVal]; rw [ite_eq_right hge]; omega
+
+theorem dim_eps_neg_one_split {m : Nat} (hm : 1 ≤ m) :
+    m * m - 1 = (triNum m + triNum m) + (m - 1) := by
+  have h1 : triNum m + triNum m = m * (m - 1) := dim_eps_one_eq m
+  have h2 : m * (m - 1) + m = m * m := by
+    calc
+      m * (m - 1) + m = m * (m - 1) + m * 1 := by rw [Nat.mul_one]
+      _ = m * ((m - 1) + 1) := (Nat.mul_add m (m - 1) 1).symm
+      _ = m * m := by rw [Nat.sub_add_cancel hm]
+  omega
+
+def tagEpsNegOne {m : Nat} (ref : Fin m) (hm : 2 ≤ m) (i : Nat) : BasisTag m ref :=
+  if i < triNum m + triNum m then
+    tagEpsOne ref hm i
+  else if hd : i - (triNum m + triNum m) < m - 1 then
+    let d := i - (triNum m + triNum m)
+    .lowerDiag ⟨skipRefVal ref d, skipRefVal_lt ref hd⟩
+      (fun h => skipRefVal_ne ref d (congrArg Fin.val h))
+  else
+    .upper ⟨0, by omega⟩ ⟨1, by omega⟩ Nat.zero_lt_one
+
+theorem tagEpsOne_ne_lowerDiag {m : Nat} (ref : Fin m) (hm : 2 ≤ m)
+    (i : Nat) (s : Fin m) (hs : s ≠ ref) :
+    tagEpsOne ref hm i ≠ .lowerDiag s hs := by
+  dsimp only [tagEpsOne]
+  by_cases h1 : i < triNum m
+  · rw [dite_eq_left h1]; intro h; cases h
+  · rw [dite_eq_right h1]
+    by_cases h2 : i - triNum m < triNum m
+    · rw [dite_eq_left h2]; intro h; cases h
+    · rw [dite_eq_right h2]; intro h; cases h
+
 end CliffordOddStep23d
+
