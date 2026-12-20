@@ -1,4 +1,5 @@
 # Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices
+[Verified Modules (15)](#verified-modules) · [Key Theorem Signatures](#key-theorem-signatures) · [Mathematical Scope](#mathematical-scope) · [Local Build and CI](#local-build-and-ci)
 
 Build & Check Zero-Sorry · Lean 4 (Init only) · Zero Mathlib · Zero sorry · Zero custom axioms
 
