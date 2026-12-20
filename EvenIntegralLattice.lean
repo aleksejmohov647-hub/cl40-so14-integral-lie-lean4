@@ -206,4 +206,58 @@ theorem inLieSpan_four_chain {N : Nat} {gen : IMat N → Prop}
   inLieSpan_smul_chain 4 a b c hab hbc hac h1 h2
 
 #print axioms inLieSpan_four_chain
+-- EvenIntegralLattice.lean | строка 211: sumMat .. end EvenIntegralLattice
+def sumMat {N : Nat} : Nat → (Nat → IMat N) → IMat N
+  | 0, _ => matZero N
+  | k + 1, F => matAdd (sumMat k F) (F k)
+
+theorem sumMat_apply {N : Nat} : ∀ (k : Nat) (F : Nat → IMat N) (r c : Fin N),
+    sumMat k F r c = sumFin k (fun i => F i r c)
+  | 0, _, _, _ => rfl
+  | k + 1, F, r, c => by
+      dsimp only [sumMat, matAdd, sumFin]
+      rw [sumMat_apply k F r c]
+
+theorem inLieSpan_sumMat {N : Nat} {gen : IMat N → Prop} :
+    ∀ (k : Nat) (F : Nat → IMat N),
+      (∀ i, i < k → InLieSpan gen (F i)) → InLieSpan gen (sumMat k F)
+  | 0, _, _ => InLieSpan.zero
+  | k + 1, F, h =>
+      InLieSpan.add
+        (inLieSpan_sumMat k F (fun i hi => h i (by omega)))
+        (h k (by omega))
+
+def upperPairTerm {N : Nat} (A : IMat N) (u v : Nat) : IMat N :=
+  if hu : u < N then
+    if hv : v < N then
+      if u < v then matScale (A ⟨u, hu⟩ ⟨v, hv⟩) (elemF ⟨u, hu⟩ ⟨v, hv⟩)
+      else matZero N
+    else matZero N
+  else matZero N
+
+theorem four_skew_in_lieSpan {N : Nat} {gen : IMat N → Prop}
+    (h4 : ∀ u v : Fin N, u.val < v.val → InLieSpan gen (matScale 4 (elemF u v)))
+    (A : IMat N) :
+    InLieSpan gen (sumMat N (fun u => sumMat N (fun v => matScale 4 (upperPairTerm A u v)))) := by
+  have hz : matScale 4 (matZero N) = matZero N := by
+    funext r c; dsimp only [matScale, matZero]; omega
+  apply inLieSpan_sumMat
+  intro u hu
+  apply inLieSpan_sumMat
+  intro v hv
+  dsimp only [upperPairTerm]
+  rw [dite_eq_left hu, dite_eq_left hv]
+  by_cases huv : u < v
+  · rw [ite_eq_left huv]
+    have hcomm :
+        matScale 4 (matScale (A ⟨u, hu⟩ ⟨v, hv⟩) (elemF ⟨u, hu⟩ ⟨v, hv⟩)) =
+        matScale (A ⟨u, hu⟩ ⟨v, hv⟩) (matScale 4 (elemF ⟨u, hu⟩ ⟨v, hv⟩)) := by
+      funext r c; dsimp only [matScale]
+      rw [← Int.mul_assoc, Int.mul_comm 4 _, Int.mul_assoc]
+    rw [hcomm]
+    exact InLieSpan.smul _ (h4 ⟨u, hu⟩ ⟨v, hv⟩ huv)
+  · rw [ite_eq_right huv, hz]
+    exact InLieSpan.zero
+
+#print axioms four_skew_in_lieSpan
 end EvenIntegralLattice
