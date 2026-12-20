@@ -3962,3 +3962,62 @@ theorem extractCoord_basisVec_ne {m : Nat} {ε : Int} (hε : ε = 1 ∨ ε = -1)
       exact basisVec_coord_off hε ref (t₁ := t₁) (t₂ := .lowerDiag s hs) hne
 
 end CliffordOddStep22a
+namespace CliffordOddStep22b
+open CliffordOdd
+open CliffordOdd.CliffordOddStep01
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04
+open CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05
+open CliffordOddStep19
+open CliffordOddStep20a1
+open CliffordOddStep21a
+open CliffordOddStep21b
+open CliffordOddStep22a
+
+/-- Точное восстановление `j`-й координаты линейной комбинации по инъективному семейству тегов. -/
+theorem extractCoord_linear_comb {m k j : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m)
+    (tag : Nat → BasisTag m ref)
+    (hinj : ∀ i₁ i₂, i₁ < k → i₂ < k → tag i₁ = tag i₂ → i₁ = i₂)
+    (coeff : Nat → Int) (hj : j < k) :
+    extractCoord
+      (blockSum k (fun i => blockScale (coeff i) (basisVec ε ref (tag i))))
+      (tag j) = coeff j := by
+  rw [extractCoord_blockSum]
+  have hpick := pick_proj_eq hj
+    (fun i => extractCoord (blockScale (coeff i) (basisVec ε ref (tag i))) (tag j))
+    (fun i hi hne => by
+      rw [extractCoord_blockScale,
+          extractCoord_basisVec_ne hε ref (fun he => hne (hinj i j hi hj he)),
+          Int.mul_zero])
+  rw [hpick, extractCoord_blockScale, extractCoord_basisVec_self hε ref (tag j), Int.mul_one]
+
+/-- Вне образа `tag 0, …, tag (k - 1)` любая координата линейной комбинации равна `0`. -/
+theorem extractCoord_linear_comb_of_not_mem {m k : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m)
+    (tag : Nat → BasisTag m ref) (coeff : Nat → Int) (t : BasisTag m ref)
+    (hmiss : ∀ i, i < k → tag i ≠ t) :
+    extractCoord
+      (blockSum k (fun i => blockScale (coeff i) (basisVec ε ref (tag i))))
+      t = 0 := by
+  rw [extractCoord_blockSum]
+  have hzero : sumFin k
+      (fun i => extractCoord (blockScale (coeff i) (basisVec ε ref (tag i))) t) =
+      sumFin k (fun _ => (0 : Int)) := by
+    apply sumFin_congr20
+    intro i hi
+    rw [extractCoord_blockScale, extractCoord_basisVec_ne hε ref (hmiss i hi), Int.mul_zero]
+  rw [hzero, CliffordOdd.sumFin_zero]
+
+/-- На любом недопустимом теге (`¬IsValidTag ε t`) координата комбинации по `BasisListing` равна `0`. -/
+theorem extractCoord_listing_eq_zero_of_invalid {m k : Nat} {ε : Int}
+    (hε : ε = 1 ∨ ε = -1) (ref : Fin m) (B : BasisListing ε ref k)
+    (coeff : Nat → Int) (t : BasisTag m ref) (hinv : ¬IsValidTag ε t) :
+    extractCoord
+      (blockSum k (fun i => blockScale (coeff i) (basisVec ε ref (B.tag i))))
+      t = 0 :=
+  extractCoord_linear_comb_of_not_mem hε ref B.tag coeff t
+    (fun i hi he => hinv (he ▸ B.valid i hi))
+
+end CliffordOddStep22b
