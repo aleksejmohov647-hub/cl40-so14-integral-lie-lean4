@@ -1,9 +1,15 @@
-# Formal Verification in Lean 4: Compressed Clifford Algebras `Cl(n, 0)` and Integral Lie Lattices
+python3 - <<'PY'
+d = chr(36)
+gh = "https:/" + "/https://github.com"
+sh = "https:/" + "/img.shields.io/badge/"
+lean_url = "https:/" + "/lean-lang.org"
 
-[![Build & Check Zero-Sorry](https://github.com)](https://github.com)
-[![Lean 4](https://shields.io)](https://lean-lang.org)
-[![Dependencies: Init only](https://shields.io)](#local-build--automated-verification)
-[![Zero Sorry](https://shields.io)](#verified-modules)
+text = f"""# Formal Verification in Lean 4: Compressed Clifford Algebras `Cl(n, 0)` and Integral Lie Lattices
+
+[![Build & Check Zero-Sorry]({gh}/actions/workflows/lean.yml/badge.svg)]({gh}/actions/workflows/lean.yml)
+[![Lean 4]({sh}Lean_4-Core_Init_Only-2563eb?style=flat-square)]({lean_url})
+[![Mathlib]({sh}Mathlib-none-0f766e?style=flat-square)](#local-build--automated-verification)
+[![Proof status]({sh}sorry_%2F_custom_axioms-0-16a34a?style=flat-square)](#verified-modules)
 
 [Verified Modules (14)](#verified-modules) · [Mathematical Scope](#mathematical-scope) · [Local Build & CI](#local-build--automated-verification)
 
@@ -58,11 +64,11 @@ This repository formally verifies the algebraic, combinatorial, and quotient str
 ```
 
 * **Integral Lie Lattices, Multipliers, and Quotient Structure over `Z`:**
-  * Paired elementary rotations `H_s(x, y) = F(x, y) + s * F(comp x, comp y)` (`s in {+1, -1}`) reduce to a star around vertex `0` for all `m >= 2`.
+  * Paired elementary rotations `H_s(x, y) = F(x, y) + s * F(comp x, comp y)` (`s in {{+1, -1}}`) reduce to a star around vertex `0` for all `m >= 2`.
   * Sharp coordinate thresholds: `2 * F(x, y)` for non-complementary pairs (`y != comp x`) and `4 * F(x, comp x)` for complementary pairs across all even `n >= 4`.
   * Exact additive quotient index `2 ^ (m * m + 1)` (`2 ^ 50 = 1125899906842624` for `Cl(4, 0)` in `so(14)`, `m = 7`) with carry extension of exponent `4` (`unitAnti0_order_four`).
 * **Odd-`n` Block Centralizer Decomposition (`n >= 3`):**
-  * Block matrices `X(H, D) = [[H, eps * D], [D, H]]` commuting with `J = [[0, eps * I_m], [I_m, 0]]` (`J^2 = eps * I_{2m}`) decompose via `(H + D, H - D)` for `eps = 1` (`n = 3 mod 4`) and `H + i * D` with `tr(D) = 0` for `eps = -1` (`n = 1 mod 4`).
+  * Block matrices `X(H, D) = [[H, eps * D], [D, H]]` commuting with `J = [[0, eps * I_m], [I_m, 0]]` (`J^2 = eps * I_{{2m}}`) decompose via `(H + D, H - D)` for `eps = 1` (`n = 3 mod 4`) and `H + i * D` with `tr(D) = 0` for `eps = -1` (`n = 1 mod 4`).
 
 ---
 
@@ -75,23 +81,28 @@ To run the exact same check locally:
 ```bash
 mkdir -p build
 
-build_module() {
-  local mod="\$1"
-  local src="\${mod}.lean"
-  local out="build/\${mod}.olean"
+build_module() {{
+  local mod="{d}1"
+  local src="{d}{{mod}}.lean"
+  local out="build/{d}{{mod}}.olean"
 
-  [ -f "\$src" ] || return 0
-  [ -f "\$out" ] && return 0
+  [ -f "{d}src" ] || return 0
+  [ -f "{d}out" ] && return 0
 
-  for dep in \((grep -E '^[[:space:]]*import[[:space:]]+' "\)src" | awk '{print \$2}'); do
-    build_module "\$dep"
+  for dep in {d}(grep -E '^[[:space:]]*import[[:space:]]+' "{d}src" | awk '{{print {d}2}}'); do
+    build_module "{d}dep"
   done
 
-  echo "Verifying \$src..."
-  LEAN_PATH=build lean -o "out" "src"
-}
+  echo "Verifying {d}src..."
+  LEAN_PATH=build lean -o "{d}out" "{d}src"
+}}
 
-for file in \$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort); do
-  build_module "\${file%.lean}"
+for file in {d}(find . -maxdepth 1 -name "*.lean" | sed 's|^\\./||' | sort); do
+  build_module "{d}{{file%.lean}}"
 done
 ```
+"""
+
+open("README.md", "w", encoding="utf-8").write(text)
+print("OK, bytes:", len(text.encode("utf-8")))
+PY
