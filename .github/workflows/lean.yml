@@ -25,7 +25,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Find and verify Lean 4 files
+        env:
+          LEAN_NUM_THREADS: "2"
         run: |
+          ulimit -s unlimited || true
+          export LEAN_STACK_SIZE=262144
+
           FILES=$(find . -maxdepth 1 -name "*.lean" | sed 's|^\./||' | sort)
           if [ -z "$FILES" ]; then
             echo "Error: No .lean files found!"
@@ -51,8 +56,13 @@ jobs:
               build_module "$dep"
             done
 
+            echo "::notice::Starting $src"
             echo "Verifying $src..."
-            LEAN_PATH=build lean -o "$out" "$src"
+            LEAN_PATH=build lean -o "$out" "$src" || {
+              rc=$?
+              echo "::error::Failed on $src with exit code $rc"
+              exit $rc
+            }
           }
 
           echo "### Verified Lean 4 Files" >> $GITHUB_STEP_SUMMARY
