@@ -52,36 +52,52 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
 /-- Left inverse of `packZ4_unpack`: every `x : Fin 4` is recovered from its two bits. -/
 theorem packZ4_of_bits (x : Fin 4) :
     packZ4 (decide (x.val % 2 = 1)) (decide (2 ≤ x.val)) = x := by
-  rcases x with ⟨v, hv⟩
-  apply Fin.ext
-  match v, hv with
-  | 0, _ => rfl
-  | 1, _ => rfl
-  | 2, _ => rfl
-  | 3, _ => rfl
-  | _ + 4, _ => omega
+  cases x with
+  | mk v hv =>
+    apply Fin.ext
+    rw [packZ4_val]
+    dsimp only
+    match v, hv with
+    | 0, _ => rfl
+    | 1, _ => rfl
+    | 2, _ => rfl
+    | 3, _ => rfl
+    | _ + 4, _ => omega
 
-
-/-- Matrix-level unpacking of `(matrixToModel m hm X).z4` in terms of `decodeBitSyndrome`. -/
-theorem matrixToModel_z4_eq_packZ4 (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
-    (matrixToModel m hm X).z4 =
-      packZ4 ((decodeBitSyndrome m X).antiBit ⟨0, by omega⟩)
-             (decodeBitSyndrome m X).tauBit :=
-  rfl
-
-/-- Conditional bridge: if `(z4Invariant m X).val = (z % 4).toNat` and `z % 4`
-    matches the packed bits of `decodeBitSyndrome m X`, then
-    `(matrixToModel m hm X).z4 = z4Invariant m X`. -/
-theorem matrixToModel_z4_eq_z4Invariant_of_mod4 (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
-    (z : Int)
-    (hz4 : (z4Invariant m X).val = (z % 4).toNat)
-    (halign :
-      z % 4 =
-        ((b2n ((decodeBitSyndrome m X).antiBit ⟨0, by omega⟩) +
-          2 * b2n (decodeBitSyndrome m X).tauBit : Nat) : Int)) :
-    (matrixToModel m hm X).z4 = z4Invariant m X := by
-  apply Fin.ext
-  rw [matrixToModel_z4_eq_packZ4, packZ4_val, hz4, halign, Int.toNat_natCast]
+/-- Splitting `antiParitySum m X` into the `k = 0` term and `tailAntiParitySum m X`. -/
+theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    antiParitySum m X =
+      X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 + tailAntiParitySum m X := by
+  unfold antiParitySum tailAntiParitySum
+  have hstep : ∀ r : Nat, 1 ≤ r → r ≤ m →
+      sumNat r (fun k =>
+        if _hk : k < m then
+          X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+        else 0) =
+      X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 +
+      sumNat r (fun k =>
+        if _hk : 1 ≤ k ∧ k < m then
+          X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+        else 0) := by
+    intro r hr1 hrm
+    induction r with
+    | zero => omega
+    | succ n ih =>
+      simp only [sumNat]
+      if hn0 : n = 0 then
+        subst hn0
+        have h0m : 0 < m := by omega
+        have hnot : ¬ (1 ≤ 0 ∧ 0 < m) := by omega
+        have hidx :
+            (⟨2 * m - 1 - 0, by omega⟩ : Fin (2 * m)) = ⟨2 * m - 1, by omega⟩ :=
+          Fin.ext (by omega)
+        rw [dite_eq_left h0m, dite_eq_right hnot, hidx]
+        omega
+      else
+        have hnm : n < m := by omega
+        have hcond : 1 ≤ n ∧ n < m := by omega
+        rw [ih (by omega) (by omega), dite_eq_left hnm, dite_eq_left hcond]
+        omega
+  exact hstep m hm (Nat.le_refl m)
 
 end EvenClifford12Z4Bridge
-
