@@ -291,7 +291,7 @@ theorem universalHomModel_matAdd (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
     then the head entry `k = 0` is automatically even for every `m ≥ 1`. -/
 theorem head_even_of_tau_and_tail_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
     (htau : tauM m X % 4 = 0)
-    (htail : ∀ k, 1 ≤ k → k < m →
+    (htail : ∀ (k : Nat) (_hk1 : 1 ≤ k) (_hkm : k < m),
       X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) :
     X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 = 0 := by
   have hsplit := antiParitySum_eq_head_add_tail m hm X
@@ -299,7 +299,7 @@ theorem head_even_of_tau_and_tail_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
   have htail0 : tailAntiParitySum m X = 0 := by
     unfold tailAntiParitySum
     let fTail : Nat → Int := fun k =>
-      if _hk : 1 ≤ k ∧ k < m then
+      if hk : 1 ≤ k ∧ k < m then
         X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
       else 0
     change sumNat m fTail = 0
@@ -318,4 +318,3 @@ theorem head_even_of_tau_and_tail_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
   omega
 
 end EvenClifford12Z4Bridge
-
