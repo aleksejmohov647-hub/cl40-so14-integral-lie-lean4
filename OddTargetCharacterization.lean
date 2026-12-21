@@ -54,6 +54,18 @@ theorem diagDiff_sym (i0 i r c : Fin m) :
   have h2 : (c = i0 ∧ r = i0) = (r = i0 ∧ c = i0) := propext And.comm
   simp only [h1, h2]
 
+theorem eUnit_diag_int (i j t : Fin m) :
+    eUnit i j t t = if i = j ∧ t = i then 1 else 0 := by
+  unfold eUnit
+  by_cases h1 : i = j
+  · subst h1
+    by_cases h2 : t = i
+    · subst h2; rfl
+    · rw [ite_eq_right (c := t = i ∧ t = i) (fun h => h2 h.1),
+          ite_eq_right (c := i = i ∧ t = i) (fun h => h2 h.2)]
+  · rw [ite_eq_right (c := t = i ∧ t = j) (fun h => h1 (h.1.symm.trans h.2)),
+        ite_eq_right (c := i = j ∧ t = i) (fun h => h1 h.1)]
+
 private theorem total_eUnit_diag (i j : Fin m) :
     traceK (liftM K (eUnit i j)) = if i = j then 1 else 0 := by
   unfold traceK
@@ -62,52 +74,41 @@ private theorem total_eUnit_diag (i j : Fin m) :
       if i = j ∧ i.val < k then (1 : K) else 0 := by
     intro k hk
     induction k with
-    | zero => simp [total]
+    | zero =>
+      dsimp only [total]
+      rw [ite_eq_right (c := i = j ∧ i.val < 0) (fun h => by have := h.2; omega)]
     | succ r ih =>
       rw [total, ih (by omega)]
       have hr : r < m := by omega
-      simp only [hr, dite_true, liftM, eUnit, Fin.ext_iff]
-      by_cases h1 : i = j <;> by_cases h2 : r = i.val <;>
-        simp_all <;> grind
-  simpa [i.isLt] using hsum m (Nat.le_refl m)
-
-theorem traceK_symUnit_of_ne {i j : Fin m} (hij : i ≠ j) :
-    traceK (liftM K (symUnit i j)) = 0 := by
-  have hji : j ≠ i := fun h => hij h.symm
-  unfold traceK
-  have hadd : ∀ k,
-      total k (fun t => if h : t < m then liftM K (symUnit i j) ⟨t, h⟩ ⟨t, h⟩ else 0) =
-      total k (fun t => if h : t < m then liftM K (eUnit i j) ⟨t, h⟩ ⟨t, h⟩ else 0) +
-      total k (fun t => if h : t < m then liftM K (eUnit j i) ⟨t, h⟩ ⟨t, h⟩ else 0) := by
-    intro k
-    induction k with
-    | zero => simp [total]; grind
-    | succ r ih =>
-      rw [total, total, total, ih]
-      split <;> simp only [liftM, symUnit] <;> grind
-  have hi := total_eUnit_diag (K := K) i j
-  have hj := total_eUnit_diag (K := K) j i
-  unfold traceK at hi hj
-  rw [hadd m, hi, hj, if_neg hij, if_neg hji]
-  grind
-
-theorem traceK_diagDiff (i0 i : Fin m) :
-    traceK (liftM K (diagDiff i0 i)) = 0 := by
-  unfold traceK
-  have hsub : ∀ k,
-      total k (fun t => if h : t < m then liftM K (diagDiff i0 i) ⟨t, h⟩ ⟨t, h⟩ else 0) =
-      total k (fun t => if h : t < m then liftM K (eUnit i i) ⟨t, h⟩ ⟨t, h⟩ else 0) -
-      total k (fun t => if h : t < m then liftM K (eUnit i0 i0) ⟨t, h⟩ ⟨t, h⟩ else 0) := by
-    intro k
-    induction k with
-    | zero => simp [total]; grind
-    | succ r ih =>
-      rw [total, total, total, ih]
-      split <;> simp only [liftM, diagDiff] <;> grind
-  have hi := total_eUnit_diag (K := K) i i
-  have h0 := total_eUnit_diag (K := K) i0 i0
-  unfold traceK at hi h0
-  rw [hsub m, hi, h0, if_pos rfl, if_pos rfl]
-  grind
+      rw [dite_eq_left hr]
+      dsimp only [liftM]
+      rw [eUnit_diag_int i j ⟨r, hr⟩]
+      by_cases h1 : i = j
+      · subst h1
+        by_cases h2 : r = i.val
+        · have heq : (⟨r, hr⟩ : Fin m) = i := Fin.ext h2
+          rw [ite_eq_right (c := i = i ∧ i.val < r) (fun h => by have := h.2; omega),
+              ite_eq_left (c := i = i ∧ (⟨r, hr⟩ : Fin m) = i) ⟨rfl, heq⟩,
+              ite_eq_left (c := i = i ∧ i.val < r + 1) ⟨rfl, by omega⟩]
+          grind
+        · have hne : (⟨r, hr⟩ : Fin m) ≠ i := fun h => h2 (congrArg Fin.val h)
+          rw [ite_eq_right (c := i = i ∧ (⟨r, hr⟩ : Fin m) = i) (fun h => hne h.2)]
+          by_cases hlt : i.val < r
+          · rw [ite_eq_left (c := i = i ∧ i.val < r) ⟨rfl, hlt⟩,
+                ite_eq_left (c := i = i ∧ i.val < r + 1) ⟨rfl, by omega⟩]
+            grind
+          · rw [ite_eq_right (c := i = i ∧ i.val < r) (fun h => hlt h.2),
+                ite_eq_right (c := i = i ∧ i.val < r + 1) (fun h => by have := h.2; omega)]
+            grind
+      · rw [ite_eq_right (c := i = j ∧ i.val < r) (fun h => h1 h.1),
+            ite_eq_right (c := i = j ∧ (⟨r, hr⟩ : Fin m) = i) (fun h => h1 h.1),
+            ite_eq_right (c := i = j ∧ i.val < r + 1) (fun h => h1 h.1)]
+        grind
+  have h := hsum m (Nat.le_refl m)
+  by_cases hij : i = j
+  · rw [h, ite_eq_left (c := i = j ∧ i.val < m) ⟨hij, i.isLt⟩,
+        ite_eq_left (c := i = j) hij]
+  · rw [h, ite_eq_right (c := i = j ∧ i.val < m) (fun hp => hij hp.1),
+        ite_eq_right (c := i = j) hij]
 
 end OddScalar
