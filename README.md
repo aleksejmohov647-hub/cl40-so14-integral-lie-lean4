@@ -166,14 +166,15 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > [!NOTE]
 > **Authors:** Alexander Kritov and Alexey Mokhov.
 > **Verification baseline:** 19 standalone Lean 4 modules (`Init` only, no Mathlib), reference commit `a452d94`.
-> **License:** no separate `LICENSE` file is currently present in the repository root.
+> **Archive:** Zenodo Version 1.1.0 (December 18, 2026), DOI `10.5281/zenodo.25372742`.
+> **License:** MIT License, Copyright (c) 2026 Alexander Kritov and Alexey Mokhov.
 
-```bibtex
 @misc{kritov_mokhov_cl40_lean4,
   author       = {Kritov, Alexander and Mokhov, Alexey},
-  title        = {Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices},
-  howpublished \(= {\url{https://github.com}},\)
-  note         = {Commit a452d94}
+  title        = {The Integral Lie Lattice of Compressed Clifford Multiplication in Cl(4, 0) -- A Lean 4 Formalization},
+  year         = {2026},
+  version      = {1.1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25372742},
+  url          = {https://doi.org}
 }
-```
-
