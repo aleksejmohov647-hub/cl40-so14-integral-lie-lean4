@@ -91,8 +91,8 @@ theorem z2SlotCount_eq_sq_sub_one (m : Nat) (hm : 1 ≤ m) :
     | succ k =>
       have hpar : (k + 1) % 2 = 0 ∨ k % 2 = 0 := by omega
       cases hpar with
-      | inl h1 => rw [Nat.add_sub_cancel, Nat.mul_mod, h1]; rfl
-      | inr h2 => rw [Nat.add_sub_cancel, Nat.mul_mod, h2]; rfl
+      | inl h1 => rw [Nat.add_sub_cancel, Nat.mul_mod, h1]; omega
+      | inr h2 => rw [Nat.add_sub_cancel, Nat.mul_mod, h2]; omega
   have hsq : m * (m - 1) + m = m * m := by
     cases m with
     | zero => omega
