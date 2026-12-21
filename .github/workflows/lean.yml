@@ -54,13 +54,13 @@ jobs:
             'import EvenClifford_11a_TailCarry' \
             '#print axioms EvenClifford11a.parityNat_add_lift' \
             '#print axioms EvenClifford11a.bitCarryMod4_cocycle_mod4' \
-            '#print axioms EvenClifford11b.tailParitySum_add_lift' \
-            '#print axioms EvenClifford11b.tailParitySum_add_mod2' \
-            '#print axioms EvenClifford11b.tailCarrySum_cocycle_mod4' \
-            '#print axioms EvenClifford11c.tailParitySum_congr_parity' \
-            '#print axioms EvenClifford11c.tailCarrySum_congr_parity' \
-            '#print axioms EvenClifford11c.tailParitySum_append' \
-            '#print axioms EvenClifford11c.tailCarrySum_append' \
+            '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_lift' \
+            '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_mod2' \
+            '#print axioms EvenClifford11a.EvenClifford11b.tailCarrySum_cocycle_mod4' \
+            '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_congr_parity' \
+            '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_congr_parity' \
+            '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_append' \
+            '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_append' \
           | LEAN_PATH="build:${LEAN_STDLIB}" lean --stdin
 
           echo "### Verified Lean 4 Files" >> "$GITHUB_STEP_SUMMARY"
