@@ -365,6 +365,83 @@ theorem diagDiff_mem_target_right (i0 i : Fin m) :
   exact ⟨⟨fun _ _ => rfl, diagDiff_sym i0 i⟩,
     ⟨matTrace_isSkew (fun _ _ => rfl), matTrace_diagDiff i0 i⟩⟩
 
+private theorem target_sum {s : Bool} {k : Nat} {f : Nat → PairK K m}
+    (hf : ∀ t, t < k → Target K m s (f t)) :
+    Target K m s
+      (fun r c => total k (fun t => (f t).1 r c),
+       fun r c => total k (fun t => (f t).2 r c)) := by
+  induction k with
+  | zero => exact Target.zero
+  | succ n ih =>
+    have hEq :
+        addP
+          (fun r c => total n (fun t => (f t).1 r c),
+           fun r c => total n (fun t => (f t).2 r c))
+          (f n) =
+        (fun r c => total (n + 1) (fun t => (f t).1 r c),
+         fun r c => total (n + 1) (fun t => (f t).2 r c)) := by
+      apply Prod.ext <;> (funext r c; rfl)
+    rw [← hEq]
+    exact Target.add (ih (fun t ht => hf t (by omega))) (hf n (by omega))
+
+private theorem target_double_sum {s : Bool} {k : Nat} {g : Nat → Nat → PairK K m}
+    (hg : ∀ a b, a < k → b < k → Target K m s (g a b)) :
+    Target K m s
+      (fun r c => total k (fun a => total k (fun b => (g a b).1 r c)),
+       fun r c => total k (fun a => total k (fun b => (g a b).2 r c))) :=
+  target_sum (fun a ha => target_sum (fun b hb => hg a b ha hb))
+
+private theorem total_eq_zero {k : Nat} {f : Nat → K}
+    (h : ∀ t, t < k → f t = 0) : total k f = 0 := by
+  induction k with
+  | zero => rfl
+  | succ r ih => rw [total, ih (fun t ht => h t (by omega)), h r (by omega)]; grind
+
+private theorem total_congr {k : Nat} {f g : Nat → K}
+    (h : ∀ t, t < k → f t = g t) : total k f = total k g := by
+  induction k with
+  | zero => rfl
+  | succ r ih => rw [total, total, ih (fun t ht => h t (by omega)), h r (by omega)]
+
+private theorem total_single (p : Nat) (hp : p < m) (x : K) :
+    total m (fun a => if a = p then x else 0) = x := by
+  have h : ∀ k, k ≤ m →
+      total k (fun a => if a = p then x else 0) = if p < k then x else 0 := by
+    intro k hk
+    induction k with
+    | zero => dsimp only [total]; rw [ite_eq_right (c := p < 0) (fun h => by omega)]
+    | succ r ih =>
+      rw [total, ih (by omega)]
+      by_cases hrp : r = p
+      · subst hrp
+        rw [ite_eq_right (c := r < r) (fun h => by omega),
+            ite_eq_left (c := r = r) rfl, ite_eq_left (c := r < r + 1) (by omega)]
+        grind
+      · rw [ite_eq_right (c := r = p) hrp]
+        by_cases hlt : p < r
+        · rw [ite_eq_left (c := p < r) hlt, ite_eq_left (c := p < r + 1) (by omega)]; grind
+        · rw [ite_eq_right (c := p < r) hlt, ite_eq_right (c := p < r + 1) (fun h => by omega)]; grind
+  rw [h m (Nat.le_refl m), ite_eq_left (c := p < m) hp]
+
+private theorem total_double_single (p q : Nat) (hp : p < m) (hq : q < m) (x : K) :
+    total m (fun a => total m (fun b => if a = p ∧ b = q then x else 0)) = x := by
+  have hinner : ∀ a,
+      total m (fun b => if a = p ∧ b = q then x else 0) = if a = p then x else 0 := by
+    intro a
+    by_cases hap : a = p
+    · subst hap
+      have hc : total m (fun b => if a = a ∧ b = q then x else 0) =
+          total m (fun b => if b = q then x else 0) := by
+        apply total_congr (k := m); intro b _
+        by_cases hbq : b = q
+        · rw [ite_eq_left (c := a = a ∧ b = q) ⟨rfl, hbq⟩, ite_eq_left (c := b = q) hbq]
+        · rw [ite_eq_right (c := a = a ∧ b = q) (fun h => hbq h.2), ite_eq_right (c := b = q) hbq]
+      rw [hc, total_single q hq x, ite_eq_left (c := a = a) rfl]
+    · rw [ite_eq_right (c := a = p) hap]
+      exact total_eq_zero (fun b _ => ite_eq_right (c := a = p ∧ b = q) (fun h => hap h.1))
+  rw [total_congr (k := m) (fun a _ => hinner a), total_single p hp x]
+
 end OddScalar
+
 
 
