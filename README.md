@@ -169,6 +169,7 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > **Archive:** Zenodo Version 1.1.0 (December 18, 2026), DOI `10.5281/zenodo.25372742`.
 > **License:** MIT License, Copyright (c) 2026 Alexander Kritov and Alexey Mokhov.
 
+~~~bibtex
 @misc{kritov_mokhov_cl40_lean4,
   author       = {Kritov, Alexander and Mokhov, Alexey},
   title        = {The Integral Lie Lattice of Compressed Clifford Multiplication in Cl(4, 0) -- A Lean 4 Formalization},
@@ -178,3 +179,4 @@ Authors: Alexander Kritov and Alexey Mokhov.
   doi          = {10.5281/zenodo.25372742},
   url          = {https://doi.org}
 }
+~~~
