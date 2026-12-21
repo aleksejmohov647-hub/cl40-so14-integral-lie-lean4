@@ -132,5 +132,47 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > **Proved:** head/tail split `antiParitySum_eq_head_add_tail`, exact identification `(matrixToModel m hm X).z4 = z4Invariant m X` for all `1 <= m` (`matrixToModel_z4_eq_z4Invariant`), unconditionally additive mod-4 map `tauMod4Hom` (`tauMod4Hom_matAdd`) and `groupHomModel` (`groupHomModel_matAdd`), universal defect-free map `universalHomModel` storing direct tail bits `antiBit u` (`1 <= u < m`) for both even and odd `m >= 1` (`universalHomModel_matAdd`, `head_even_of_tau_and_tail_even`), syndrome kernel characterization (`universalHomModel_eq_zero_iff_syndrome`), kernel equivalence with `matrixToModel` (`universalHomModel_eq_zero_iff_matrixToModel_eq_zero`), and `universalHomModel_z2AntiDiff_zero`.
 >
 > **In progress / scope:** explicit surjectivity onto the image subspace (`z2AntiDiff 0 = false`, cardinality `2 ^ (m * m + 1)`) and a standalone coset-difference restatement via `InGeneratedLattice m (matSub X Y)` are not yet stated as separate theorems in this module.
+> [!IMPORTANT]
+> ### 3. Odd-n Block Centralizer Classification (`n >= 3`)
+
+> [!NOTE]
+> **[`CliffordOdd_Blocks-v7.lean`](./CliffordOdd_Blocks-v7.lean)**
+>
+> **Proved:** sign classification `volumeEps n = 1` (`n = 3 mod 4`) and `volumeEps n = -1` (`n = 1 mod 4`), dimension benchmarks `oddLieDimChecked` (`n = 3 -> 6`, `n = 5 -> 224`, `n = 7 -> 3906`), dyadic closure equivalence `CliffordOddStep20b2.inDyadicLie_iff_isAdmissibleBlock`, and explicit basis indexing `CliffordOddStep23d.listingEpsNegOne`.
+>
+> **In progress / scope:** assumes generator admissibility, upper skew rotations, and one off-diagonal seed as hypotheses, and allows exact halving (`InDyadicLie.half`).
+
+> [!TIP]
+> **[`OddBlockGeneration.lean`](./OddBlockGeneration.lean)**
+>
+> **Proved:** discharges all three hypotheses of `CliffordOddStep20b2.inDyadicLie_iff_isAdmissibleBlock` for odd `n >= 3` (`d = n - 1` even) from the `2n` generators (`OddConcrete.hgen`, `OddBoundary.singleton_mem`, `OddTree.hskew_of_cube`, `OddUpper.all_skew`, `OddConcrete.hskew`, `OddSeed.seed_of_isolated`, `OddConcrete.hseed`), proving `OddConcrete.odd_closure`.
+>
+> **In progress / scope:** closure is proved in the dyadic model `InDyadicLie` (with `InDyadicLie.half`), not in the pure integer span without halving.
+
+> [!NOTE]
+> **[`OddWordBridge.lean`](./OddWordBridge.lean)**
+>
+> **Proved:** entrywise identification on the punctured `(d + 1)`-cube (excluding masks `0` and `2 ^ (d + 1) - 1`) after diagonal phase conjugation by `i` and signed pairing (`OddMasks.word_range`, `OddMasks.word_injective`, `OddMasks.flip_low`, `OddMasks.flip_top`, `OddTransfer.paired_eq` with zero imaginary parts, `OddTransfer.odd_word_closure`, `OddTransfer.split_image`, `OddTransfer.unitary_image`).
+>
+> **In progress / scope:** uses `InDyadicLie` with exact halving, requires a factor of `2` for arbitrary integer targets `(U, V)` in `split_image` (`n = 3 mod 4`), and does not construct a real `LieEquiv`.
+
+> [!IMPORTANT]
+> ## Key Theorem Signatures
+
+> [!NOTE]
+> - `Cl40ExactIndex.cl40_exact_index : HasSize CompressedQuotient (2 ^ 50)`
+> - `Bridge14.compressed_threshold (x y : Fin 14) (hxy : x ≠ y) (d : Int) : InLieSpan5 (IntegralLatticeCl40.matSmul d (IntegralLatticeCl40.F x y)) ↔ (if x.val + y.val = 13 then (4 : Int) else 2) ∣ d`
+> - `Cl40Theorem2.theorem2_counts : count256 isGeneratingMask = 65 ∧ count256 (fun m => isGeneratingMask m && (maskCard m == 5)) = 32 ∧ 3 ^ 4 - 2 ^ 4 = 65 ∧ 4 * 2 ^ (4 - 1) = 32`
+> - `EvenIntegralLattice.sandwich_four_skew` — skew generating set containing `matScale 4 (elemF u v)` (`u.val < v.val`) contains `matScale 4 A` for every skew matrix `A`.
+> - `EvenClifford10GroupIso.group_model_certificate (m : Nat) (hm : 2 ≤ m)` — packages `z2SlotCount m = m * m - 1`, mutual inverses, coset equivalence, `Z / 2Z` additivity, and `z4Invariant` laws with defect `tailAntiCarry`.
+> - `EvenClifford11a.parityNat_add_lift (x y : Int) : parityNat x + parityNat y = parityNat (x + y) + bitCarryMod4 x y`
+> - `EvenClifford12Z4Bridge.universalHomModel_eq_zero_iff_matrixToModel_eq_zero (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) : universalHomModel m hm X = AbelianModel.zero m ↔ matrixToModel m hm X = AbelianModel.zero m`
+> - `OddTransfer.odd_word_closure {n : Nat} (hn : 3 ≤ n) (ho : n%2 = 1) (X : BlockHD (pairCount n)) : CliffordOddStep02.CliffordOddStep03.InDyadicLie (volumeEps n) (fromWords n) X ↔ IsAdmissibleBlock (volumeEps n) X`
+
+> [!TIP]
+> ## Mathematical Scope
+
+> [!NOTE]
+> Even dimensions (`n >= 4`, `N = 2m`) are proved over `Int` without halving for the base involution `comp` (`s_omega = 1`); concrete compressed generation is bridged at `m = 7` (`Cl(4, 0)` in `so(14)`), while higher even `n >= 6` remain open for concrete generators `compGenA` / `compGenB`. On the quotient model, `EvenClifford_12_Z4Bridge.lean` constructs an unconditionally additive map `universalHomModel` (storing `tauM m X % 4` and direct tail bits `1 <= u < m`) whose kernel matches `matrixToModel` for both even and odd `m >= 1`; explicit surjectivity onto the image subspace (`z2AntiDiff 0 = false`) is not yet formalized as a standalone lemma. Odd dimensions (`n >= 3`) are proved in the dyadic closure model `InDyadicLie` with exact halving and without constructing a real `LieEquiv`.
 
 
