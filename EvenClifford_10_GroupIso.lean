@@ -16,6 +16,8 @@ representing `Z / 4Z × (Z / 2Z) ^ (m * m - 1)`.
 namespace EvenClifford10GroupIso
 
 open EvenClifford08GroupLawAndHigher
+open EvenClifford01a
+open EvenClifford05ExactQuotient
 
 /-- Addition modulo `4` on `Fin 4`. -/
 def addFin4 (a b : Fin 4) : Fin 4 :=
