@@ -145,7 +145,9 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
     dsimp only [modelToSyndrome, syndromeToModel, canonicalizeSyndrome]
     by_cases hm0 : m = 0
     · omega
-    · rw [ite_eq_right hm0]
+    · have hpos : 0 < m := by omega
+      rw [ite_eq_left hpos]
+
       congr 1
       · funext u v
         by_cases huv : u.val < v.val
@@ -167,7 +169,6 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
 
 /-- Right inverse: `syndromeToModel m hm (modelToSyndrome m hm a) = a`
     on every canonical element `a : AbelianModel m`. -/
-theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
 theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
     {a : AbelianModel m} (ha : IsCanonicalModel m a) :
     syndromeToModel m hm (modelToSyndrome m hm a) = a := by
