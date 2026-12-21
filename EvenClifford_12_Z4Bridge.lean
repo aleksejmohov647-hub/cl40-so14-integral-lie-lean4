@@ -259,15 +259,8 @@ private theorem antiParitySum_mod2_of_all_eq_head (m : Nat) (X : Mat (2 * m))
       have hf : f n = head := by
         dsimp only [f, head]; rw [dite_eq_left hn]; exact hu
       change sumNat n f + f n = ((n + 1 : Nat) : Int) * head
-           rw [ih (by omega), hf, Int.natCast_add n 1, Int.add_mul]
+      rw [ih (by omega), hf, Int.natCast_add n 1, Int.add_mul]
       exact congrArg ((n : Int) * head + ·) (Int.one_mul head).symm
   rw [hstep m (Nat.le_refl m)]
 
 end EvenClifford12Z4Bridge
- 
-
-end EvenClifford12Z4Bridge
-
-
-
- 
