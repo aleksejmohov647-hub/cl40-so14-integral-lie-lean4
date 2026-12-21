@@ -49,4 +49,37 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
   rw [packZ4_val, hz]
   cases a0 <;> cases t <;> decide
 
+/-- Left inverse of `packZ4_unpack`: every `x : Fin 4` is recovered from its two bits. -/
+theorem packZ4_of_bits (x : Fin 4) :
+    packZ4 (decide (x.val % 2 = 1)) (decide (2 ≤ x.val)) = x := by
+  rcases x with ⟨v, hv⟩
+  match v, hv with
+  | 0, _ => decide
+  | 1, _ => decide
+  | 2, _ => decide
+  | 3, _ => decide
+  | _ + 4, _ => omega
+
+/-- Matrix-level unpacking of `(matrixToModel m hm X).z4` in terms of `decodeBitSyndrome`. -/
+theorem matrixToModel_z4_eq_packZ4 (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    (matrixToModel m hm X).z4 =
+      packZ4 ((decodeBitSyndrome m X).antiBit ⟨0, by omega⟩)
+             (decodeBitSyndrome m X).tauBit :=
+  rfl
+
+/-- Conditional bridge: if `(z4Invariant m X).val = (z % 4).toNat` and `z % 4`
+    matches the packed bits of `decodeBitSyndrome m X`, then
+    `(matrixToModel m hm X).z4 = z4Invariant m X`. -/
+theorem matrixToModel_z4_eq_z4Invariant_of_mod4 (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
+    (z : Int)
+    (hz4 : (z4Invariant m X).val = (z % 4).toNat)
+    (halign :
+      z % 4 =
+        ((b2n ((decodeBitSyndrome m X).antiBit ⟨0, by omega⟩) +
+          2 * b2n (decodeBitSyndrome m X).tauBit : Nat) : Int)) :
+    (matrixToModel m hm X).z4 = z4Invariant m X := by
+  apply Fin.ext
+  rw [matrixToModel_z4_eq_packZ4, packZ4_val, hz4, halign, Int.toNat_natCast]
+
 end EvenClifford12Z4Bridge
+
