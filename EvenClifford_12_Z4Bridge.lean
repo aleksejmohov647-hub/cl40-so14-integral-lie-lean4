@@ -45,6 +45,7 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
         have hlt : z % 4 < 4 := Int.emod_lt_of_pos _ (by omega)
         omega⟩ := by
   apply Fin.ext
+  dsimp only
   rw [packZ4_val, hz]
   cases a0 <;> cases t <;> decide
 
