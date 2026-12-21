@@ -441,7 +441,136 @@ private theorem total_double_single (p q : Nat) (hp : p < m) (hq : q < m) (x : K
       exact total_eq_zero (fun b _ => ite_eq_right (c := a = p ∧ b = q) (fun h => hap h.1))
   rw [total_congr (k := m) (fun a _ => hinner a), total_single p hp x]
 
+private theorem skewUnit_entry (i j r c : Fin m) :
+    (liftM K (skewUnit i j) r c : K) =
+      (if r = i ∧ c = j then 1 else 0) - (if r = j ∧ c = i then 1 else 0) := by
+  dsimp only [liftM, skewUnit, eUnit]
+  by_cases h1 : r = i ∧ c = j <;> by_cases h2 : r = j ∧ c = i <;>
+    simp only [h1, h2, ite_true, ite_false] <;> grind
+
+private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb : b < m)
+    (hab : a < b) (r c : Fin m) :
+    (mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)).1 r c =
+      if a = r.val ∧ b = c.val then A r c
+      else if a = c.val ∧ b = r.val then -A c r
+      else 0 := by
+  dsimp only [mulP, scale]
+  rw [skewUnit_entry]
+  by_cases h1 : r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩
+  · have hp : a = r.val ∧ b = c.val := ⟨(congrArg Fin.val h1.1).symm, (congrArg Fin.val h1.2).symm⟩
+    have h2 : ¬ (r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) := fun h => by
+      have := congrArg Fin.val h1.1; have := congrArg Fin.val h.1; omega
+    have er : (⟨a, ha⟩ : Fin m) = r := h1.1.symm
+    have ec : (⟨b, hb⟩ : Fin m) = c := h1.2.symm
+    simp only [h1, h2, hp, ite_true, ite_false, er, ec]; grind
+  · by_cases h2 : r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩
+    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
+      have hp2 : a = c.val ∧ b = r.val := ⟨(congrArg Fin.val h2.2).symm, (congrArg Fin.val h2.1).symm⟩
+      have ec : (⟨a, ha⟩ : Fin m) = c := h2.2.symm
+      have er : (⟨b, hb⟩ : Fin m) = r := h2.1.symm
+      simp only [h1, h2, hp1, hp2, ite_true, ite_false, ec, er]; grind
+    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
+      have hp2 : ¬ (a = c.val ∧ b = r.val) := fun h => h2 ⟨Fin.ext h.2.symm, Fin.ext h.1.symm⟩
+      simp only [h1, h2, hp1, hp2, ite_false]; grind
+
+theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
+    Target K m s (A, fun _ _ => 0) := by
+  let g : Nat → Nat → PairK K m := fun a b =>
+    if ha : a < m then
+      if hb : b < m then
+        if a < b then
+          mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)
+        else (fun _ _ => 0, fun _ _ => 0)
+      else (fun _ _ => 0, fun _ _ => 0)
+    else (fun _ _ => 0, fun _ _ => 0)
+  have hsum : Target K m s
+      (fun r c => total m (fun a => total m (fun b => (g a b).1 r c)),
+       fun r c => total m (fun a => total m (fun b => (g a b).2 r c))) := by
+    apply target_double_sum; intro a b ha hb
+    dsimp only [g]; rw [dite_eq_left ha, dite_eq_left hb]
+    by_cases hab : a < b
+    · rw [ite_eq_left hab]; exact Target.smul _ (skewUnit_mem_target_left s _ _)
+    · rw [ite_eq_right hab]; exact Target.zero
+  have hEq :
+      (fun r c => total m (fun a => total m (fun b => (g a b).1 r c)),
+       fun r c => total m (fun a => total m (fun b => (g a b).2 r c))) =
+      (A, fun _ _ => 0) := by
+    apply Prod.ext <;> funext r c
+    · by_cases hrc : r.val < c.val
+      · have hs : ∀ a b, (g a b).1 r c = if a = r.val ∧ b = c.val then A r c else 0 := by
+          intro a b; dsimp only [g]
+          by_cases ha : a < m
+          · rw [dite_eq_left ha]
+            by_cases hb : b < m
+            · rw [dite_eq_left hb]
+              by_cases hab : a < b
+              · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
+                by_cases hp : a = r.val ∧ b = c.val
+                · simp only [hp, ite_true]
+                · have h2 : ¬ (a = c.val ∧ b = r.val) := fun h => by omega
+                  simp only [hp, h2, ite_false]
+              · rw [ite_eq_right hab, ite_eq_right (fun h => hab (by omega))]
+            · rw [dite_eq_right hb, ite_eq_right (fun h => hb (h.2 ▸ c.isLt))]
+          · rw [dite_eq_right ha, ite_eq_right (fun h => ha (h.1 ▸ r.isLt))]
+        rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
+            total_double_single r.val c.val r.isLt c.isLt (A r c)]
+      · by_cases hcr : c.val < r.val
+        · have hs : ∀ a b, (g a b).1 r c = if a = c.val ∧ b = r.val then -A c r else 0 := by
+            intro a b; dsimp only [g]
+            by_cases ha : a < m
+            · rw [dite_eq_left ha]
+              by_cases hb : b < m
+              · rw [dite_eq_left hb]
+                by_cases hab : a < b
+                · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
+                  have h1 : ¬ (a = r.val ∧ b = c.val) := fun h => by omega
+                  by_cases hp : a = c.val ∧ b = r.val
+                  · simp only [h1, hp, ite_true, ite_false]
+                  · simp only [h1, hp, ite_false]
+                · rw [ite_eq_right hab, ite_eq_right (fun h => hab (by omega))]
+              · rw [dite_eq_right hb, ite_eq_right (fun h => hb (h.2 ▸ r.isLt))]
+            · rw [dite_eq_right ha, ite_eq_right (fun h => ha (h.1 ▸ c.isLt))]
+          rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
+              total_double_single c.val r.val c.isLt r.isLt (-A c r)]
+          exact (hA c r).symm
+        · have heq : r = c := Fin.ext (by omega); subst heq
+          have hd : A r r = 0 := by have := hA r r; grind
+          have hz : ∀ a b, (g a b).1 r r = 0 := by
+            intro a b; dsimp only [g]
+            by_cases ha : a < m
+            · rw [dite_eq_left ha]
+              by_cases hb : b < m
+              · rw [dite_eq_left hb]
+                by_cases hab : a < b
+                · rw [ite_eq_left hab, skew_term_entry A ha hb hab,
+                      ite_eq_right (fun h => by omega), ite_eq_right (fun h => by omega)]
+                · rw [ite_eq_right hab]
+              · rw [dite_eq_right hb]
+            · rw [dite_eq_right ha]
+          rw [total_eq_zero (fun a _ => total_eq_zero (fun b _ => hz a b)), hd]
+    · apply total_eq_zero; intro a _; apply total_eq_zero; intro b _
+      dsimp only [g]
+      by_cases ha : a < m
+      · rw [dite_eq_left ha]
+        by_cases hb : b < m
+        · rw [dite_eq_left hb]
+          by_cases hab : a < b
+          · rw [ite_eq_left hab]; dsimp only [mulP, scale]; grind
+          · rw [ite_eq_right hab]
+        · rw [dite_eq_right hb]
+      · rw [dite_eq_right ha]
+  rw [← hEq]; exact hsum
+
+private theorem target_flip_true {Z : PairK K m}
+    (hz : Target K m true Z) : Target K m true (Z.2, Z.1) := by
+  induction hz with
+  | zero => exact Target.zero
+  | add _ _ u v => exact Target.add u v
+  | smul c _ u => exact Target.smul c u
+  | base U V h => exact Target.base V U ⟨h.2, h.1⟩
+
 end OddScalar
+
 
 
 
