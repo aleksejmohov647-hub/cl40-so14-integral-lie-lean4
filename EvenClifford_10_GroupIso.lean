@@ -99,6 +99,148 @@ theorem z2SlotCount_eq_sq_sub_one (m : Nat) (hm : 1 ≤ m) :
     | succ k => rw [Nat.add_sub_cancel, ← Nat.mul_succ]
   omega
 
+/-- Convert a boolean bit into `0` or `1` in `Nat`. -/
+def b2n (b : Bool) : Nat :=
+  if b then 1 else 0
+
+/-- Change of coordinates from `BitSyndrome m` (`1 ≤ m`) to `AbelianModel m`. -/
+def syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrome m) : AbelianModel m :=
+  let a0 := b.antiBit ⟨0, by omega⟩
+  { z4 := ⟨(b2n a0 + 2 * b2n b.tauBit) % 4, Nat.mod_lt _ (by decide)⟩
+    z2PairUpper := fun u v => if u.val < v.val then b.pairUpper u v else false
+    z2PairCross := fun u v => if u.val < v.val then b.pairCross u v else false
+    z2AntiDiff := fun u => if u.val = 0 then false else xor (b.antiBit u) a0 }
+
+/-- Explicit inverse change of coordinates from `AbelianModel m` (`1 ≤ m`)
+    back to canonical `BitSyndrome m`. -/
+def modelToSyndrome (m : Nat) (_hm : 1 ≤ m) (a : AbelianModel m) : BitSyndrome m :=
+  let a0 : Bool := decide (a.z4.val % 2 = 1)
+  let t0 : Bool := decide (2 ≤ a.z4.val)
+  { pairUpper := fun u v => if u.val < v.val then a.z2PairUpper u v else false
+    pairCross := fun u v => if u.val < v.val then a.z2PairCross u v else false
+    antiBit := fun u => if u.val = 0 then a0 else xor (a.z2AntiDiff u) a0
+    tauBit := t0 }
+
+theorem syndromeToModel_isCanonical (m : Nat) (hm : 1 ≤ m) (b : BitSyndrome m) :
+    IsCanonicalModel m (syndromeToModel m hm b) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u v hnot; dsimp only [syndromeToModel]; exact ite_eq_right hnot
+  · intro u v hnot; dsimp only [syndromeToModel]; exact ite_eq_right hnot
+  · intro u hu0; dsimp only [syndromeToModel]; exact ite_eq_left hu0
+
+theorem modelToSyndrome_isCanonical (m : Nat) (hm : 1 ≤ m) (a : AbelianModel m) :
+    IsCanonicalSyndrome m (modelToSyndrome m hm a) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u v hnot; dsimp only [modelToSyndrome]; exact ite_eq_right hnot
+  · intro u v hnot; dsimp only [modelToSyndrome]; exact ite_eq_right hnot
+  · intro hm0; omega
+
+/-- Left inverse: `modelToSyndrome m hm (syndromeToModel m hm b) = canonicalizeSyndrome m b`. -/
+theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrome m) :
+    modelToSyndrome m hm (syndromeToModel m hm b) = canonicalizeSyndrome m b := by
+  cases b with
+  | mk up cr an tb =>
+    dsimp only [modelToSyndrome, syndromeToModel, canonicalizeSyndrome]
+    by_cases hm0 : m = 0
+    · omega
+    · rw [ite_eq_right hm0]
+      congr 1
+      · funext u v
+        by_cases huv : u.val < v.val
+        · rw [ite_eq_left huv, ite_eq_left huv]
+        · rw [ite_eq_right huv, ite_eq_right huv]
+      · funext u v
+        by_cases huv : u.val < v.val
+        · rw [ite_eq_left huv, ite_eq_left huv]
+        · rw [ite_eq_right huv, ite_eq_right huv]
+      · funext u
+        by_cases hu0 : u.val = 0
+        · rw [ite_eq_left hu0]
+          have hfin : u = ⟨0, by omega⟩ := Fin.ext hu0
+          subst hfin
+          cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
+        · rw [ite_eq_right hu0, ite_eq_right hu0]
+          cases an u <;> cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
+      · cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
+
+/-- Right inverse: `syndromeToModel m hm (modelToSyndrome m hm a) = a`
+    on every canonical element `a : AbelianModel m`. -/
+theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
+    {a : AbelianModel m} (ha : IsCanonicalModel m a) :
+    syndromeToModel m hm (modelToSyndrome m hm a) = a := by
+  cases ha with
+  | intro hup hrest =>
+    cases hrest with
+    | intro hcr had =>
+      cases a with
+      | mk z4 up cr ad =>
+        dsimp only at hup hcr had
+        dsimp only [syndromeToModel, modelToSyndrome]
+        congr 1
+        · cases z4 with
+          | mk v hv =>
+            apply Fin.ext; dsimp only
+            match v, hv with
+            | 0, _ => rfl
+            | 1, _ => rfl
+            | 2, _ => rfl
+            | 3, _ => rfl
+            | n + 4, hv => omega
+        · funext u v
+          by_cases huv : u.val < v.val
+          · rw [ite_eq_left huv, ite_eq_left huv]
+          · rw [ite_eq_right huv, hup u v huv]
+        · funext u v
+          by_cases huv : u.val < v.val
+          · rw [ite_eq_left huv, ite_eq_left huv]
+          · rw [ite_eq_right huv, hcr u v huv]
+        · funext u
+          by_cases hu0 : u.val = 0
+          · rw [ite_eq_left hu0, had u hu0]
+          · rw [ite_eq_right hu0, ite_eq_right hu0]
+            cases z4 with
+            | mk v hv =>
+              match v, hv with
+              | 0, _ => cases ad u <;> rfl
+              | 1, _ => cases ad u <;> rfl
+              | 2, _ => cases ad u <;> rfl
+              | 3, _ => cases ad u <;> rfl
+              | n + 4, hv => omega
+/-- Direct invariant encoding from a matrix `X : Mat (2 * m)` (`1 ≤ m`) into
+    `AbelianModel m`, packing `(antiBit 0, tauBit)` into `z4 : Fin 4` via
+    `syndromeToModel m hm (decodeBitSyndrome m X)`. -/
+def matrixToModel (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) : AbelianModel m :=
+  syndromeToModel m hm (decodeBitSyndrome m X)
+
+theorem matrixToModel_isCanonical (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    IsCanonicalModel m (matrixToModel m hm X) :=
+  syndromeToModel_isCanonical m hm (decodeBitSyndrome m X)
+
+/-- Injectivity of `syndromeToModel` on decoded syndromes already holds for `1 ≤ m`. -/
+theorem matrixToModel_eq_iff_decode (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
+    matrixToModel m hm X = matrixToModel m hm Y ↔
+    decodeBitSyndrome m X = decodeBitSyndrome m Y := by
+  constructor
+  · intro hmod
+    have h1 := congrArg (modelToSyndrome m hm) hmod
+    rw [modelToSyndrome_syndromeToModel m hm,
+        modelToSyndrome_syndromeToModel m hm,
+        canonicalizeSyndrome_eq_self (decodeBitSyndrome_isCanonical m X),
+        canonicalizeSyndrome_eq_self (decodeBitSyndrome_isCanonical m Y)] at h1
+    exact h1
+  · intro hdec
+    unfold matrixToModel
+    rw [hdec]
+
+/-- `matrixToModel` depends only on the coset of `X` modulo `InGeneratedLattice m`
+    for skew-symmetric `X, Y : Mat (2 * m)` (`2 ≤ m`). -/
+theorem matrixToModel_eq_iff_coset (m : Nat) (hm : 2 ≤ m)
+    (X Y : Mat (2 * m)) (hX : IsSkew X) (hY : IsSkew Y) :
+    matrixToModel m (by omega) X = matrixToModel m (by omega) Y ↔
+    InGeneratedLattice m (EvenClifford05ExactQuotient.matSub X Y) :=
+  (matrixToModel_eq_iff_decode m (by omega) X Y).trans
+    (decodeBitSyndrome_eq_iff_coset m hm X Y hX hY)
+
 open EvenClifford01a EvenClifford05ExactQuotient
 
 /-- Elementwise parity of `isOddInt` turns integer subtraction into boolean `xor`,
@@ -179,9 +321,8 @@ theorem matrixToModel_z2_add (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
 /-- Tail antidiagonal parity sum `∑_{1 ≤ k < m} (X k (comp k) % 2)`. -/
 def tailAntiParitySum (m : Nat) (X : Mat (2 * m)) : Int :=
   sumNat m (fun k =>
-    if 1 ≤ k then
+    if _hk : 1 ≤ k ∧ k < m then
       X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
     else 0)
 
 end EvenClifford10GroupIso
-
