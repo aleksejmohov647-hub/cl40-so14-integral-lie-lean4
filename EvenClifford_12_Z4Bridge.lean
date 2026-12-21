@@ -377,7 +377,7 @@ theorem universalHomModel_eq_zero_iff_syndrome (m : Nat) (hm : 1 ≤ m) (X : Mat
     intro u
     by_cases hu : 1 ≤ u.val
     · exact htailBool u hu
-    · have hu0 : u = ⟨0, hm0⟩ := Fin.ext (by omega)
+    · have hu0 : u = ⟨0, hm0⟩ := Fin.ext (Nat.lt_one_iff.mp (Nat.lt_of_not_le hu))
       rw [hu0]
       dsimp only [decodeBitSyndrome]
       have hb : boolToInt (isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1 - 0, by omega⟩)) = 0 := by
@@ -391,15 +391,19 @@ theorem universalHomModel_eq_zero_iff_syndrome (m : Nat) (hm : 1 ≤ m) (X : Mat
     cases hM : universalHomModel m hm X with
     | mk mz4 mU mC mA =>
       have hz4 : mz4 = (AbelianModel.zero m).z4 := by
-        rw [congrArg AbelianModel.z4 hM.symm]
+        have h1 : mz4 = (universalHomModel m hm X).z4 :=
+          congrArg AbelianModel.z4 hM.symm
+        rw [h1]
         apply Fin.ext
-        dsimp only [tauMod4Hom, AbelianModel.zero]
+        dsimp only [universalHomModel, groupHomModel, tauMod4Hom, AbelianModel.zero]
         rw [htau4]; rfl
       have hU' : mU = (AbelianModel.zero m).z2PairUpper := by rw [← hU, hM]
       have hC' : mC = (AbelianModel.zero m).z2PairCross := by rw [← hC, hM]
       have hA' : mA = (AbelianModel.zero m).z2AntiDiff := by
         funext u
-        rw [congrFun (congrArg AbelianModel.z2AntiDiff hM.symm) u]
+        have h1 : mA u = (universalHomModel m hm X).z2AntiDiff u :=
+          congrFun (congrArg AbelianModel.z2AntiDiff hM.symm) u
+        rw [h1]
         dsimp only [universalHomModel, AbelianModel.zero]
         by_cases hu : 1 ≤ u.val
         · rw [ite_eq_left hu]; exact hanti u
@@ -410,5 +414,6 @@ theorem universalHomModel_eq_zero_iff_syndrome (m : Nat) (hm : 1 ≤ m) (X : Mat
         subst hz4; subst hU'; subst hC'; subst hA'; rfl
 
 end EvenClifford12Z4Bridge
+
 
 
