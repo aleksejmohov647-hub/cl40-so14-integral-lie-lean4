@@ -544,4 +544,68 @@ theorem z4Invariant_matAdd_of_tail_even (m : Nat) (X Y : Mat (2 * m))
   omega
 
 
+/-- Combined structural summary for `2 ≤ m` (including `m = 7`, `Cl(4, 0)` in `so(14)`).
+    Note: `matrixToModel` encodes the coset and `ℤ/2ℤ` slots, while `z4Invariant`
+    carries the `ℤ/4ℤ` coordinate with explicit tail-parity defect `tailAntiCarry`. -/
+theorem group_model_certificate (m : Nat) (hm : 2 ≤ m) :
+    z2SlotCount m = m * m - 1 ∧
+    (∀ b : BitSyndrome m,
+      modelToSyndrome m (by omega) (syndromeToModel m (by omega) b) =
+        canonicalizeSyndrome m b) ∧
+    (∀ a : AbelianModel m, IsCanonicalModel m a →
+      syndromeToModel m (by omega) (modelToSyndrome m (by omega) a) = a) ∧
+    (∀ X Y : Mat (2 * m), IsSkew X → IsSkew Y →
+      (matrixToModel m (by omega) X = matrixToModel m (by omega) Y ↔
+        InGeneratedLattice m (EvenClifford05ExactQuotient.matSub X Y))) ∧
+    (∀ X Y : Mat (2 * m),
+      (∀ u v : Fin m,
+        (matrixToModel m (by omega) (matAdd X Y)).z2PairUpper u v =
+        (AbelianModel.add (matrixToModel m (by omega) X)
+                          (matrixToModel m (by omega) Y)).z2PairUpper u v) ∧
+      (∀ u v : Fin m,
+        (matrixToModel m (by omega) (matAdd X Y)).z2PairCross u v =
+        (AbelianModel.add (matrixToModel m (by omega) X)
+                          (matrixToModel m (by omega) Y)).z2PairCross u v) ∧
+      (∀ u : Fin m,
+        (matrixToModel m (by omega) (matAdd X Y)).z2AntiDiff u =
+        (AbelianModel.add (matrixToModel m (by omega) X)
+                          (matrixToModel m (by omega) Y)).z2AntiDiff u)) ∧
+    z4Invariant m (fun _ _ => 0) = ⟨0, by decide⟩ ∧
+    (∀ X Y : Mat (2 * m),
+      z4Invariant m (matAdd X Y) =
+        addFin4 (addFin4 (z4Invariant m X) (z4Invariant m Y)) (tailAntiCarry m X Y)) ∧
+    (∀ X Y : Mat (2 * m),
+      (∀ (k : Nat) (_hk1 : 1 ≤ k) (hkm : k < m),
+        X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) →
+      (∀ (k : Nat) (_hk1 : 1 ≤ k) (hkm : k < m),
+        Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) →
+      z4Invariant m (matAdd X Y) = addFin4 (z4Invariant m X) (z4Invariant m Y)) :=
+  ⟨z2SlotCount_eq_sq_sub_one m (by omega),
+   modelToSyndrome_syndromeToModel m (by omega),
+   fun _ ha => syndromeToModel_modelToSyndrome m (by omega) ha,
+   matrixToModel_eq_iff_coset m hm,
+   matrixToModel_z2_add m (by omega),
+   z4Invariant_zero m,
+   z4Invariant_matAdd_general m,
+   z4Invariant_matAdd_of_tail_even m⟩
+
+theorem cl40_elementary_divisors_summary :
+    z2SlotCount 7 = 48 ∧ 4 * 2 ^ 48 = 2 ^ 50 := by
+  constructor
+  · decide
+  · have h4 : (4 : Nat) = 2 ^ 2 := by decide
+    rw [h4, ← Nat.pow_add]
+
 end EvenClifford10GroupIso
+
+#print axioms EvenClifford10GroupIso.z2SlotCount_eq_sq_sub_one
+#print axioms EvenClifford10GroupIso.modelToSyndrome_syndromeToModel
+#print axioms EvenClifford10GroupIso.syndromeToModel_modelToSyndrome
+#print axioms EvenClifford10GroupIso.matrixToModel_eq_iff_coset
+#print axioms EvenClifford10GroupIso.matrixToModel_z2_add
+#print axioms EvenClifford10GroupIso.z4Invariant_zero
+#print axioms EvenClifford10GroupIso.z4Invariant_matAdd_general
+#print axioms EvenClifford10GroupIso.z4Invariant_matAdd_of_tail_even
+#print axioms EvenClifford10GroupIso.group_model_certificate
+#print axioms EvenClifford10GroupIso.cl40_elementary_divisors_summary
+
