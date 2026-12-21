@@ -35,52 +35,66 @@ jobs:
             exit 1
           fi
 
-          python3 - "${ALL_FILES[@]}" <<'PY'
-          import re, sys
-          pat = re.compile(r"\b(axiom|sorry|admit|native_decide)\b")
-          for path in sys.argv[1:]:
-              txt = open(path, encoding="utf-8").read()
-              txt = re.sub(r"/-.*?-/", " ", txt, flags=re.S)
-              txt = re.sub(r"--[^\n]*", " ", txt)
-              m = pat.search(txt)
-              if m:
-                  print(f"Error: '{m.group(1)}' found in {path}")
-                  sys.exit(1)
-          PY
-
           mkdir -p build
           LEAN_STDLIB="$(lean --print-libdir)"
 
-          BASE_FILES=(
-            EvenClifford_01a_SumBase.lean
-            EvenClifford_11a_TailCarry.lean
-            Kritov_11_IntegralLatticeCl40.lean
-            Kritov_12d_TwoF013NotInL5.lean
-            Cl40_Exact_F013.lean
-            Cl40_Tree256.lean
-          )
+          python3 - "$LEAN_STDLIB" "${ALL_FILES[@]}" <<'PY'
+          import os, re, subprocess, sys
+          from pathlib import Path
 
-          lean -o build/EvenClifford_01a_SumBase.olean EvenClifford_01a_SumBase.lean
-          lean -o build/EvenClifford_11a_TailCarry.olean EvenClifford_11a_TailCarry.lean
-          lean -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
-          lean -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
-          LEAN_PATH="build:${LEAN_STDLIB}" lean -o build/Cl40_Exact_F013.olean Cl40_Exact_F013.lean
-          LEAN_PATH="build:${LEAN_STDLIB}" lean -o build/Cl40_Tree256.olean Cl40_Tree256.lean
+          stdlib = sys.argv[1]
+          files = [Path(p) for p in sys.argv[2:]]
+          pat_bad = re.compile(r"\b(axiom|sorry|admit|native_decide)\b")
+          by_mod = {}
 
-          for f in "${ALL_FILES[@]}"; do
-            skip=0
-            for b in "${BASE_FILES[@]}"; do
-              if [ "$f" = "$b" ]; then
-                skip=1
-                break
-              fi
-            done
-            if [ "$skip" -eq 0 ]; then
-              mod="${f%.lean}"
-              echo "Checking ./$f..."
-              LEAN_PATH="build:${LEAN_STDLIB}" lean -o "build/${mod}.olean" "$f"
-            fi
-          done
+          for p in files:
+              raw = p.read_text(encoding="utf-8")
+              clean = re.sub(r"/-.*?-/", " ", raw, flags=re.S)
+              clean = re.sub(r"--[^\n]*", " ", clean)
+              m = pat_bad.search(clean)
+              if m:
+                  print(f"Error: '{m.group(1)}' found in {p}")
+                  sys.exit(1)
+              by_mod[p.stem] = (p, clean)
+
+          deps = {}
+          for mod, (_, clean) in by_mod.items():
+              imps = re.findall(r"^\s*import\s+([A-Za-z0-9_.']+)", clean, re.M)
+              deps[mod] = [i for i in imps if i in by_mod]
+
+          order, visited, visiting = [], set(), set()
+          def dfs(m):
+              if m in visited:
+                  return
+              if m in visiting:
+                  raise RuntimeError(f"Cyclic import involving {m}")
+              visiting.add(m)
+              for d in deps[m]:
+                  dfs(d)
+              visiting.remove(m)
+              visited.add(m)
+              order.append(m)
+
+          for m in sorted(by_mod):
+              dfs(m)
+
+          env = dict(os.environ, LEAN_PATH=f"build:{stdlib}")
+          for m in order:
+              src = by_mod[m][0]
+              print(f"Checking ./{src}...", flush=True)
+              subprocess.run(
+                  ["lean", "-o", f"build/{m}.olean", str(src)],
+                  check=True,
+                  env=env,
+              )
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary.open("a", encoding="utf-8") as s:
+              s.write("### Verified Lean 4 Files\n")
+              for m in order:
+                  s.write(f"- `{by_mod[m][0]}`\n")
+              s.write(f"\n**Total verified:** {len(order)} file(s) with zero `sorry`, `admit`, `native_decide`, or custom `axiom`.\n")
+          PY
 
           AXIOM_OUT="$(
             printf '%s\n' \
@@ -102,10 +116,3 @@ jobs:
             echo "Error: forbidden axiom detected!"
             exit 1
           fi
-
-          echo "### Verified Lean 4 Files" >> "$GITHUB_STEP_SUMMARY"
-          for f in "${ALL_FILES[@]}"; do
-            echo "- \`$f\`" >> "$GITHUB_STEP_SUMMARY"
-          done
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Total verified:** ${#ALL_FILES[@]} file(s) with zero \`sorry\`, \`admit\`, \`native_decide\`, or custom \`axiom\`." >> "$GITHUB_STEP_SUMMARY"
