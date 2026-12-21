@@ -147,7 +147,6 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
     · omega
     · have hpos : 0 < m := by omega
       rw [ite_eq_left hpos]
-
       congr 1
       · funext u v
         by_cases huv : u.val < v.val
@@ -162,10 +161,13 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
         · rw [ite_eq_left hu0]
           have hfin : u = ⟨0, by omega⟩ := Fin.ext hu0
           subst hfin
-          cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
+          generalize an ⟨0, by omega⟩ = a0
+          cases a0 <;> cases tb <;> rfl
         · rw [ite_eq_right hu0, ite_eq_right hu0]
-          cases an u <;> cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
-      · cases an ⟨0, by omega⟩ <;> cases tb <;> rfl
+          generalize an ⟨0, by omega⟩ = a0
+          cases an u <;> cases a0 <;> cases tb <;> rfl
+      · generalize an ⟨0, by omega⟩ = a0
+        cases a0 <;> cases tb <;> rfl
 
 /-- Right inverse: `syndromeToModel m hm (modelToSyndrome m hm a) = a`
     on every canonical element `a : AbelianModel m`. -/
@@ -210,14 +212,14 @@ theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
             | mk v hv =>
               have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
               cases hcases with
-              | inl h0 => subst h0; simp [b2n]; cases ad u <;> rfl
+              | inl h0 => subst h0; simp
               | inr h123 =>
                 cases h123 with
-                | inl h1 => subst h1; simp [b2n]; cases ad u <;> rfl
+                | inl h1 => subst h1; simp
                 | inr h23 =>
                   cases h23 with
-                  | inl h2 => subst h2; simp [b2n]; cases ad u <;> rfl
-                  | inr h3 => subst h3; simp [b2n]; cases ad u <;> rfl
+                  | inl h2 => subst h2; simp
+                  | inr h3 => subst h3; simp
 
 /-- Direct invariant encoding from a matrix `X : Mat (2 * m)` (`1 ≤ m`) into
     `AbelianModel m`, packing `(antiBit 0, tauBit)` into `z4 : Fin 4` via
