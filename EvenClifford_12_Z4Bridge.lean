@@ -120,5 +120,53 @@ theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
   rwa [congrArg (fun n => sumNat n fFull) hm_eq,
        congrArg (fun n => sumNat n fTail) hm_eq] at hres
 
+private theorem mod4_of_split (tau full head tail : Int) (t : Bool)
+    (hsplit : full = head + tail)
+    (hhead : head = 0 ∨ head = 1)
+    (ht : (t = false ∧ (tau - full) % 4 = 0) ∨
+          (t = true ∧ (tau - full) % 4 = 2)) :
+    (tau - tail) % 4 = head + (2 : Int) * boolToInt t := by
+  have hf : boolToInt false = 0 := rfl
+  have htr : boolToInt true = 1 := rfl
+  rcases hhead with hh | hh <;> rcases ht with ⟨htb, hmod⟩ | ⟨htb, hmod⟩
+  · rw [hsplit, hh] at hmod; rw [hh, htb, hf]; omega
+  · rw [hsplit, hh] at hmod; rw [hh, htb, htr]; omega
+  · rw [hsplit, hh] at hmod; rw [hh, htb, hf]; omega
+  · rw [hsplit, hh] at hmod; rw [hh, htb, htr]; omega
+
+/-- Exact equality between `(matrixToModel m hm X).z4` and `z4Invariant m X`
+    for all `1 ≤ m` (including odd tails). -/
+theorem matrixToModel_z4_eq_z4Invariant (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    (matrixToModel m hm X).z4 = z4Invariant m X := by
+  have hm0 : 0 < m := by omega
+  unfold matrixToModel
+  rw [syndromeToModel_z4_eq_packZ4 m hm (decodeBitSyndrome m X)]
+  dsimp only [z4Invariant]
+  apply packZ4_eq_intMod4
+  have hb : ∀ b : Bool, (b2n b : Int) = boolToInt b := fun b => by cases b <;> rfl
+  have h2 : ((2 : Nat) : Int) = (2 : Int) := rfl
+  rw [Int.natCast_add, Int.natCast_mul, h2, hb, hb]
+  have hhead_eq :
+      boolToInt ((decodeBitSyndrome m X).antiBit ⟨0, hm0⟩) =
+        X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 := by
+    dsimp only [decodeBitSyndrome]
+    rw [boolToInt_isOddInt]
+    exact congrArg (fun j : Fin (2 * m) => X ⟨0, by omega⟩ j % 2)
+      (Fin.ext (Nat.sub_zero (2 * m - 1)))
+  rw [hhead_eq]
+  refine mod4_of_split (tauM m X) (antiParitySum m X)
+    (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2)
+    (tailAntiParitySum m X) (decodeBitSyndrome m X).tauBit
+    (antiParitySum_eq_head_add_tail m hm X) ?_ ?_
+  · have := Int.emod_nonneg (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) (by omega : (2 : Int) ≠ 0)
+    have := Int.emod_lt_of_pos (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) (by omega : (0 : Int) < 2)
+    omega
+  · dsimp only [decodeBitSyndrome]
+    rw [ite_eq_left hm0]
+    rcases tauM_sub_antiParitySum_mod4 m X with h0 | h2m
+    · exact Or.inl ⟨beq_eq_false_iff_ne.mpr (by omega), h0⟩
+    · exact Or.inr ⟨beq_iff_eq.mpr h2m, h2m⟩
+
 end EvenClifford12Z4Bridge
+
  
