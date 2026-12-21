@@ -75,3 +75,33 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > [!NOTE]
 > **Proved:** division-free relation `2 * (Gamma_a * Gamma_b) = [Gamma_a, Gamma_b]` (`clifford_even_is_bracket`), paired rotation bracket laws (`bracket_H_path`, `four_K_from_H_brackets`), invariant `InLatticeInv`, `4 * K_x` vs `2 * K_0` bounds, 16D `Cl(4, 0)` lower bound (`cl40_lie_lattice_lower_bound`), and star equivalence `inGeneratedLattice_iff_starSpanning`.
 > **In progress / scope:** uses the base involution `comp` (`s_omega = 1`, even number of negative squares); mixed signatures with `s_omega = -1` are outside this module.
+[`EvenClifford_05_ExactQuotient.lean`](./EvenClifford_05_ExactQuotient.lean)
+
+> [!NOTE]
+> **Proved:** `inGeneratedLattice_iff_inLatticeInv` (`m >= 2`), `four_skew_in_generated`, canonical bit-syndrome encoding `BitSyndrome m` and flat bit packing `packBitSyndrome m` of length `quotientIndexLog2 m = m * m + 1` (`50` at `m = 7`), canonical representatives `repMatrix m`, and coset classification `decodeBitSyndrome_eq_iff_coset`.
+> **In progress / scope:** applies to the base involution `comp` (`s_omega = 1`); mixed signatures with `s_omega = -1` and integer generation of star edges `H (+-1) 0 v` for even `n >= 6` are outside this module.
+
+[`EvenClifford_06_Bridge.lean`](./EvenClifford_06_Bridge.lean)
+
+> [!NOTE]
+> **Proved:** three-way equivalence `StarSpanningLattice m`, `InGeneratedLattice m`, and `InLatticeInv m` (`lattice_three_way_iff`), coset classification via `packBitSyndrome` (`skew_coset_iff_packBitSyndrome_decode_eq`, `exact_quotient_bridge_certificate`), dimension separation (`index_log2_dimensions`: `m = 4 -> 17`, `m = 7 -> 50`, `m = 8 -> 65`), and one-way inclusion `cl40_16x16_into_starSpanning`.
+> **In progress / scope:** the inclusion of the 10 generators `cl40LieGens` on `Z^16` into `StarSpanningLattice 8` is strictly one-way; the reverse inclusion is neither claimed nor proved.
+
+[`EvenClifford_07_ExactIndex.lean`](./EvenClifford_07_ExactIndex.lean)
+
+> [!NOTE]
+> **Proved:** explicit two-sided inverses (`rank`, `unrank`, `rank_eq_iff`, `pairedBitsBijection`, `pairedBijection`, `paired_exact_index`) between the additive quotient `PairedQuotient m hm` of `2m x 2m` skew integer matrices modulo `InGeneratedLattice m` and `Fin (2 ^ (m * m + 1))` for `m >= 2`.
+> **In progress / scope:** constructs set-level bijections of cosets; no bitwise group operation is asserted in this module.
+
+[`EvenClifford_08_GroupLawAndHigher.lean`](./EvenClifford_08_GroupLawAndHigher.lean)
+
+> [!NOTE]
+> **Proved:** carry-coupled addition `syndromeAdd` (`decodeBitSyndrome_matAdd`), element of order 4 (`unitAnti0_order_four`), abstract paired thresholds `higher_even_four_skew` and `higher_even_pair_threshold` at `m = halfDimEven n = 2 ^ (n - 1) - 1` (`n >= 4`), and additive projection `phiZ4` (`phiZ4_add_of_tail_even`).
+> **In progress / scope:** concrete matrices `compGenA` and `compGenB` are defined, but proving they generate `InGeneratedLattice (halfDimEven n)` for even `n >= 6` remains open.
+
+[`EvenClifford_10_GroupIso.lean`](./EvenClifford_10_GroupIso.lean)
+
+> [!NOTE]
+> **Proved:** coordinate model `AbelianModel m` with `z2SlotCount m = m * m - 1` boolean slots (`48` slots and `4 * 2 ^ 48 = 2 ^ 50` at `m = 7`), mutual inverses `modelToSyndrome_syndromeToModel` and `syndromeToModel_modelToSyndrome`, `matrixToModel_eq_iff_coset`, `matrixToModel_z2_add`, and mod-4 addition laws for `z4Invariant` with defect `tailAntiCarry` (`z4Invariant_zero`, `z4Invariant_matAdd_general`, `z4Invariant_matAdd_of_tail_even`, `group_model_certificate`, `cl40_elementary_divisors_summary`).
+> **In progress / scope:** unconditional additivity on `matrixToModel` holds on the `Z / 2Z` slots, while the `Z / 4Z` law with defect `tailAntiCarry` is formulated on the separate invariant `z4Invariant`.
+
