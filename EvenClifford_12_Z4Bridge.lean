@@ -211,7 +211,59 @@ theorem groupHomModel_matAdd (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
   · funext u v; exact hC u v
   · funext u; exact hA u
 
+private theorem antiParitySum_mod2_eq_tauM_mod2 (m : Nat) (X : Mat (2 * m)) :
+    antiParitySum m X % 2 = tauM m X % 2 := by
+  unfold antiParitySum tauM
+  let f : Nat → Int := fun k =>
+    if _hk : k < m then X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 else 0
+  let g : Nat → Int := fun u =>
+    if hu : u < 2 * m then X ⟨u, hu⟩ ⟨2 * m - 1 - u, by omega⟩ else 0
+  change sumNat m f % 2 = sumNat m g % 2
+  have hstep : ∀ r, r ≤ m → sumNat r f % 2 = sumNat r g % 2 := by
+    intro r hr
+    induction r with
+    | zero => rfl
+    | succ n ih =>
+      have hn : n < m := by omega
+      have hn2 : n < 2 * m := by omega
+      have hp := ih (by omega)
+      have hf : f n = X ⟨n, by omega⟩ ⟨2 * m - 1 - n, by omega⟩ % 2 := by
+        dsimp only [f]; exact dite_eq_left hn
+      have hg : g n = X ⟨n, hn2⟩ ⟨2 * m - 1 - n, by omega⟩ := by
+        dsimp only [g]; exact dite_eq_left hn2
+      change (sumNat n f + f n) % 2 = (sumNat n g + g n) % 2
+      rw [hf, hg]
+      omega
+  exact hstep m (Nat.le_refl m)
+
+private theorem antiParitySum_mod2_of_all_eq_head (m : Nat) (X : Mat (2 * m))
+    (h0 : 0 < m)
+    (heq : ∀ u : Fin m,
+      isOddInt (X ⟨u.val, by omega⟩ ⟨2 * m - 1 - u.val, by omega⟩) =
+      isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩)) :
+    antiParitySum m X % 2 =
+      ((m : Int) * (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2)) % 2 := by
+  unfold antiParitySum
+  let head : Int := X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2
+  let f : Nat → Int := fun k =>
+    if _hk : k < m then X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 else 0
+  change sumNat m f % 2 = ((m : Int) * head) % 2
+  have hstep : ∀ r, r ≤ m → sumNat r f = (r : Int) * head := by
+    intro r hr
+    induction r with
+    | zero => change (0 : Int) = (0 : Int) * head; omega
+    | succ n ih =>
+      have hn : n < m := by omega
+      have hu := congrArg boolToInt (heq ⟨n, hn⟩)
+      rw [boolToInt_isOddInt, boolToInt_isOddInt] at hu
+      have hf : f n = head := by
+        dsimp only [f, head]; rw [dite_eq_left hn]; exact hu
+      change sumNat n f + f n = ((n + 1 : Nat) : Int) * head
+      rw [ih (by omega), hf, Int.natCast_add n 1, Int.add_mul, Int.one_mul]
+  rw [hstep m (Nat.le_refl m)]
+
 end EvenClifford12Z4Bridge
+
 
 
  
