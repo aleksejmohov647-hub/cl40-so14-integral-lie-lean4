@@ -187,12 +187,12 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > ## Repository Info and Citation
 
 > [!TIP]
-> [Back to Top](#formal-verification-in-lean-4-compressed-cln-0-and-integral-lie-lattices) | [Verified Modules (20)](#verified-modules) | [Key Theorem Signatures](#key-theorem-signatures) | [CI Workflow (lean.yml)](./.github/workflows/lean.yml) | [License (MIT)](#license) | [Issues](./../../issues) | [Zenodo DOI 10.5281/zenodo.25372742](https://doi.org)
+> [Back to Top](#formal-verification-in-lean-4-compressed-cln-0-and-integral-lie-lattices) | [Verified Modules (20)](#verified-modules) | [Key Theorem Signatures](#key-theorem-signatures) | [CI Workflow (lean.yml)](./.github/workflows/lean.yml) | [License (MIT)](#license) | [Issues](./../../issues) | [Zenodo DOI 10.5281/zenodo.25500998](https://doi.org/10.5281/zenodo.25500998)
 
 > [!NOTE]
 > **Authors:** Alexander Kritov and Alexey Mokhov.
-> **Verification baseline:** 20 standalone Lean 4 modules (`Init` only, no Mathlib), reference commit `a452d94`.
-> **Archive:** Zenodo Version 1.1.0 (December 18, 2026), DOI `10.5281/zenodo.25372742`.
+> **Verification baseline:** 20 standalone Lean 4 modules (`Init` only, no Mathlib), verified commit `f762088e7775175aa78c2809941c32ce78f40d37` (short `f762088`).
+> **Archive:** Zenodo Version 1.2.0 (December 21, 2026), DOI `10.5281/zenodo.25500998`.
 > **License:** [MIT License](./LICENSE), Copyright (c) 2026 Alexander Kritov and Alexey Mokhov.
 
 ~~~bibtex
@@ -200,12 +200,13 @@ Authors: Alexander Kritov and Alexey Mokhov.
   author       = {Kritov, Alexander and Mokhov, Alexey},
   title        = {The Integral Lie Lattice of Compressed Clifford Multiplication in Cl(4, 0) -- A Lean 4 Formalization},
   year         = {2026},
-  version      = {1.1.0},
+  version      = {1.2.0},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25372742},
-  url          = {https://doi.org}
+  doi          = {10.5281/zenodo.25500998},
+  url          = {https://doi.org/10.5281/zenodo.25500998}
 }
 ~~~
+
 
 > [!TIP]
 > ## License
