@@ -167,6 +167,51 @@ theorem matrixToModel_z4_eq_z4Invariant (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m
     · exact Or.inl ⟨beq_eq_false_iff_ne.mpr (by omega), h0⟩
     · exact Or.inr ⟨beq_iff_eq.mpr h2m, h2m⟩
 
+/-- Linear projection `X ↦ tauM m X mod 4` into `Fin 4`, free of `tailAntiCarry`. -/
+def tauMod4Hom (m : Nat) (X : Mat (2 * m)) : Fin 4 :=
+  ⟨(tauM m X % 4).toNat, by
+    have _hge : 0 ≤ tauM m X % 4 := Int.emod_nonneg (tauM m X) (by omega)
+    have _hlt : tauM m X % 4 < 4 := Int.emod_lt_of_pos (tauM m X) (by omega)
+    omega⟩
+
+/-- Unconditional additivity of `tauMod4Hom` under `matAdd`. -/
+theorem tauMod4Hom_matAdd (m : Nat) (X Y : Mat (2 * m)) :
+    tauMod4Hom m (matAdd X Y) = addFin4 (tauMod4Hom m X) (tauMod4Hom m Y) := by
+  have htau := tauM_add m X Y
+  have hX : ((tauM m X % 4).toNat : Int) = tauM m X % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg (tauM m X) (by omega))
+  have hY : ((tauM m Y % 4).toNat : Int) = tauM m Y % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg (tauM m Y) (by omega))
+  have hXY : ((tauM m (matAdd X Y) % 4).toNat : Int) = tauM m (matAdd X Y) % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg (tauM m (matAdd X Y)) (by omega))
+  apply Fin.ext
+  apply Int.ofNat.inj
+  change ((tauM m (matAdd X Y) % 4).toNat : Int) =
+    ((((tauM m X % 4).toNat + (tauM m Y % 4).toNat) % 4 : Nat) : Int)
+  omega
+
+/-- Defect-free additive map into `AbelianModel m` replacing `z4` with `tauMod4Hom`. -/
+def groupHomModel (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) : AbelianModel m :=
+  { matrixToModel m hm X with z4 := tauMod4Hom m X }
+
+/-- `groupHomModel` preserves `IsCanonicalModel` on all unused `Z / 2Z` slots. -/
+theorem groupHomModel_isCanonical (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    IsCanonicalModel m (groupHomModel m hm X) :=
+  matrixToModel_isCanonical m hm X
+
+/-- Unconditional group homomorphism law on all coordinates (`z4` and all `Z / 2Z` slots). -/
+theorem groupHomModel_matAdd (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
+    groupHomModel m hm (matAdd X Y) =
+      AbelianModel.add (groupHomModel m hm X) (groupHomModel m hm Y) := by
+  obtain ⟨hU, hC, hA⟩ := matrixToModel_z2_add m hm X Y
+  dsimp only [groupHomModel, AbelianModel.add]
+  congr 1
+  · exact tauMod4Hom_matAdd m X Y
+  · funext u v; exact hU u v
+  · funext u v; exact hC u v
+  · funext u; exact hA u
+
 end EvenClifford12Z4Bridge
+
 
  
