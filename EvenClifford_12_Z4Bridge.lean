@@ -460,18 +460,20 @@ theorem universalHomModel_eq_zero_iff_matrixToModel_eq_zero
           congrFun (congrArg AbelianModel.z2AntiDiff hM.symm) u
         rw [h1]
         dsimp only [matrixToModel, syndromeToModel, AbelianModel.zero]
-        by_cases hu : 1 ≤ u.val
-        · rw [ite_eq_left hu, hanti u, hanti ⟨0, hm0⟩]; rfl
-        · rw [ite_eq_right hu]
+        by_cases hu : u.val = 0
+        · rw [ite_eq_left hu]
+        · rw [ite_eq_right hu, hanti u, hanti ⟨0, hm0⟩]; rfl
       cases hZ : AbelianModel.zero m with
       | mk zz4 zU zC zA =>
         rw [hZ] at hz4 hU' hC' hA'
         subst hz4; subst hU'; subst hC'; subst hA'; rfl
   · intro hM
-    have hU : (universalHomModel m hm X).z2PairUpper = (AbelianModel.zero m).z2PairUpper :=
-      congrArg AbelianModel.z2PairUpper hM
-    have hC : (universalHomModel m hm X).z2PairCross = (AbelianModel.zero m).z2PairCross :=
-      congrArg AbelianModel.z2PairCross hM
+    have hU : (universalHomModel m hm X).z2PairUpper = (AbelianModel.zero m).z2PairUpper := by
+      have h := congrArg AbelianModel.z2PairUpper hM
+      exact h
+    have hC : (universalHomModel m hm X).z2PairCross = (AbelianModel.zero m).z2PairCross := by
+      have h := congrArg AbelianModel.z2PairCross hM
+      exact h
     have hz4M : z4Invariant m X = (AbelianModel.zero m).z4 := by
       rw [← matrixToModel_z4_eq_z4Invariant m hm X, hM]
     have hdiff0 : (tauM m X - tailAntiParitySum m X) % 4 = 0 := by
@@ -494,15 +496,15 @@ theorem universalHomModel_eq_zero_iff_matrixToModel_eq_zero
       | true => rw [hc] at hb; cases hb
     have hanti : ∀ u : Fin m, (decodeBitSyndrome m X).antiBit u = false := by
       intro u
-      by_cases hu : 1 ≤ u.val
+      by_cases hu : u.val = 0
+      · have hu0 : u = ⟨0, hm0⟩ := Fin.ext hu
+        rwa [hu0]
       · have hdiffBit := congrFun (congrArg AbelianModel.z2AntiDiff hM) u
         dsimp only [matrixToModel, syndromeToModel, AbelianModel.zero] at hdiffBit
-        rw [ite_eq_left hu, h0] at hdiffBit
+        rw [ite_eq_right hu, h0] at hdiffBit
         cases hbit : (decodeBitSyndrome m X).antiBit u with
         | false => rfl
         | true => rw [hbit] at hdiffBit; cases hdiffBit
-      · have hu0 : u = ⟨0, hm0⟩ := Fin.ext (Nat.lt_one_iff.mp (Nat.lt_of_not_le hu))
-        rwa [hu0]
     have htailEven : ∀ (k : Nat) (_hk1 : 1 ≤ k) (_hkm : k < m),
         X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0 := by
       intro k hk1 hkm
@@ -514,7 +516,3 @@ theorem universalHomModel_eq_zero_iff_matrixToModel_eq_zero
     refine ⟨by rw [htail0, Int.sub_zero] at hdiff0; exact hdiff0, hanti, hU, hC⟩
 
 end EvenClifford12Z4Bridge
-
-
-
-
