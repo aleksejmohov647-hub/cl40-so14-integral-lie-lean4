@@ -111,4 +111,61 @@ private theorem total_eUnit_diag (i j : Fin m) :
   · rw [h, ite_eq_right (c := i = j ∧ i.val < m) (fun hp => hij hp.1),
         ite_eq_right (c := i = j) hij]
 
+theorem traceK_add (A B : MatrixK K m) :
+    traceK (plus A B) = traceK A + traceK B := by
+  unfold traceK plus
+  have h : ∀ k,
+      total k (fun t => if ht : t < m then A ⟨t, ht⟩ ⟨t, ht⟩ + B ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
+      total k (fun t => if ht : t < m then A ⟨t, ht⟩ ⟨t, ht⟩ else 0) +
+      total k (fun t => if ht : t < m then B ⟨t, ht⟩ ⟨t, ht⟩ else 0) := by
+    intro k
+    induction k with
+    | zero => dsimp only [total]; grind
+    | succ r ih =>
+      rw [total, total, total, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr, dite_eq_left hr, dite_eq_left hr]; grind
+      · rw [dite_eq_right hr, dite_eq_right hr, dite_eq_right hr]; grind
+  exact h m
+
+theorem traceK_sub (A B : MatrixK K m) :
+    traceK (fun r c => A r c - B r c) = traceK A - traceK B := by
+  unfold traceK
+  have h : ∀ k,
+      total k (fun t => if ht : t < m then A ⟨t, ht⟩ ⟨t, ht⟩ - B ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
+      total k (fun t => if ht : t < m then A ⟨t, ht⟩ ⟨t, ht⟩ else 0) -
+      total k (fun t => if ht : t < m then B ⟨t, ht⟩ ⟨t, ht⟩ else 0) := by
+    intro k
+    induction k with
+    | zero => dsimp only [total]; grind
+    | succ r ih =>
+      rw [total, total, total, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr, dite_eq_left hr, dite_eq_left hr]; grind
+      · rw [dite_eq_right hr, dite_eq_right hr, dite_eq_right hr]; grind
+  exact h m
+
+theorem traceK_symUnit_of_ne {i j : Fin m} (hij : i ≠ j) :
+    traceK (liftM K (symUnit i j)) = 0 := by
+  have hji : j ≠ i := fun h => hij h.symm
+  have hi : traceK (liftM K (eUnit i j)) = 0 := by
+    rw [total_eUnit_diag (K := K) i j, ite_eq_right (c := i = j) hij]
+  have hj : traceK (liftM K (eUnit j i)) = 0 := by
+    rw [total_eUnit_diag (K := K) j i, ite_eq_right (c := j = i) hji]
+  have hEq : liftM K (symUnit i j) = plus (liftM K (eUnit i j)) (liftM K (eUnit j i)) := by
+    funext r c; dsimp only [liftM, symUnit, plus]; grind
+  rw [hEq, traceK_add, hi, hj]
+  grind
+
+theorem traceK_diagDiff (i0 i : Fin m) :
+    traceK (liftM K (diagDiff i0 i)) = 0 := by
+  have hdiag : ∀ t : Fin m, traceK (liftM K (eUnit t t)) = 1 := fun t => by
+    rw [total_eUnit_diag (K := K) t t, ite_eq_left (c := t = t) rfl]
+  have hEq : liftM K (diagDiff i0 i) =
+      fun r c => liftM K (eUnit i i) r c - liftM K (eUnit i0 i0) r c := by
+    funext r c; dsimp only [liftM, diagDiff]; grind
+  rw [hEq, traceK_sub, hdiag i, hdiag i0]
+  grind
+
 end OddScalar
+
