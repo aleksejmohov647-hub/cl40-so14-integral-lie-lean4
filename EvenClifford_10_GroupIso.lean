@@ -168,6 +168,7 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
 /-- Right inverse: `syndromeToModel m hm (modelToSyndrome m hm a) = a`
     on every canonical element `a : AbelianModel m`. -/
 theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
+theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
     {a : AbelianModel m} (ha : IsCanonicalModel m a) :
     syndromeToModel m hm (modelToSyndrome m hm a) = a := by
   cases ha with
@@ -181,17 +182,17 @@ theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
         congr 1
         · cases z4 with
           | mk v hv =>
-            apply Fin.ext; dsimp only
+            apply Fin.ext
             have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
             cases hcases with
-            | inl h0 => subst h0; rfl
+            | inl h0 => subst h0; simp [b2n]
             | inr h123 =>
               cases h123 with
-              | inl h1 => subst h1; rfl
+              | inl h1 => subst h1; simp [b2n]
               | inr h23 =>
                 cases h23 with
-                | inl h2 => subst h2; rfl
-                | inr h3 => subst h3; rfl
+                | inl h2 => subst h2; simp [b2n]
+                | inr h3 => subst h3; simp [b2n]
         · funext u v
           by_cases huv : u.val < v.val
           · simp only [huv, ite_true]
@@ -204,20 +205,18 @@ theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
           by_cases hu0 : u.val = 0
           · simp only [hu0, ite_true, had u hu0]
           · simp only [hu0, ite_false]
-            dsimp only
-            rw [ite_eq_left (rfl : (0 : Nat) = 0)]
             cases z4 with
             | mk v hv =>
               have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
               cases hcases with
-              | inl h0 => subst h0; cases ad u <;> rfl
+              | inl h0 => subst h0; simp [b2n]; cases ad u <;> rfl
               | inr h123 =>
                 cases h123 with
-                | inl h1 => subst h1; cases ad u <;> rfl
+                | inl h1 => subst h1; simp [b2n]; cases ad u <;> rfl
                 | inr h23 =>
                   cases h23 with
-                  | inl h2 => subst h2; cases ad u <;> rfl
-                  | inr h3 => subst h3; cases ad u <;> rfl
+                  | inl h2 => subst h2; simp [b2n]; cases ad u <;> rfl
+                  | inr h3 => subst h3; simp [b2n]; cases ad u <;> rfl
 
 /-- Direct invariant encoding from a matrix `X : Mat (2 * m)` (`1 ≤ m`) into
     `AbelianModel m`, packing `(antiBit 0, tauBit)` into `z4 : Fin 4` via
@@ -323,7 +322,7 @@ theorem matrixToModel_z2_add (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
     · simp only [hu0, ite_true]; rfl
     · simp only [hu0, ite_false,
                  EvenClifford08GroupLawAndHigher.isOddInt_add]
-      dsimp only
+    
       generalize isOddInt (X ⟨u.val, by omega⟩ ⟨2 * m - 1 - u.val, by omega⟩) = xu
       generalize isOddInt (Y ⟨u.val, by omega⟩ ⟨2 * m - 1 - u.val, by omega⟩) = yu
       generalize isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) = x0
