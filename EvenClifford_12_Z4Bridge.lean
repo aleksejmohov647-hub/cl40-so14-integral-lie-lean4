@@ -263,4 +263,59 @@ private theorem antiParitySum_mod2_of_all_eq_head (m : Nat) (X : Mat (2 * m))
       exact congrArg ((n : Int) * head + ·) (Int.one_mul head).symm
   rw [hstep m (Nat.le_refl m)]
 
+/-- Universal defect-free model for all `m ≥ 1`: stores `tauMod4Hom` in `z4`
+    and direct tail bits `antiBit u` (`1 ≤ u < m`) in `z2AntiDiff`. -/
+def universalHomModel (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) : AbelianModel m :=
+  { groupHomModel m hm X with
+    z2AntiDiff := fun u =>
+      if 1 ≤ u.val then (decodeBitSyndrome m X).antiBit u else false }
+
+/-- Unconditional additivity of `universalHomModel` for all `m ≥ 1` (even and odd). -/
+theorem universalHomModel_matAdd (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
+    universalHomModel m hm (matAdd X Y) =
+      AbelianModel.add (universalHomModel m hm X) (universalHomModel m hm Y) := by
+  have hbase := groupHomModel_matAdd m hm X Y
+  dsimp only [groupHomModel, AbelianModel.add] at hbase
+  dsimp only [universalHomModel, groupHomModel, AbelianModel.add]
+  congr 1
+  · exact congrArg AbelianModel.z4 hbase
+  · exact congrArg AbelianModel.z2PairUpper hbase
+  · exact congrArg AbelianModel.z2PairCross hbase
+  · funext u
+    by_cases hu : 1 ≤ u.val
+    · rw [ite_eq_left hu, ite_eq_left hu, ite_eq_left hu]
+      exact EvenClifford08GroupLawAndHigher.decode_antiBit_add m X Y u
+    · rw [ite_eq_right hu, ite_eq_right hu, ite_eq_right hu]; rfl
+
+/-- If `tauM m X % 4 = 0` and all tail anti-diagonal entries (`1 ≤ k < m`) are even,
+    then the head entry `k = 0` is automatically even for every `m ≥ 1`. -/
+theorem head_even_of_tau_and_tail_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m))
+    (htau : tauM m X % 4 = 0)
+    (htail : ∀ k, 1 ≤ k → k < m →
+      X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) :
+    X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 = 0 := by
+  have hsplit := antiParitySum_eq_head_add_tail m hm X
+  have hmod2 := antiParitySum_mod2_eq_tauM_mod2 m X
+  have htail0 : tailAntiParitySum m X = 0 := by
+    unfold tailAntiParitySum
+    let fTail : Nat → Int := fun k =>
+      if _hk : 1 ≤ k ∧ k < m then
+        X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+      else 0
+    change sumNat m fTail = 0
+    have hz : ∀ r, r ≤ m → sumNat r fTail = 0 := by
+      intro r hr
+      induction r with
+      | zero => rfl
+      | succ n ih =>
+        change sumNat n fTail + fTail n = 0
+        rw [ih (by omega), Int.zero_add]
+        dsimp only [fTail]
+        by_cases hc : 1 ≤ n ∧ n < m
+        · rw [dite_eq_left hc]; exact htail n hc.1 hc.2
+        · rw [dite_eq_right hc]
+    exact hz m (Nat.le_refl m)
+  omega
+
 end EvenClifford12Z4Bridge
+
