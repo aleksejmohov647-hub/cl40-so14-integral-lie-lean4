@@ -137,9 +137,16 @@ theorem modelToSyndrome_isCanonical (m : Nat) (hm : 1 ≤ m) (a : AbelianModel m
   · intro u v hnot; dsimp only [modelToSyndrome]; exact ite_eq_right hnot
   · intro hm0; omega
 
+
 /-- Left inverse: `modelToSyndrome m hm (syndromeToModel m hm b) = canonicalizeSyndrome m b`. -/
 theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrome m) :
     modelToSyndrome m hm (syndromeToModel m hm b) = canonicalizeSyndrome m b := by
+  have hbit0 : ∀ a0 tb : Bool, decide ((b2n a0 + 2 * b2n tb) % 4 % 2 = 1) = a0 := by
+    intro a0 tb; cases a0 <;> cases tb <;> rfl
+  have hbitU : ∀ au a0 tb : Bool, xor (xor au a0) (decide ((b2n a0 + 2 * b2n tb) % 4 % 2 = 1)) = au := by
+    intro au a0 tb; cases au <;> cases a0 <;> cases tb <;> rfl
+  have hbitT : ∀ a0 tb : Bool, decide (2 ≤ (b2n a0 + 2 * b2n tb) % 4) = tb := by
+    intro a0 tb; cases a0 <;> cases tb <;> rfl
   cases b with
   | mk up cr an tb =>
     dsimp only [modelToSyndrome, syndromeToModel, canonicalizeSyndrome]
@@ -161,13 +168,10 @@ theorem modelToSyndrome_syndromeToModel (m : Nat) (hm : 1 ≤ m) (b : BitSyndrom
         · rw [ite_eq_left hu0]
           have hfin : u = ⟨0, by omega⟩ := Fin.ext hu0
           subst hfin
-          generalize an ⟨0, by omega⟩ = a0
-          cases a0 <;> cases tb <;> rfl
+          exact hbit0 _ tb
         · rw [ite_eq_right hu0, ite_eq_right hu0]
-          generalize an ⟨0, by omega⟩ = a0
-          cases an u <;> cases a0 <;> cases tb <;> rfl
-      · generalize an ⟨0, by omega⟩ = a0
-        cases a0 <;> cases tb <;> rfl
+          exact hbitU (an u) _ tb
+      · exact hbitT _ tb
 
 /-- Right inverse: `syndromeToModel m hm (modelToSyndrome m hm a) = a`
     on every canonical element `a : AbelianModel m`. -/
