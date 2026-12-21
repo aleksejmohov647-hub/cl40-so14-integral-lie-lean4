@@ -343,4 +343,95 @@ def tailAntiParitySum (m : Nat) (X : Mat (2 * m)) : Int :=
       X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
     else 0)
 
+section TailCarryBridge
+
+open EvenClifford11a
+open EvenClifford11a.EvenClifford11b
+open EvenClifford11a.EvenClifford11c
+
+/-- Bridge identifying `tailAntiParitySum m X` with `tailParitySum (antiEntry m X) 1 (m - 1)`,
+    proved by a single induction using `tailParitySum_append` from `EvenClifford11c`. -/
+theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
+    tailAntiParitySum m X = Int.ofNat (tailParitySum (antiEntry m X) 1 (m - 1)) := by
+  cases m with
+  | zero => rfl
+  | succ k =>
+    have hstep : ∀ r : Nat, r ≤ k →
+        sumNat (r + 1) (fun i =>
+          if _hi : 1 ≤ i ∧ i < k + 1 then
+            antiEntry (k + 1) X i % 2
+          else 0) =
+        Int.ofNat (tailParitySum (antiEntry (k + 1) X) 1 r) := by
+      intro r hr
+      induction r with
+      | zero =>
+        simp only [sumNat, tailParitySum]
+        rw [dite_eq_right (by omega)]
+        omega
+      | succ n ih =>
+        have hprev := ih (by omega)
+        have hcond : 1 ≤ n + 1 ∧ n + 1 < k + 1 := by omega
+        have happ :
+            tailParitySum (antiEntry (k + 1) X) 1 (n + 1) =
+              tailParitySum (antiEntry (k + 1) X) 1 n +
+              tailParitySum (antiEntry (k + 1) X) (1 + n) 1 :=
+          tailParitySum_append (antiEntry (k + 1) X) 1 n 1
+        have hidx : 1 + n = n + 1 := by omega
+        have hunit :
+            Int.ofNat (tailParitySum (antiEntry (k + 1) X) (1 + n) 1) =
+              antiEntry (k + 1) X (n + 1) % 2 := by
+          rw [hidx]
+          simp only [tailParitySum, Nat.add_zero]
+          exact parityNat_eq_emod2 (antiEntry (k + 1) X (n + 1))
+        simp only [sumNat]
+        rw [hprev, dite_eq_left hcond, happ, Int.ofNat_add, hunit]
+    have hfull := hstep k (Nat.le_refl k)
+    rw [Nat.add_sub_cancel, ← hfull]
+    unfold tailAntiParitySum
+    apply sumNat_congr
+    intro i _hi
+    by_cases hcond : 1 ≤ i ∧ i < k + 1
+    · rw [dite_eq_left hcond, dite_eq_left hcond]
+      unfold antiEntry
+      rw [dite_eq_left hcond.2]
+    · rw [dite_eq_right hcond, dite_eq_right hcond]
+
+def z4Invariant (m : Nat) (X : Mat (2 * m)) : Fin 4 :=
+  ⟨((tauM m X - tailAntiParitySum m X) % 4).toNat, by
+    have hge : 0 ≤ (tauM m X - tailAntiParitySum m X) % 4 :=
+      Int.emod_nonneg _ (by decide)
+    have hlt : (tauM m X - tailAntiParitySum m X) % 4 < 4 :=
+      Int.emod_lt_of_pos _ (by decide)
+    omega⟩
+
+theorem z4Invariant_zero (m : Nat) :
+    z4Invariant m (fun _ _ => 0) = ⟨0, by decide⟩ := by
+  have htau : tauM m (fun _ _ => 0) = 0 := by
+    unfold tauM
+    have hz : ∀ r : Nat,
+        sumNat r (fun u => if _ : u < 2 * m then (0 : Int) else 0) = 0 := by
+      intro r
+      induction r with
+      | zero => rfl
+      | succ n ih =>
+        simp only [sumNat]
+        rw [ih]
+        split <;> omega
+    exact hz m
+  have htail : tailAntiParitySum m (fun _ _ => 0) = 0 := by
+    rw [tailAntiParitySum_eq_window]
+    have hfun : antiEntry m (fun _ _ => 0) = fun _ => 0 := by
+      funext k
+      unfold antiEntry
+      split <;> rfl
+    rw [hfun, tailParitySum_zero]
+    rfl
+  apply Fin.ext
+  dsimp only [z4Invariant]
+  rw [htau, htail]
+  rfl
+
+end TailCarryBridge
+
 end EvenClifford10GroupIso
+
