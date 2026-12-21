@@ -174,5 +174,65 @@ Authors: Alexander Kritov and Alexey Mokhov.
 
 > [!NOTE]
 > Even dimensions (`n >= 4`, `N = 2m`) are proved over `Int` without halving for the base involution `comp` (`s_omega = 1`); concrete compressed generation is bridged at `m = 7` (`Cl(4, 0)` in `so(14)`), while higher even `n >= 6` remain open for concrete generators `compGenA` / `compGenB`. On the quotient model, `EvenClifford_12_Z4Bridge.lean` constructs an unconditionally additive map `universalHomModel` (storing `tauM m X % 4` and direct tail bits `1 <= u < m`) whose kernel matches `matrixToModel` for both even and odd `m >= 1`; explicit surjectivity onto the image subspace (`z2AntiDiff 0 = false`) is not yet formalized as a standalone lemma. Odd dimensions (`n >= 3`) are proved in the dyadic closure model `InDyadicLie` with exact halving and without constructing a real `LieEquiv`.
+> [!IMPORTANT]
+> ## Local Build and CI
+
+> [!TIP]
+> [Open GitHub Actions Workflow (lean.yml)](./.github/workflows/lean.yml)
+
+> [!NOTE]
+> Every push and pull request to `main` or `master` runs `.github/workflows/lean.yml`, rejects `sorry`, `admit`, `native_decide`, and custom `axiom` declarations, builds all 20 root `.lean` modules in topological import order into `build/*.olean`, and checks `#print axioms` against `sorryAx`, `ofReduceBool`, and `trustCompiler`. Locally, compile in topological order with `LEAN_PATH=build lean -o build/Module.olean Module.lean`.
+
+> [!IMPORTANT]
+> ## Repository Info and Citation
+
+> [!TIP]
+> [Back to Top](#formal-verification-in-lean-4-compressed-cln-0-and-integral-lie-lattices) | [Verified Modules (20)](#verified-modules) | [Key Theorem Signatures](#key-theorem-signatures) | [CI Workflow (lean.yml)](./.github/workflows/lean.yml) | [License (MIT)](#license) | [Issues](./../../issues) | [Zenodo DOI 10.5281/zenodo.25372742](https://doi.org)
+
+> [!NOTE]
+> **Authors:** Alexander Kritov and Alexey Mokhov.
+> **Verification baseline:** 20 standalone Lean 4 modules (`Init` only, no Mathlib), reference commit `a452d94`.
+> **Archive:** Zenodo Version 1.1.0 (December 18, 2026), DOI `10.5281/zenodo.25372742`.
+> **License:** [MIT License](./LICENSE), Copyright (c) 2026 Alexander Kritov and Alexey Mokhov.
+
+~~~bibtex
+@misc{kritov_mokhov_cl40_lean4,
+  author       = {Kritov, Alexander and Mokhov, Alexey},
+  title        = {The Integral Lie Lattice of Compressed Clifford Multiplication in Cl(4, 0) -- A Lean 4 Formalization},
+  year         = {2026},
+  version      = {1.1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25372742},
+  url          = {https://doi.org}
+}
+~~~
+
+> [!TIP]
+> ## License
+
+> [!NOTE]
+> ```text
+> MIT License
+>
+> Copyright (c) 2026 Alexander Kritov and Alexey Mokhov
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+> ```
 
 
