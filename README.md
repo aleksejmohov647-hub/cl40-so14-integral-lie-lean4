@@ -43,3 +43,35 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > [!NOTE]
 > **Proved:** `TreeCertificate.connected` and `all_91_256_in_L5` (`256 * F u v` in `InLieSpan5` for all 91 pairs `u < v`).
 > **In progress / scope:** uses the non-sharp uniform scale `256` over `Int`; sharp thresholds (`2` vs `4`) are in `Cl40_PairedBridge.lean`, and passing to the real Lie span is outside this file.
+[`Cl40_PairedBridge.lean`](./Cl40_PairedBridge.lean)
+
+> [!NOTE]
+> **Proved:** `compressed_iff_paired` (`InLieSpan5 X` iff `InGeneratedLattice 7 X`), sharp coordinate thresholds `2` (non-complementary) and `4` (complementary) across all 91 directions (`paired_threshold_even`, `paired_threshold`, `compressed_threshold`), and common multiplier ideal `4 Z` (`common_multiplier_iff`, `all_91_four`).
+> **In progress / scope:** covers integer matrices only; the real Lie-algebra isomorphism and general Clifford dimension are outside this file.
+
+[`Cl40_08_ExactIndex.lean`](./Cl40_08_ExactIndex.lean)
+
+> [!NOTE]
+> **Proved:** reduces the 8-generator span `InLieSpan8` to `InLieSpan5` (`eight_iff_five`, `eight_iff_paired`) and constructs an explicit bijection `compressedBijection` between `CompressedQuotient` and `Fin (2 ^ 50)` (`cl40_exact_index`, `cl40_exact_index_decimal`, decimal `1125899906842624`).
+> **In progress / scope:** establishes a set-level bijection of additive cosets; the abelian group structure is analyzed in `EvenClifford_08_GroupLawAndHigher.lean` and `EvenClifford_10_GroupIso.lean`.
+
+[`Cl40_Theorem2_MinGen.lean`](./Cl40_Theorem2_MinGen.lean)
+
+> [!NOTE]
+> **Proved:** enumerates all `256` subsets of `{A0..A3, B0..B3}` (`theorem2_counts`: `65 = 3 ^ 4 - 2 ^ 4` generating subsets, minimum size `5 = 4 + 1`, `32 = 4 * 2 ^ 3` minimal generating subsets; `minimal_iff_size_five`, `no_generating_subset_le_four`, `refMask5_is_minimal_generating`), plus Lie-bracket closure of `PreservesBit` and `CommutesWith` (`isSkew_comm`, `preservesBit_comm`, `commutesWith_comm`).
+> **In progress / scope:** bracket closure is proved for arbitrary `X, Y, S : Mat14` without instantiating the concrete matrices `A_j, B_j` or `D_J T` inside this module.
+
+> [!CAUTION]
+> ### 2. General Even Dimension N = 2m (m >= 2), Sandwich Bound and Group Law
+
+[`EvenIntegralLattice.lean`](./EvenIntegralLattice.lean)
+
+> [!NOTE]
+> **Proved:** `inLieSpan_isSkew`, `elemF_comm_adj`, `inLieSpan_four_chain`, `skew_eq_sum_upperPair`, and `sandwich_four_skew` (any skew generating set `gen` producing `4 * elemF u v` for all `u.val < v.val` contains `4 * A` for every skew matrix `A`).
+> **In progress / scope:** assumes `4 * elemF u v` is already generated; constructing those elements from concrete Clifford generators is handled in separate modules.
+
+[`EvenClifford_01a_SumBase.lean`](./EvenClifford_01a_SumBase.lean)
+
+> [!NOTE]
+> **Proved:** division-free relation `2 * (Gamma_a * Gamma_b) = [Gamma_a, Gamma_b]` (`clifford_even_is_bracket`), paired rotation bracket laws (`bracket_H_path`, `four_K_from_H_brackets`), invariant `InLatticeInv`, `4 * K_x` vs `2 * K_0` bounds, 16D `Cl(4, 0)` lower bound (`cl40_lie_lattice_lower_bound`), and star equivalence `inGeneratedLattice_iff_starSpanning`.
+> **In progress / scope:** uses the base involution `comp` (`s_omega = 1`, even number of negative squares); mixed signatures with `s_omega = -1` are outside this module.
