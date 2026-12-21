@@ -515,4 +515,12 @@ theorem universalHomModel_eq_zero_iff_matrixToModel_eq_zero
       tailAntiParitySum_eq_zero_of_even m X htailEven
     refine ⟨by rw [htail0, Int.sub_zero] at hdiff0; exact hdiff0, hanti, hU, hC⟩
 
+/-- On `universalHomModel`, the unused `u = 0` slot of `z2AntiDiff` is identically `false`. -/
+theorem universalHomModel_z2AntiDiff_zero (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    (universalHomModel m hm X).z2AntiDiff ⟨0, by omega⟩ = false := by
+  dsimp only [universalHomModel]
+  have hnot : ¬ (1 ≤ (0 : Nat)) := by omega
+  exact ite_eq_right hnot
+
 end EvenClifford12Z4Bridge
+
