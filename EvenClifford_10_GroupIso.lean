@@ -446,5 +446,77 @@ theorem z4Invariant_zero (m : Nat) :
 
 end TailCarryBridge
 
-end EvenClifford10GroupIso
+/-- Explicit tail carry in `{0, 2, 4, ...}` from adding `X` and `Y` on `1 ≤ k < m`. -/
+def tailAntiCarry (m : Nat) (X Y : Mat (2 * m)) : Fin 4 :=
+  ⟨tailCarrySum (antiEntry m X) (antiEntry m Y) 1 (m - 1) % 4,
+    Nat.mod_lt _ (by omega)⟩
+
+/-- General addition law for `z4Invariant m` with no even-tail assumption. -/
+theorem z4Invariant_matAdd_general (m : Nat) (X Y : Mat (2 * m)) :
+    z4Invariant m (matAdd X Y) =
+      addFin4 (addFin4 (z4Invariant m X) (z4Invariant m Y)) (tailAntiCarry m X Y) := by
+  have hof : ∀ x y : Nat, Int.ofNat (x + y) = Int.ofNat x + Int.ofNat y := by
+    intro x y
+    exact Int.natCast_add x y
+  have hfun : antiEntry m (matAdd X Y) = fun k => antiEntry m X k + antiEntry m Y k := by
+    funext k
+    exact antiEntry_add m X Y k
+  have hlift := tailParitySum_add_lift (antiEntry m X) (antiEntry m Y) 1 (m - 1)
+  rw [← hfun] at hlift
+  let c : Nat := tailCarrySum (antiEntry m X) (antiEntry m Y) 1 (m - 1)
+  have hliftInt :
+      Int.ofNat (tailParitySum (antiEntry m X) 1 (m - 1)) +
+      Int.ofNat (tailParitySum (antiEntry m Y) 1 (m - 1)) =
+      Int.ofNat (tailParitySum (antiEntry m (matAdd X Y)) 1 (m - 1)) + (c : Int) := by
+    change Int.ofNat (tailParitySum (antiEntry m X) 1 (m - 1)) +
+      Int.ofNat (tailParitySum (antiEntry m Y) 1 (m - 1)) =
+      Int.ofNat (tailParitySum (antiEntry m (matAdd X Y)) 1 (m - 1)) +
+      Int.ofNat (tailCarrySum (antiEntry m X) (antiEntry m Y) 1 (m - 1))
+    rw [← hof, ← hof, hlift]
+  rw [← tailAntiParitySum_eq_window m X,
+      ← tailAntiParitySum_eq_window m Y,
+      ← tailAntiParitySum_eq_window m (matAdd X Y)] at hliftInt
+  have htau := tauM_add m X Y
+  let sX : Int := tauM m X - tailAntiParitySum m X
+  let sY : Int := tauM m Y - tailAntiParitySum m Y
+  let sXY : Int := tauM m (matAdd X Y) - tailAntiParitySum m (matAdd X Y)
+  have hsum : sXY = sX + sY + (c : Int) := by
+    change tauM m (matAdd X Y) - tailAntiParitySum m (matAdd X Y) =
+      (tauM m X - tailAntiParitySum m X) +
+      (tauM m Y - tailAntiParitySum m Y) + (c : Int)
+    omega
+  have hrX : ((sX % 4).toNat : Int) = sX % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
+  have hrY : ((sY % 4).toNat : Int) = sY % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
+  have hrXY : ((sXY % 4).toNat : Int) = sXY % 4 :=
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
+  have hmod : sXY % 4 = (sX % 4 + sY % 4 + (c : Int) % 4) % 4 := by
+    omega
+  apply Fin.ext
+  change (sXY % 4).toNat = (((sX % 4).toNat + (sY % 4).toNat) % 4 + c % 4) % 4
+  omega
+
+/-- Specialization recovering `z4Invariant_matAdd_of_tail_even` when `X` has even tail
+    (`_hY` is kept for signature compatibility and is not needed). -/
+theorem z4Invariant_matAdd_of_tail_even (m : Nat) (X Y : Mat (2 * m))
+    (hX : ∀ k : Nat, 1 ≤ k → k < m → X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0)
+    (_hY : ∀ k : Nat, 1 ≤ k → k < m → Y ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) :
+    z4Invariant m (matAdd X Y) = addFin4 (z4Invariant m X) (z4Invariant m Y) := by
+  rw [z4Invariant_matAdd_general m X Y]
+  have hc0 : tailCarrySum (antiEntry m X) (antiEntry m Y) 1 (m - 1) = 0 := by
+    apply tailCarrySum_eq_zero_of_even_left
+    intro k hk1 hk2
+    have hkm : k < m := by omega
+    unfold antiEntry
+    rw [dite_eq_left hkm]
+    exact hX k hk1 hkm
+  apply Fin.ext
+  have hlt : (addFin4 (z4Invariant m X) (z4Invariant m Y)).val < 4 :=
+    (addFin4 (z4Invariant m X) (z4Invariant m Y)).isLt
+  dsimp only [addFin4, tailAntiCarry] at hlt ⊢
+  rw [hc0]
+  omega
+
+end TailCarryBridge
 
