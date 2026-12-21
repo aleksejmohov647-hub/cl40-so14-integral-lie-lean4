@@ -267,5 +267,102 @@ theorem target_to_cond {s : Bool} {Z : PairK K m}
       · dsimp only [liftM]; rw [h.1 i j]; exact intCast_neg_eq _
       · dsimp only [liftM]; rw [h.2 i j]; exact intCast_neg_eq _
 
+private theorem target_zero_right {s : Bool} {U : Mat m}
+    (h : basisPair s U (fun _ _ => 0)) :
+    Target K m s (liftM K U, fun _ _ => 0) := by
+  have hz : liftM K (fun _ _ : Fin m => (0 : Int)) = fun _ _ => (0 : K) := by
+    funext r c; dsimp only [liftM]; grind
+  rw [← hz]; exact Target.base U (fun _ _ => 0) h
+
+private theorem target_zero_left {s : Bool} {V : Mat m}
+    (h : basisPair s (fun _ _ => 0) V) :
+    Target K m s (fun _ _ => 0, liftM K V) := by
+  have hz : liftM K (fun _ _ : Fin m => (0 : Int)) = fun _ _ => (0 : K) := by
+    funext r c; dsimp only [liftM]; grind
+  rw [← hz]; exact Target.base (fun _ _ => 0) V h
+
+private theorem sumFin_zero_local : ∀ k, sumFin k (fun _ => (0 : Int)) = 0
+  | 0 => rfl
+  | k + 1 => by dsimp only [sumFin]; rw [sumFin_zero_local k]; omega
+
+private theorem sumFin_eUnit_diag (a : Fin m) :
+    ∀ k, k ≤ m →
+      sumFin k (fun t => if ht : t < m then eUnit a a ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
+      if a.val < k then (1 : Int) else 0
+  | 0, _ => by dsimp only [sumFin]; rw [ite_eq_right (c := a.val < 0) (fun h => by omega)]
+  | r + 1, hk => by
+      have hr : r < m := by omega
+      rw [sumFin, sumFin_eUnit_diag a r (by omega), dite_eq_left hr, eUnit_diag_int]
+      by_cases h2 : r = a.val
+      · have heq : (⟨r, hr⟩ : Fin m) = a := Fin.ext h2
+        rw [ite_eq_right (c := a.val < r) (fun h => by omega),
+            ite_eq_left (c := a = a ∧ (⟨r, hr⟩ : Fin m) = a) ⟨rfl, heq⟩,
+            ite_eq_left (c := a.val < r + 1) (by omega)]; omega
+      · have hne : (⟨r, hr⟩ : Fin m) ≠ a := fun h => h2 (congrArg Fin.val h)
+        rw [ite_eq_right (c := a = a ∧ (⟨r, hr⟩ : Fin m) = a) (fun h => hne h.2)]
+        by_cases hlt : a.val < r
+        · rw [ite_eq_left (c := a.val < r) hlt, ite_eq_left (c := a.val < r + 1) (by omega)]; omega
+        · rw [ite_eq_right (c := a.val < r) hlt, ite_eq_right (c := a.val < r + 1) (fun h => by omega)]; omega
+
+private theorem matTrace_symUnit_of_ne {i j : Fin m} (hij : i ≠ j) :
+    matTrace (symUnit i j) = 0 := by
+  unfold matTrace
+  have hf : (fun t => if ht : t < m then symUnit i j ⟨t, ht⟩ ⟨t, ht⟩ else 0) = fun _ => 0 := by
+    funext t
+    by_cases ht : t < m
+    · rw [dite_eq_left ht]; dsimp only [symUnit]
+      rw [eUnit_diag_int, eUnit_diag_int,
+          ite_eq_right (c := i = j ∧ (⟨t, ht⟩ : Fin m) = i) (fun h => hij h.1),
+          ite_eq_right (c := j = i ∧ (⟨t, ht⟩ : Fin m) = j) (fun h => hij h.1.symm)]; omega
+    · rw [dite_eq_right ht]
+  rw [hf, sumFin_zero_local]
+
+private theorem matTrace_diagDiff (i0 i : Fin m) :
+    matTrace (diagDiff i0 i) = 0 := by
+  unfold matTrace
+  have hsub : ∀ k,
+      sumFin k (fun t => if ht : t < m then diagDiff i0 i ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
+      sumFin k (fun t => if ht : t < m then eUnit i i ⟨t, ht⟩ ⟨t, ht⟩ else 0) -
+      sumFin k (fun t => if ht : t < m then eUnit i0 i0 ⟨t, ht⟩ ⟨t, ht⟩ else 0)
+    | 0 => rfl
+    | r + 1 => by
+        rw [sumFin, sumFin, sumFin, hsub r]
+        by_cases hr : r < m
+        · rw [dite_eq_left hr, dite_eq_left hr, dite_eq_left hr]; dsimp only [diagDiff]; omega
+        · rw [dite_eq_right hr, dite_eq_right hr, dite_eq_right hr]; omega
+  have hdiag : ∀ a : Fin m,
+      sumFin m (fun t => if ht : t < m then eUnit a a ⟨t, ht⟩ ⟨t, ht⟩ else 0) = 1 := fun a => by
+    rw [sumFin_eUnit_diag a m (Nat.le_refl m), ite_eq_left (c := a.val < m) a.isLt]
+  rw [hsub m, hdiag i, hdiag i0]; omega
+
+theorem skewUnit_mem_target_left (s : Bool) (i j : Fin m) :
+    Target K m s (liftM K (skewUnit i j), fun _ _ => 0) := by
+  apply target_zero_right
+  cases s <;> simp only [basisPair, Bool.false_eq_true, ite_false, ite_true]
+  · exact ⟨⟨skewUnit_isSkew i j, fun _ _ => rfl⟩,
+      ⟨matTrace_isSkew (skewUnit_isSkew i j), matTrace_isSkew (fun _ _ => rfl)⟩⟩
+  · exact ⟨skewUnit_isSkew i j, fun _ _ => rfl⟩
+
+theorem skewUnit_mem_target_right (i j : Fin m) :
+    Target K m true (fun _ _ => 0, liftM K (skewUnit i j)) := by
+  apply target_zero_left
+  simp only [basisPair, ite_true]
+  exact ⟨fun _ _ => rfl, skewUnit_isSkew i j⟩
+
+theorem symUnit_mem_target_right {i j : Fin m} (hij : i ≠ j) :
+    Target K m false (fun _ _ => 0, liftM K (symUnit i j)) := by
+  apply target_zero_left
+  simp only [basisPair, Bool.false_eq_true, ite_false]
+  exact ⟨⟨fun _ _ => rfl, symUnit_sym i j⟩,
+    ⟨matTrace_isSkew (fun _ _ => rfl), matTrace_symUnit_of_ne hij⟩⟩
+
+theorem diagDiff_mem_target_right (i0 i : Fin m) :
+    Target K m false (fun _ _ => 0, liftM K (diagDiff i0 i)) := by
+  apply target_zero_left
+  simp only [basisPair, Bool.false_eq_true, ite_false]
+  exact ⟨⟨fun _ _ => rfl, diagDiff_sym i0 i⟩,
+    ⟨matTrace_isSkew (fun _ _ => rfl), matTrace_diagDiff i0 i⟩⟩
+
 end OddScalar
+
 
