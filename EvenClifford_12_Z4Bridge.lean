@@ -104,13 +104,15 @@ theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
         rw [dite_eq_right hnot]
       simp only [sumNat, hf0, ht0]
       omega
-    | succ s ih =>
+       | succ s ih =>
       have hsm : s + 1 < m := by omega
       have hcond : 1 ≤ s + 1 ∧ s + 1 < m := by omega
       have hsame : fFull (s + 1) = fTail (s + 1) := by
         dsimp only [fFull, fTail]
         rw [dite_eq_left hsm, dite_eq_left hcond]
-      simp only [sumNat]
+      change sumNat (s + 1) fFull + fFull (s + 1) =
+        X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 +
+          (sumNat (s + 1) fTail + fTail (s + 1))
       rw [ih (Nat.le_of_succ_le ht), hsame]
       omega
   have hm_eq : m - 1 + 1 = m := Nat.sub_add_cancel hm
@@ -119,3 +121,4 @@ theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
        congrArg (fun n => sumNat n fTail) hm_eq] at hres
 
 end EvenClifford12Z4Bridge
+ 
