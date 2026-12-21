@@ -35,10 +35,18 @@ jobs:
             exit 1
           fi
 
-          if grep -rnE "^[[:space:]]*((private|protected)[[:space:]]+)?axiom\b|.*:=\s*sorry\b|\bsorry\b|\badmit\b|\bnative_decide\b" "${ALL_FILES[@]}"; then
-            echo "Error: 'sorry', 'admit', 'native_decide' or custom 'axiom' found!"
-            exit 1
-          fi
+          python3 - "${ALL_FILES[@]}" <<'PY'
+          import re, sys
+          pat = re.compile(r"\b(axiom|sorry|admit|native_decide)\b")
+          for path in sys.argv[1:]:
+              txt = open(path, encoding="utf-8").read()
+              txt = re.sub(r"/-.*?-/", " ", txt, flags=re.S)
+              txt = re.sub(r"--[^\n]*", " ", txt)
+              m = pat.search(txt)
+              if m:
+                  print(f"Error: '{m.group(1)}' found in {path}")
+                  sys.exit(1)
+          PY
 
           mkdir -p build
           LEAN_STDLIB="$(lean --print-libdir)"
