@@ -353,6 +353,9 @@ open EvenClifford11a.EvenClifford11c
     proved by a single induction using `tailParitySum_append` from `EvenClifford11c`. -/
 theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
     tailAntiParitySum m X = Int.ofNat (tailParitySum (antiEntry m X) 1 (m - 1)) := by
+  have hof : ∀ x y : Nat, Int.ofNat (x + y) = Int.ofNat x + Int.ofNat y := by
+    intro x y
+    exact Int.natCast_add x y
   cases m with
   | zero => rfl
   | succ k =>
@@ -382,8 +385,8 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
             Int.ofNat (tailParitySum (antiEntry (k + 1) X) (1 + n) 1) =
               antiEntry (k + 1) X (n + 1) % 2 := by
           rw [hidx]
-          simp [tailParitySum, parityNat, isOddInt]
-          try (split <;> omega)
+          simp [tailParitySum, parityNat]
+          exact Int.natAbs_of_nonneg (Int.emod_nonneg _ (by omega))
         change sumNat (n + 1) (fun i =>
             if _hi : 1 ≤ i ∧ i < k + 1 then
               antiEntry (k + 1) X i % 2
@@ -392,8 +395,7 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
             antiEntry (k + 1) X (n + 1) % 2
           else 0) =
           Int.ofNat (tailParitySum (antiEntry (k + 1) X) 1 (n + 1))
-        rw [hprev, dite_eq_left hcond, happ]
-        omega
+        rw [hprev, dite_eq_left hcond, happ, hof, hunit]
     have hfull := hstep k (Nat.le_refl k)
     rw [Nat.add_sub_cancel, ← hfull]
     unfold tailAntiParitySum
@@ -408,26 +410,26 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
 def z4Invariant (m : Nat) (X : Mat (2 * m)) : Fin 4 :=
   ⟨((tauM m X - tailAntiParitySum m X) % 4).toNat, by
     have hge : 0 ≤ (tauM m X - tailAntiParitySum m X) % 4 :=
-      Int.emod_nonneg _ (by decide)
+      Int.emod_nonneg _ (by omega)
     have hlt : (tauM m X - tailAntiParitySum m X) % 4 < 4 :=
-      Int.emod_lt_of_pos _ (by decide)
+      Int.emod_lt_of_pos _ (by omega)
     omega⟩
 
 theorem z4Invariant_zero (m : Nat) :
     z4Invariant m (fun _ _ => 0) = ⟨0, by decide⟩ := by
+  have hsum_zero : ∀ (f : Nat → Int), (∀ u, f u = 0) → ∀ r : Nat, sumNat r f = 0 := by
+    intro f hf r
+    induction r with
+    | zero => rfl
+    | succ n ih =>
+      change sumNat n f + f n = 0
+      rw [ih, hf n]
+      omega
   have htau : tauM m (fun _ _ => 0) = 0 := by
     unfold tauM
-    have hz : ∀ r : Nat,
-        sumNat r (fun u => if _ : u < 2 * m then (0 : Int) else 0) = 0 := by
-      intro r
-      induction r with
-      | zero => rfl
-      | succ n ih =>
-        change sumNat n (fun u => if _ : u < 2 * m then (0 : Int) else 0) +
-          (if _ : n < 2 * m then (0 : Int) else 0) = 0
-        rw [ih]
-        split <;> omega
-    exact hz m
+    apply hsum_zero
+    intro u
+    try split <;> omega
   have htail : tailAntiParitySum m (fun _ _ => 0) = 0 := by
     rw [tailAntiParitySum_eq_window]
     have hfun : antiEntry m (fun _ _ => 0) = fun _ => 0 := by
@@ -435,12 +437,13 @@ theorem z4Invariant_zero (m : Nat) :
       unfold antiEntry
       split <;> rfl
     rw [hfun, tailParitySum_zero]
-    rfl
+    simp
   apply Fin.ext
   dsimp only [z4Invariant]
   rw [htau, htail]
-  rfl
+  simp
 
 end TailCarryBridge
 
 end EvenClifford10GroupIso
+
