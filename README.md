@@ -163,7 +163,6 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > [!TIP]
 > [Back to Top](#formal-verification-in-lean-4-compressed-cln-0-and-integral-lie-lattices) | [Verified Modules (19)](#verified-modules) | [Key Theorem Signatures](#key-theorem-signatures) | [CI Workflow (lean.yml)](./.github/workflows/lean.yml) | [Issues](https://github.com) | [Zenodo DOI 10.5281/zenodo.25372742](https://doi.org)
 
-
 > [!NOTE]
 > **Authors:** Alexander Kritov and Alexey Mokhov.
 > **Verification baseline:** 19 standalone Lean 4 modules (`Init` only, no Mathlib), reference commit `a452d94`.
