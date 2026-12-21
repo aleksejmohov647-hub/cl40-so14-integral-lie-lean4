@@ -52,52 +52,71 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
 /-- Left inverse of `packZ4_unpack`: every `x : Fin 4` is recovered from its two bits. -/
 theorem packZ4_of_bits (x : Fin 4) :
     packZ4 (decide (x.val % 2 = 1)) (decide (2 ≤ x.val)) = x := by
-  cases x with
-  | mk v hv =>
-    apply Fin.ext
-    rw [packZ4_val]
-    dsimp only
-    match v, hv with
-    | 0, _ => rfl
-    | 1, _ => rfl
-    | 2, _ => rfl
-    | 3, _ => rfl
-    | _ + 4, _ => omega
+  have hbits :
+      b2n (decide (0 % 2 = 1)) + 2 * b2n (decide (2 ≤ 0)) = 0 ∧
+      b2n (decide (1 % 2 = 1)) + 2 * b2n (decide (2 ≤ 1)) = 1 ∧
+      b2n (decide (2 % 2 = 1)) + 2 * b2n (decide (2 ≤ 2)) = 2 ∧
+      b2n (decide (3 % 2 = 1)) + 2 * b2n (decide (2 ≤ 3)) = 3 := by
+    decide
+  rcases x with ⟨v, hv⟩
+  apply Fin.ext
+  rw [packZ4_val]
+  dsimp only
+  match v, hv with
+  | 0, _ => exact hbits.1
+  | 1, _ => exact hbits.2.1
+  | 2, _ => exact hbits.2.2.1
+  | 3, _ => exact hbits.2.2.2
+  | v + 4, hv => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 4 v) hv)
 
 /-- Splitting `antiParitySum m X` into the `k = 0` term and `tailAntiParitySum m X`. -/
 theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
     antiParitySum m X =
       X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 + tailAntiParitySum m X := by
   unfold antiParitySum tailAntiParitySum
-  have hstep : ∀ r : Nat, 1 ≤ r → r ≤ m →
-      sumNat r (fun k =>
-        if _hk : k < m then
-          X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
-        else 0) =
-      X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 +
-      sumNat r (fun k =>
-        if _hk : 1 ≤ k ∧ k < m then
-          X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
-        else 0) := by
-    intro r hr1 hrm
-    induction r with
-    | zero => omega
-    | succ n ih =>
-      simp only [sumNat]
-      if hn0 : n = 0 then
-        subst hn0
-        have h0m : 0 < m := by omega
-        have hnot : ¬ (1 ≤ 0 ∧ 0 < m) := by omega
-        have hidx :
+  let fFull : Nat → Int := fun k =>
+    if _hk : k < m then
+      X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+    else 0
+  let fTail : Nat → Int := fun k =>
+    if _hk : 1 ≤ k ∧ k < m then
+      X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+    else 0
+  change sumNat m fFull =
+    X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 + sumNat m fTail
+  have hstep : ∀ t : Nat, t + 1 ≤ m →
+      sumNat (t + 1) fFull =
+        X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 + sumNat (t + 1) fTail := by
+    intro t ht
+    induction t with
+    | zero =>
+      have h0m : 0 < m := by omega
+      have hnot : ¬ (1 ≤ 0 ∧ 0 < m) := by omega
+      have hf0 : fFull 0 = X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 := by
+        dsimp only [fFull]
+        rw [dite_eq_left h0m]
+        have hj :
             (⟨2 * m - 1 - 0, by omega⟩ : Fin (2 * m)) = ⟨2 * m - 1, by omega⟩ :=
-          Fin.ext (by omega)
-        rw [dite_eq_left h0m, dite_eq_right hnot, hidx]
-        omega
-      else
-        have hnm : n < m := by omega
-        have hcond : 1 ≤ n ∧ n < m := by omega
-        rw [ih (by omega) (by omega), dite_eq_left hnm, dite_eq_left hcond]
-        omega
-  exact hstep m hm (Nat.le_refl m)
+          Fin.ext (Nat.sub_zero (2 * m - 1))
+        rw [hj]
+      have ht0 : fTail 0 = 0 := by
+        dsimp only [fTail]
+        rw [dite_eq_right hnot]
+      have hzFull : sumNat 0 fFull = 0 := rfl
+      have hzTail : sumNat 0 fTail = 0 := rfl
+      simp only [sumNat, hzFull, hzTail, hf0, ht0]
+      omega
+    | succ s ih =>
+      have hsm : s + 1 < m := by omega
+      have hcond : 1 ≤ s + 1 ∧ s + 1 < m := by omega
+      have hsame : fFull (s + 1) = fTail (s + 1) := by
+        dsimp only [fFull, fTail]
+        rw [dite_eq_left hsm, dite_eq_left hcond]
+      simp only [sumNat]
+      rw [ih (Nat.le_of_succ_le ht), hsame]
+      omega
+  have hm_eq : m - 1 + 1 = m := Nat.sub_add_cancel hm
+  rw [← hm_eq]
+  exact hstep (m - 1) (by omega)
 
 end EvenClifford12Z4Bridge
