@@ -323,13 +323,15 @@ private theorem matTrace_diagDiff (i0 i : Fin m) :
   have hsub : ∀ k,
       sumFin k (fun t => if ht : t < m then diagDiff i0 i ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
       sumFin k (fun t => if ht : t < m then eUnit i i ⟨t, ht⟩ ⟨t, ht⟩ else 0) -
-      sumFin k (fun t => if ht : t < m then eUnit i0 i0 ⟨t, ht⟩ ⟨t, ht⟩ else 0)
-    | 0 => rfl
-    | r + 1 => by
-        rw [sumFin, sumFin, sumFin, hsub r]
-        by_cases hr : r < m
-        · rw [dite_eq_left hr, dite_eq_left hr, dite_eq_left hr]; dsimp only [diagDiff]; omega
-        · rw [dite_eq_right hr, dite_eq_right hr, dite_eq_right hr]; omega
+      sumFin k (fun t => if ht : t < m then eUnit i0 i0 ⟨t, ht⟩ ⟨t, ht⟩ else 0) := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ r ih =>
+      rw [sumFin, sumFin, sumFin, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr, dite_eq_left hr, dite_eq_left hr]; dsimp only [diagDiff]; omega
+      · rw [dite_eq_right hr, dite_eq_right hr, dite_eq_right hr]; omega
   have hdiag : ∀ a : Fin m,
       sumFin m (fun t => if ht : t < m then eUnit a a ⟨t, ht⟩ ⟨t, ht⟩ else 0) = 1 := fun a => by
     rw [sumFin_eUnit_diag a m (Nat.le_refl m), ite_eq_left (c := a.val < m) a.isLt]
