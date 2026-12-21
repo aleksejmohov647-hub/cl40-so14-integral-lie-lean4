@@ -413,7 +413,108 @@ theorem universalHomModel_eq_zero_iff_syndrome (m : Nat) (hm : 1 ≤ m) (X : Mat
         rw [hZ] at hz4 hU' hC' hA'
         subst hz4; subst hU'; subst hC'; subst hA'; rfl
 
+/-- For every `m ≥ 1` (both even and odd), `universalHomModel` vanishes on `X`
+    if and only if `matrixToModel` vanishes on `X`. -/
+theorem universalHomModel_eq_zero_iff_matrixToModel_eq_zero
+    (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
+    universalHomModel m hm X = AbelianModel.zero m ↔
+      matrixToModel m hm X = AbelianModel.zero m := by
+  have hm0 : 0 < m := by omega
+  rw [universalHomModel_eq_zero_iff_syndrome m hm X]
+  constructor
+  · rintro ⟨htau4, hanti, hU, hC⟩
+    have hheadEven : X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 = 0 := by
+      have hb := congrArg boolToInt (hanti ⟨0, hm0⟩)
+      dsimp only [decodeBitSyndrome] at hb
+      rw [boolToInt_isOddInt] at hb
+      exact (congrArg (fun j : Fin (2 * m) => X ⟨0, by omega⟩ j % 2)
+        (Fin.ext (Nat.sub_zero (2 * m - 1)))).symm.trans hb
+    have htailEven : ∀ (k : Nat) (_hk1 : 1 ≤ k) (_hkm : k < m),
+        X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0 := by
+      intro k hk1 hkm
+      have hb := congrArg boolToInt (hanti ⟨k, hkm⟩)
+      dsimp only [decodeBitSyndrome] at hb
+      rwa [boolToInt_isOddInt] at hb
+    have htail0 : tailAntiParitySum m X = 0 :=
+      tailAntiParitySum_eq_zero_of_even m X htailEven
+    cases hM : matrixToModel m hm X with
+    | mk mz4 mU mC mA =>
+      have hz4 : mz4 = (AbelianModel.zero m).z4 := by
+        have h1 : mz4 = (matrixToModel m hm X).z4 :=
+          congrArg AbelianModel.z4 hM.symm
+        rw [h1, matrixToModel_z4_eq_z4Invariant m hm X]
+        apply Fin.ext
+        dsimp only [z4Invariant, AbelianModel.zero]
+        rw [htail0, Int.sub_zero, htau4]; rfl
+      have hU' : mU = (AbelianModel.zero m).z2PairUpper := by
+        have h1 : mU = (matrixToModel m hm X).z2PairUpper :=
+          congrArg AbelianModel.z2PairUpper hM.symm
+        exact h1.trans hU
+      have hC' : mC = (AbelianModel.zero m).z2PairCross := by
+        have h1 : mC = (matrixToModel m hm X).z2PairCross :=
+          congrArg AbelianModel.z2PairCross hM.symm
+        exact h1.trans hC
+      have hA' : mA = (AbelianModel.zero m).z2AntiDiff := by
+        funext u
+        have h1 : mA u = (matrixToModel m hm X).z2AntiDiff u :=
+          congrFun (congrArg AbelianModel.z2AntiDiff hM.symm) u
+        rw [h1]
+        dsimp only [matrixToModel, syndromeToModel, AbelianModel.zero]
+        by_cases hu : 1 ≤ u.val
+        · rw [ite_eq_left hu, hanti u, hanti ⟨0, hm0⟩]; rfl
+        · rw [ite_eq_right hu]
+      cases hZ : AbelianModel.zero m with
+      | mk zz4 zU zC zA =>
+        rw [hZ] at hz4 hU' hC' hA'
+        subst hz4; subst hU'; subst hC'; subst hA'; rfl
+  · intro hM
+    have hU : (universalHomModel m hm X).z2PairUpper = (AbelianModel.zero m).z2PairUpper :=
+      congrArg AbelianModel.z2PairUpper hM
+    have hC : (universalHomModel m hm X).z2PairCross = (AbelianModel.zero m).z2PairCross :=
+      congrArg AbelianModel.z2PairCross hM
+    have hz4M : z4Invariant m X = (AbelianModel.zero m).z4 := by
+      rw [← matrixToModel_z4_eq_z4Invariant m hm X, hM]
+    have hdiff0 : (tauM m X - tailAntiParitySum m X) % 4 = 0 := by
+      have hval := congrArg Fin.val hz4M
+      dsimp only [z4Invariant, AbelianModel.zero] at hval
+      have hge := Int.emod_nonneg (tauM m X - tailAntiParitySum m X) (by omega : (4 : Int) ≠ 0)
+      omega
+    have hheadEven : X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 = 0 := by
+      have hsplit := antiParitySum_eq_head_add_tail m hm X
+      have hmod2 := antiParitySum_mod2_eq_tauM_mod2 m X
+      omega
+    have h0 : (decodeBitSyndrome m X).antiBit ⟨0, hm0⟩ = false := by
+      dsimp only [decodeBitSyndrome]
+      have hb : boolToInt (isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1 - 0, by omega⟩)) = 0 := by
+        rw [boolToInt_isOddInt]
+        exact (congrArg (fun j : Fin (2 * m) => X ⟨0, by omega⟩ j % 2)
+          (Fin.ext (Nat.sub_zero (2 * m - 1)))).trans hheadEven
+      cases hc : isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1 - 0, by omega⟩) with
+      | false => rfl
+      | true => rw [hc] at hb; cases hb
+    have hanti : ∀ u : Fin m, (decodeBitSyndrome m X).antiBit u = false := by
+      intro u
+      by_cases hu : 1 ≤ u.val
+      · have hdiffBit := congrFun (congrArg AbelianModel.z2AntiDiff hM) u
+        dsimp only [matrixToModel, syndromeToModel, AbelianModel.zero] at hdiffBit
+        rw [ite_eq_left hu, h0] at hdiffBit
+        cases hbit : (decodeBitSyndrome m X).antiBit u with
+        | false => rfl
+        | true => rw [hbit] at hdiffBit; cases hdiffBit
+      · have hu0 : u = ⟨0, hm0⟩ := Fin.ext (Nat.lt_one_iff.mp (Nat.lt_of_not_le hu))
+        rwa [hu0]
+    have htailEven : ∀ (k : Nat) (_hk1 : 1 ≤ k) (_hkm : k < m),
+        X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0 := by
+      intro k hk1 hkm
+      have hb := congrArg boolToInt (hanti ⟨k, hkm⟩)
+      dsimp only [decodeBitSyndrome] at hb
+      rwa [boolToInt_isOddInt] at hb
+    have htail0 : tailAntiParitySum m X = 0 :=
+      tailAntiParitySum_eq_zero_of_even m X htailEven
+    refine ⟨by rw [htail0, Int.sub_zero] at hdiff0; exact hdiff0, hanti, hU, hC⟩
+
 end EvenClifford12Z4Bridge
+
 
 
 
