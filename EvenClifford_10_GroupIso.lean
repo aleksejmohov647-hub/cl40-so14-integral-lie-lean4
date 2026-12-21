@@ -365,9 +365,10 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
       intro r hr
       induction r with
       | zero =>
-        simp only [sumNat, tailParitySum]
+        change (0 + if _hi : 1 ≤ 0 ∧ 0 < k + 1 then antiEntry (k + 1) X 0 % 2 else 0) =
+          Int.ofNat (tailParitySum (antiEntry (k + 1) X) 1 0)
         rw [dite_eq_right (by omega)]
-        omega
+        simp [tailParitySum]
       | succ n ih =>
         have hprev := ih (by omega)
         have hcond : 1 ≤ n + 1 ∧ n + 1 < k + 1 := by omega
@@ -381,9 +382,16 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
             Int.ofNat (tailParitySum (antiEntry (k + 1) X) (1 + n) 1) =
               antiEntry (k + 1) X (n + 1) % 2 := by
           rw [hidx]
-          simp only [tailParitySum, Nat.add_zero]
-          exact parityNat_eq_emod2 (antiEntry (k + 1) X (n + 1))
-        simp only [sumNat]
+          simp [tailParitySum]
+          try (split <;> omega)
+        change sumNat (n + 1) (fun i =>
+            if _hi : 1 ≤ i ∧ i < k + 1 then
+              antiEntry (k + 1) X i % 2
+            else 0) +
+          (if _hi : 1 ≤ n + 1 ∧ n + 1 < k + 1 then
+            antiEntry (k + 1) X (n + 1) % 2
+          else 0) =
+          Int.ofNat (tailParitySum (antiEntry (k + 1) X) 1 (n + 1))
         rw [hprev, dite_eq_left hcond, happ, Int.ofNat_add, hunit]
     have hfull := hstep k (Nat.le_refl k)
     rw [Nat.add_sub_cancel, ← hfull]
@@ -414,7 +422,8 @@ theorem z4Invariant_zero (m : Nat) :
       induction r with
       | zero => rfl
       | succ n ih =>
-        simp only [sumNat]
+        change sumNat n (fun u => if _ : u < 2 * m then (0 : Int) else 0) +
+          (if _ : n < 2 * m then (0 : Int) else 0) = 0
         rw [ih]
         split <;> omega
     exact hz m
@@ -434,4 +443,3 @@ theorem z4Invariant_zero (m : Nat) :
 end TailCarryBridge
 
 end EvenClifford10GroupIso
-
