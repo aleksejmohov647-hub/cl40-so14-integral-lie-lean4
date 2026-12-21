@@ -510,7 +510,8 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
                 · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp]
                 · have h2 : ¬ (a = c.val ∧ b = r.val) := fun h => by omega
                   rw [ite_eq_right (c := a = r.val ∧ b = c.val) hp,
-                      ite_eq_right (c := a = c.val ∧ b = r.val) h2]
+                      ite_eq_right (c := a = c.val ∧ b = r.val) h2,
+                      ite_eq_right (c := a = r.val ∧ b = c.val) hp]
               · rw [ite_eq_right hab,
                     ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => hab (by omega))]
             · rw [dite_eq_right hb,
@@ -546,7 +547,11 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
               total_double_single c.val r.val c.isLt r.isLt (-A c r)]
           exact (hA c r).symm
         · have heq : r = c := Fin.ext (by omega); subst heq
-          have hd : A r r = 0 := by have := hA r r; grind
+          have hd : A r r = 0 := by
+            have h1 := hA r r
+            dsimp only [isSkewK] at hA
+            have h2 := hA r r
+            grind
           have hz : ∀ a b, (g a b).1 r r = 0 := by
             intro a b; dsimp only [g]
             by_cases ha : a < m
@@ -556,6 +561,7 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
                 by_cases hab : a < b
                 · have hnot : ¬ (a = r.val ∧ b = r.val) := fun h => by omega
                   rw [ite_eq_left hab, skew_term_entry A ha hb hab,
+                      ite_eq_right (c := a = r.val ∧ b = r.val) hnot,
                       ite_eq_right (c := a = r.val ∧ b = r.val) hnot]
                 · rw [ite_eq_right hab]
               · rw [dite_eq_right hb]
@@ -585,4 +591,3 @@ private theorem target_flip_true {Z : PairK K m}
   | base U V h => exact Target.base V U ⟨h.2, h.1⟩
 
 end OddScalar
-
