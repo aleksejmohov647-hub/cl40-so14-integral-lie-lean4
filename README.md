@@ -104,4 +104,57 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > [!NOTE]
 > **Proved:** coordinate model `AbelianModel m` with `z2SlotCount m = m * m - 1` boolean slots (`48` slots and `4 * 2 ^ 48 = 2 ^ 50` at `m = 7`), mutual inverses `modelToSyndrome_syndromeToModel` and `syndromeToModel_modelToSyndrome`, `matrixToModel_eq_iff_coset`, `matrixToModel_z2_add`, and mod-4 addition laws for `z4Invariant` with defect `tailAntiCarry` (`z4Invariant_zero`, `z4Invariant_matAdd_general`, `z4Invariant_matAdd_of_tail_even`, `group_model_certificate`, `cl40_elementary_divisors_summary`).
 > **In progress / scope:** unconditional additivity on `matrixToModel` holds on the `Z / 2Z` slots, while the `Z / 4Z` law with defect `tailAntiCarry` is formulated on the separate invariant `z4Invariant`.
+[`EvenClifford_11a_TailCarry.lean`](./EvenClifford_11a_TailCarry.lean)
+
+> [!NOTE]
+> **Proved:** multiplication-free parity and carry helpers (`parityNat`, `parityBool`, `bitCarryMod4`, `parityFin4`), lift identity `parityNat_add_lift`, 2-cocycle associativity mod 4 (`bitCarryMod4_cocycle_mod4`), negation identity `bitCarryMod4_neg_self`, and window sums `tailParitySum` / `tailCarrySum` (`EvenClifford11b`, `EvenClifford11c`).
+> **In progress / scope:** provides standalone arithmetic cocycle lemmas on `Nat -> Int`; matrix-level coupling is performed in `EvenClifford_10_GroupIso.lean`.
+
+> [!CAUTION]
+> ### 3. Odd-n Block Centralizer Classification (n >= 3)
+
+[`CliffordOdd_Blocks-v7.lean`](./CliffordOdd_Blocks-v7.lean)
+
+> [!NOTE]
+> **Proved:** sign classification `volumeEps n = 1` (`n = 3 mod 4`) and `volumeEps n = -1` (`n = 1 mod 4`), dimension benchmarks `oddLieDimChecked` (`n = 3 -> 6`, `n = 5 -> 224`, `n = 7 -> 3906`), dyadic closure equivalence `CliffordOddStep20b2.inDyadicLie_iff_isAdmissibleBlock`, and explicit basis indexing `CliffordOddStep23d.listingEpsNegOne`.
+> **In progress / scope:** assumes generator admissibility, upper skew rotations, and one off-diagonal seed as hypotheses, and allows exact halving (`InDyadicLie.half`).
+
+[`OddBlockGeneration.lean`](./OddBlockGeneration.lean)
+
+> [!NOTE]
+> **Proved:** discharges all three hypotheses of `CliffordOddStep20b2.inDyadicLie_iff_isAdmissibleBlock` for odd `n >= 3` (`d = n - 1` even) from the `2n` generators (`OddConcrete.hgen`, `OddBoundary.singleton_mem`, `OddTree.hskew_of_cube`, `OddUpper.all_skew`, `OddConcrete.hskew`, `OddSeed.seed_of_isolated`, `OddConcrete.hseed`), proving `OddConcrete.odd_closure`.
+> **In progress / scope:** closure is proved in the dyadic model `InDyadicLie` (with `InDyadicLie.half`), not in the pure integer span without halving.
+
+[`OddWordBridge.lean`](./OddWordBridge.lean)
+
+> [!NOTE]
+> **Proved:** entrywise identification on the punctured `(d + 1)`-cube (excluding masks `0` and `2 ^ (d + 1) - 1`) after diagonal phase conjugation by `i` and signed pairing (`OddMasks.word_range`, `OddMasks.word_injective`, `OddMasks.flip_low`, `OddMasks.flip_top`, `OddTransfer.paired_eq` with zero imaginary parts, `OddTransfer.odd_word_closure`, `OddTransfer.split_image`, `OddTransfer.unitary_image`).
+> **In progress / scope:** uses `InDyadicLie` with exact halving, requires a factor of `2` for arbitrary integer targets `(U, V)` in `split_image` (`n = 3 mod 4`), and does not construct a real `LieEquiv`.
+
+> [!CAUTION]
+> ## Key Theorem Signatures
+
+> [!NOTE]
+> - `Cl40ExactIndex.cl40_exact_index : HasSize CompressedQuotient (2 ^ 50)`
+> - `Bridge14.compressed_threshold (x y : Fin 14) (hxy : x ≠ y) (d : Int) : InLieSpan5 (IntegralLatticeCl40.matSmul d (IntegralLatticeCl40.F x y)) ↔ (if x.val + y.val = 13 then (4 : Int) else 2) ∣ d`
+> - `Cl40Theorem2.theorem2_counts : count256 isGeneratingMask = 65 ∧ count256 (fun m => isGeneratingMask m && (maskCard m == 5)) = 32 ∧ 3 ^ 4 - 2 ^ 4 = 65 ∧ 4 * 2 ^ (4 - 1) = 32`
+> - `EvenIntegralLattice.sandwich_four_skew` — skew generating set containing `matScale 4 (elemF u v)` (`u.val < v.val`) contains `matScale 4 A` for every skew matrix `A`.
+> - `EvenClifford10GroupIso.group_model_certificate (m : Nat) (hm : 2 ≤ m)` — packages `z2SlotCount m = m * m - 1`, mutual inverses, coset equivalence, `Z / 2Z` additivity, and `z4Invariant` laws with defect `tailAntiCarry`.
+> - `EvenClifford11a.parityNat_add_lift (x y : Int) : parityNat x + parityNat y = parityNat (x + y) + bitCarryMod4 x y`
+> - `OddTransfer.odd_word_closure {n : Nat} (hn : 3 ≤ n) (ho : n%2 = 1) (X : BlockHD (pairCount n)) : CliffordOddStep02.CliffordOddStep03.InDyadicLie (volumeEps n) (fromWords n) X ↔ IsAdmissibleBlock (volumeEps n) X`
+
+> [!CAUTION]
+> ## Mathematical Scope
+
+> [!NOTE]
+> Even dimensions (`n >= 4`, `N = 2m`) are proved over `Int` without halving for the base involution `comp` (`s_omega = 1`); concrete compressed generation is bridged at `m = 7` (`Cl(4, 0)` in `so(14)`), while higher even `n >= 6` remain open for concrete generators `compGenA` / `compGenB`. Odd dimensions (`n >= 3`) are proved in the dyadic closure model `InDyadicLie` with exact halving and without constructing a real `LieEquiv`.
+
+> [!CAUTION]
+> ## Local Build and CI
+
+> [!TIP]
+> [Open GitHub Actions Workflow (lean.yml)](./.github/workflows/lean.yml)
+
+> [!NOTE]
+> Every push and pull request to `main` or `master` runs `.github/workflows/lean.yml`, rejects `sorry`, `admit`, `native_decide`, and custom `axiom` declarations, builds all 19 root `.lean` modules in topological import order into `build/*.olean`, and checks `#print axioms` on `EvenClifford_11a_TailCarry` against `sorryAx`, `ofReduceBool`, and `trustCompiler`. Locally, compile in topological order with `LEAN_PATH=build lean -o build/Module.olean Module.lean`.
 
