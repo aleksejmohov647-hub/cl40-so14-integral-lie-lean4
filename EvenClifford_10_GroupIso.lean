@@ -382,7 +382,7 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
             Int.ofNat (tailParitySum (antiEntry (k + 1) X) (1 + n) 1) =
               antiEntry (k + 1) X (n + 1) % 2 := by
           rw [hidx]
-          simp [tailParitySum]
+          simp [tailParitySum, parityNat]
           try (split <;> omega)
         change sumNat (n + 1) (fun i =>
             if _hi : 1 ≤ i ∧ i < k + 1 then
@@ -392,7 +392,7 @@ theorem tailAntiParitySum_eq_window (m : Nat) (X : Mat (2 * m)) :
             antiEntry (k + 1) X (n + 1) % 2
           else 0) =
           Int.ofNat (tailParitySum (antiEntry (k + 1) X) 1 (n + 1))
-        rw [hprev, dite_eq_left hcond, happ, Int.ofNat_add, hunit]
+        rw [hprev, dite_eq_left hcond, happ, Int.natCast_add, hunit]
     have hfull := hstep k (Nat.le_refl k)
     rw [Nat.add_sub_cancel, ← hfull]
     unfold tailAntiParitySum
