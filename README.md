@@ -105,4 +105,32 @@ Authors: Alexander Kritov and Alexey Mokhov.
 > **Proved:** explicit two-sided inverses (`rank`, `unrank`, `rank_eq_iff`, `pairedBitsBijection`, `pairedBijection`, `paired_exact_index`) between the additive quotient `PairedQuotient m hm` of `2m x 2m` skew integer matrices modulo `InGeneratedLattice m` and `Fin (2 ^ (m * m + 1))` for `m >= 2`.
 >
 > **In progress / scope:** constructs set-level bijections of cosets; no bitwise group operation is asserted in this module.
+> [!TIP]
+> **[`EvenClifford_08_GroupLawAndHigher.lean`](./EvenClifford_08_GroupLawAndHigher.lean)**
+>
+> **Proved:** carry-coupled addition `syndromeAdd` (`decodeBitSyndrome_matAdd`), element of order 4 (`unitAnti0_order_four`), abstract paired thresholds `higher_even_four_skew` and `higher_even_pair_threshold` at `m = halfDimEven n = 2 ^ (n - 1) - 1` (`n >= 4`), and additive projection `phiZ4` (`phiZ4_add_of_tail_even`).
+>
+> **In progress / scope:** concrete matrices `compGenA` and `compGenB` are defined, but proving they generate `InGeneratedLattice (halfDimEven n)` for even `n >= 6` remains open.
+
+> [!NOTE]
+> **[`EvenClifford_10_GroupIso.lean`](./EvenClifford_10_GroupIso.lean)**
+>
+> **Proved:** coordinate model `AbelianModel m` with `z2SlotCount m = m * m - 1` boolean slots (`48` slots and `4 * 2 ^ 48 = 2 ^ 50` at `m = 7`), mutual inverses `modelToSyndrome_syndromeToModel` and `syndromeToModel_modelToSyndrome`, `matrixToModel_eq_iff_coset`, `matrixToModel_z2_add`, and mod-4 addition laws for `z4Invariant` with defect `tailAntiCarry` (`z4Invariant_zero`, `z4Invariant_matAdd_general`, `z4Invariant_matAdd_of_tail_even`, `group_model_certificate`, `cl40_elementary_divisors_summary`).
+>
+> **In progress / scope:** unconditional additivity on `matrixToModel` holds on the `Z / 2Z` slots, while the `Z / 4Z` law with defect `tailAntiCarry` is formulated on `z4Invariant`; the bridge to `matrixToModel.z4` and the defect-free linear projection `tauMod4Hom` are proved in `EvenClifford_12_Z4Bridge.lean`.
+
+> [!TIP]
+> **[`EvenClifford_11a_TailCarry.lean`](./EvenClifford_11a_TailCarry.lean)**
+>
+> **Proved:** multiplication-free parity and carry helpers (`parityNat`, `parityBool`, `bitCarryMod4`, `parityFin4`), lift identity `parityNat_add_lift`, 2-cocycle associativity mod 4 (`bitCarryMod4_cocycle_mod4`), negation identity `bitCarryMod4_neg_self`, and window sums `tailParitySum` / `tailCarrySum` (`EvenClifford11b`, `EvenClifford11c`).
+>
+> **In progress / scope:** provides standalone arithmetic cocycle lemmas on `Nat -> Int`; matrix-level coupling is performed in `EvenClifford_10_GroupIso.lean`.
+
+> [!NOTE]
+> **[`EvenClifford_12_Z4Bridge.lean`](./EvenClifford_12_Z4Bridge.lean)**
+>
+> **Proved:** head/tail split `antiParitySum_eq_head_add_tail`, exact identification `(matrixToModel m hm X).z4 = z4Invariant m X` for all `1 <= m` (`matrixToModel_z4_eq_z4Invariant`), unconditionally additive mod-4 map `tauMod4Hom` (`tauMod4Hom_matAdd`) and `groupHomModel` (`groupHomModel_matAdd`), universal defect-free map `universalHomModel` storing direct tail bits `antiBit u` (`1 <= u < m`) for both even and odd `m >= 1` (`universalHomModel_matAdd`, `head_even_of_tau_and_tail_even`), syndrome kernel characterization (`universalHomModel_eq_zero_iff_syndrome`), kernel equivalence with `matrixToModel` (`universalHomModel_eq_zero_iff_matrixToModel_eq_zero`), and `universalHomModel_z2AntiDiff_zero`.
+>
+> **In progress / scope:** explicit surjectivity onto the image subspace (`z2AntiDiff 0 = false`, cardinality `2 ^ (m * m + 1)`) and a standalone coset-difference restatement via `InGeneratedLattice m (matSub X Y)` are not yet stated as separate theorems in this module.
+
 
