@@ -182,32 +182,43 @@ theorem syndromeToModel_modelToSyndrome (m : Nat) (hm : 1 ≤ m)
         · cases z4 with
           | mk v hv =>
             apply Fin.ext; dsimp only
-            match v, hv with
-            | 0, _ => rfl
-            | 1, _ => rfl
-            | 2, _ => rfl
-            | 3, _ => rfl
-            | n + 4, hv => omega
+            have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
+            cases hcases with
+            | inl h0 => subst h0; rfl
+            | inr h123 =>
+              cases h123 with
+              | inl h1 => subst h1; rfl
+              | inr h23 =>
+                cases h23 with
+                | inl h2 => subst h2; rfl
+                | inr h3 => subst h3; rfl
         · funext u v
           by_cases huv : u.val < v.val
-          · rw [ite_eq_left huv, ite_eq_left huv]
-          · rw [ite_eq_right huv, hup u v huv]
+          · simp only [huv, ite_true]
+          · simp only [huv, ite_false, hup u v huv]
         · funext u v
           by_cases huv : u.val < v.val
-          · rw [ite_eq_left huv, ite_eq_left huv]
-          · rw [ite_eq_right huv, hcr u v huv]
+          · simp only [huv, ite_true]
+          · simp only [huv, ite_false, hcr u v huv]
         · funext u
           by_cases hu0 : u.val = 0
-          · rw [ite_eq_left hu0, had u hu0]
-          · rw [ite_eq_right hu0, ite_eq_right hu0]
+          · simp only [hu0, ite_true, had u hu0]
+          · simp only [hu0, ite_false]
+            dsimp only
+            rw [ite_eq_left (rfl : (0 : Nat) = 0)]
             cases z4 with
             | mk v hv =>
-              match v, hv with
-              | 0, _ => cases ad u <;> rfl
-              | 1, _ => cases ad u <;> rfl
-              | 2, _ => cases ad u <;> rfl
-              | 3, _ => cases ad u <;> rfl
-              | n + 4, hv => omega
+              have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by omega
+              cases hcases with
+              | inl h0 => subst h0; cases ad u <;> rfl
+              | inr h123 =>
+                cases h123 with
+                | inl h1 => subst h1; cases ad u <;> rfl
+                | inr h23 =>
+                  cases h23 with
+                  | inl h2 => subst h2; cases ad u <;> rfl
+                  | inr h3 => subst h3; cases ad u <;> rfl
+
 /-- Direct invariant encoding from a matrix `X : Mat (2 * m)` (`1 ≤ m`) into
     `AbelianModel m`, packing `(antiBit 0, tauBit)` into `z4 : Fin 4` via
     `syndromeToModel m hm (decodeBitSyndrome m X)`. -/
@@ -225,6 +236,7 @@ theorem matrixToModel_eq_iff_decode (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m))
   constructor
   · intro hmod
     have h1 := congrArg (modelToSyndrome m hm) hmod
+    unfold matrixToModel at h1
     rw [modelToSyndrome_syndromeToModel m hm,
         modelToSyndrome_syndromeToModel m hm,
         canonicalizeSyndrome_eq_self (decodeBitSyndrome_isCanonical m X),
@@ -277,7 +289,7 @@ theorem matrixToModel_z2_add (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
   · intro u v
     dsimp only [matrixToModel, syndromeToModel, decodeBitSyndrome, AbelianModel.add, matAdd]
     by_cases huv : u.val < v.val
-    · rw [ite_eq_left huv, ite_eq_left huv, ite_eq_left huv]
+    · simp only [huv, ite_true]
       have hrearr :
           (X ⟨u.val, by omega⟩ ⟨v.val, by omega⟩ + Y ⟨u.val, by omega⟩ ⟨v.val, by omega⟩) -
           (X (comp ⟨u.val, by omega⟩) (comp ⟨v.val, by omega⟩) +
@@ -288,11 +300,11 @@ theorem matrixToModel_z2_add (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
            Y (comp ⟨u.val, by omega⟩) (comp ⟨v.val, by omega⟩)) := by
         omega
       rw [hrearr, EvenClifford08GroupLawAndHigher.isOddInt_add]
-    · rw [ite_eq_right huv, ite_eq_right huv, ite_eq_right huv]; rfl
+    · simp only [huv, ite_false]; rfl
   · intro u v
     dsimp only [matrixToModel, syndromeToModel, decodeBitSyndrome, AbelianModel.add, matAdd]
     by_cases huv : u.val < v.val
-    · rw [ite_eq_left huv, ite_eq_left huv, ite_eq_left huv]
+    · simp only [huv, ite_true]
       have hrearr :
           (X ⟨u.val, by omega⟩ (comp ⟨v.val, by omega⟩) +
            Y ⟨u.val, by omega⟩ (comp ⟨v.val, by omega⟩)) -
@@ -304,14 +316,14 @@ theorem matrixToModel_z2_add (m : Nat) (hm : 1 ≤ m) (X Y : Mat (2 * m)) :
            Y (comp ⟨u.val, by omega⟩) ⟨v.val, by omega⟩) := by
         omega
       rw [hrearr, EvenClifford08GroupLawAndHigher.isOddInt_add]
-    · rw [ite_eq_right huv, ite_eq_right huv, ite_eq_right huv]; rfl
+    · simp only [huv, ite_false]; rfl
   · intro u
     dsimp only [matrixToModel, syndromeToModel, decodeBitSyndrome, AbelianModel.add, matAdd]
     by_cases hu0 : u.val = 0
-    · rw [ite_eq_left hu0, ite_eq_left hu0, ite_eq_left hu0]; rfl
-    · rw [ite_eq_right hu0, ite_eq_right hu0, ite_eq_right hu0,
-          EvenClifford08GroupLawAndHigher.isOddInt_add,
-          EvenClifford08GroupLawAndHigher.isOddInt_add]
+    · simp only [hu0, ite_true]; rfl
+    · simp only [hu0, ite_false,
+                 EvenClifford08GroupLawAndHigher.isOddInt_add]
+      dsimp only
       generalize isOddInt (X ⟨u.val, by omega⟩ ⟨2 * m - 1 - u.val, by omega⟩) = xu
       generalize isOddInt (Y ⟨u.val, by omega⟩ ⟨2 * m - 1 - u.val, by omega⟩) = yu
       generalize isOddInt (X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩) = x0
@@ -326,4 +338,3 @@ def tailAntiParitySum (m : Nat) (X : Mat (2 * m)) : Int :=
     else 0)
 
 end EvenClifford10GroupIso
-
