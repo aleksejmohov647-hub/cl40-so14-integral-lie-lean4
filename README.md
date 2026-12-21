@@ -157,4 +157,23 @@ Authors: Alexander Kritov and Alexey Mokhov.
 
 > [!NOTE]
 > Every push and pull request to `main` or `master` runs `.github/workflows/lean.yml`, rejects `sorry`, `admit`, `native_decide`, and custom `axiom` declarations, builds all 19 root `.lean` modules in topological import order into `build/*.olean`, and checks `#print axioms` on `EvenClifford_11a_TailCarry` against `sorryAx`, `ofReduceBool`, and `trustCompiler`. Locally, compile in topological order with `LEAN_PATH=build lean -o build/Module.olean Module.lean`.
+> [!CAUTION]
+> ## Repository Info and Citation
+
+> [!TIP]
+> [Back to Top](#formal-verification-in-lean-4-compressed-cln-0-and-integral-lie-lattices) | [Verified Modules (19)](#verified-modules) | [Key Theorem Signatures](#key-theorem-signatures) | [CI Workflow (lean.yml)](./.github/workflows/lean.yml) | [Issues](https://github.com)
+
+> [!NOTE]
+> **Authors:** Alexander Kritov and Alexey Mokhov.
+> **Verification baseline:** 19 standalone Lean 4 modules (`Init` only, no Mathlib), reference commit `a452d94`.
+> **License:** no separate `LICENSE` file is currently present in the repository root.
+
+```bibtex
+@misc{kritov_mokhov_cl40_lean4,
+  author       = {Kritov, Alexander and Mokhov, Alexey},
+  title        = {Formal Verification in Lean 4: Compressed Clifford Algebras Cl(n, 0) and Integral Lie Lattices},
+  howpublished \(= {\url{https://github.com}},\)
+  note         = {Commit a452d94}
+}
+```
 
