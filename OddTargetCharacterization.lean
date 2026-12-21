@@ -251,14 +251,16 @@ theorem target_to_cond {s : Bool} {Z : PairK K m}
       refine ⟨fun i j => ?_, fun i j => ?_⟩
       · dsimp only [mulP, scale]; rw [u.1 i j]; grind
       · dsimp only [mulP, scale]; rw [u.2 i j]; grind
-  | base U V h =>
+    | base U V h =>
     cases s
     · dsimp only [targetCond, isSkewK, isSymK]
       change IsSkewHermitian ⟨U, V⟩ ∧ IsTracelessComplex ⟨U, V⟩ at h
+      dsimp only [IsSkewHermitian, IsTracelessComplex, IsSkew] at h
+      have hz : (Int.cast (0 : Int) : K) = 0 := by grind
       refine ⟨fun i j => ?_, fun i j => ?_, ?_⟩
       · dsimp only [liftM]; rw [h.1.1 i j]; exact intCast_neg_eq _
       · dsimp only [liftM]; rw [h.1.2 i j]
-      · rw [traceK_liftM, h.2.2]; grind
+      · rw [traceK_liftM, h.2.2, hz]
     · dsimp only [targetCond, isSkewK]
       change IsSkew U ∧ IsSkew V at h
       refine ⟨fun i j => ?_, fun i j => ?_⟩
