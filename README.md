@@ -1,4 +1,4 @@
-> [!CAUTION]
+> [!IMPORTANT]
 > # Formal Verification in Lean 4: Compressed Cl(n, 0) and Integral Lie Lattices
 
 > [!TIP]
