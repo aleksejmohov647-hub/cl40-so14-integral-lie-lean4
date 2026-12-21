@@ -317,4 +317,28 @@ theorem head_even_of_tau_and_tail_even (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
     exact hz m (Nat.le_refl m)
   omega
 
+private theorem tailAntiParitySum_eq_zero_of_even (m : Nat) (X : Mat (2 * m))
+    (htail : ∀ (k : Nat) (_hk1 : 1 ≤ k) (_hkm : k < m),
+      X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2 = 0) :
+    tailAntiParitySum m X = 0 := by
+  unfold tailAntiParitySum
+  let fTail : Nat → Int := fun k =>
+    if hk : 1 ≤ k ∧ k < m then
+      X ⟨k, by omega⟩ ⟨2 * m - 1 - k, by omega⟩ % 2
+    else 0
+  change sumNat m fTail = 0
+  have hz : ∀ r, r ≤ m → sumNat r fTail = 0 := by
+    intro r hr
+    induction r with
+    | zero => rfl
+    | succ n ih =>
+      change sumNat n fTail + fTail n = 0
+      rw [ih (by omega), Int.zero_add]
+      dsimp only [fTail]
+      by_cases hc : 1 ≤ n ∧ n < m
+      · rw [dite_eq_left hc]; exact htail n hc.1 hc.2
+      · rw [dite_eq_right hc]
+  exact hz m (Nat.le_refl m)
+
 end EvenClifford12Z4Bridge
+
