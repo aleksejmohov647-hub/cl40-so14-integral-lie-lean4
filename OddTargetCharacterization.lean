@@ -167,5 +167,99 @@ theorem traceK_diagDiff (i0 i : Fin m) :
   rw [hEq, traceK_sub, hdiag i, hdiag i0]
   grind
 
+
+theorem traceK_mul (c : K) (A : MatrixK K m) :
+    traceK (scale c A) = c * traceK A := by
+  unfold traceK scale
+  have h : ∀ k,
+      total k (fun t => if ht : t < m then c * A ⟨t, ht⟩ ⟨t, ht⟩ else 0) =
+      c * total k (fun t => if ht : t < m then A ⟨t, ht⟩ ⟨t, ht⟩ else 0) := by
+    intro k
+    induction k with
+    | zero => dsimp only [total]; grind
+    | succ r ih =>
+      rw [total, total, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr, dite_eq_left hr]; grind
+      · rw [dite_eq_right hr, dite_eq_right hr]; grind
+  exact h m
+
+theorem traceK_liftM (D : Mat m) :
+    traceK (liftM K D) = Int.cast (matTrace D) := by
+  unfold traceK matTrace liftM
+  have h : ∀ k,
+      total k (fun t => if ht : t < m then (Int.cast (D ⟨t, ht⟩ ⟨t, ht⟩) : K) else 0) =
+      Int.cast (sumFin k (fun t => if ht : t < m then D ⟨t, ht⟩ ⟨t, ht⟩ else 0)) := by
+    intro k
+    induction k with
+    | zero => dsimp only [total, sumFin]; grind
+    | succ r ih =>
+      rw [total, sumFin, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr, dite_eq_left hr]; grind
+      · rw [dite_eq_right hr, dite_eq_right hr]; grind
+  exact h m
+
+theorem traceK_zero_mat :
+    traceK (fun _ _ : Fin m => (0 : K)) = 0 := by
+  unfold traceK
+  have h : ∀ k, total k (fun t => if _ : t < m then (0 : K) else 0) = 0 := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ r ih =>
+      rw [total, ih]
+      by_cases hr : r < m
+      · rw [dite_eq_left hr]; grind
+      · rw [dite_eq_right hr]; grind
+  exact h m
+
+theorem target_to_cond {s : Bool} {Z : PairK K m}
+    (hz : Target K m s Z) : targetCond s Z := by
+  induction hz with
+  | zero =>
+    cases s
+    · dsimp only [targetCond, isSkewK, isSymK]
+      refine ⟨fun _ _ => by grind, fun _ _ => by grind, traceK_zero_mat⟩
+    · dsimp only [targetCond, isSkewK]
+      exact ⟨fun _ _ => by grind, fun _ _ => by grind⟩
+  | add _ _ u v =>
+    cases s
+    · dsimp only [targetCond, isSkewK, isSymK] at u v ⊢
+      refine ⟨fun i j => ?_, fun i j => ?_, ?_⟩
+      · dsimp only [addP, plus]; have := u.1 i j; have := v.1 i j; grind
+      · dsimp only [addP, plus]; have := u.2.1 i j; have := v.2.1 i j; grind
+      · dsimp only [addP]
+        rw [traceK_add, u.2.2, v.2.2]; grind
+    · dsimp only [targetCond, isSkewK] at u v ⊢
+      refine ⟨fun i j => ?_, fun i j => ?_⟩
+      · dsimp only [addP, plus]; have := u.1 i j; have := v.1 i j; grind
+      · dsimp only [addP, plus]; have := u.2 i j; have := v.2 i j; grind
+  | smul c _ u =>
+    cases s
+    · dsimp only [targetCond, isSkewK, isSymK] at u ⊢
+      refine ⟨fun i j => ?_, fun i j => ?_, ?_⟩
+      · dsimp only [mulP, scale]; have := u.1 i j; grind
+      · dsimp only [mulP, scale]; have := u.2.1 i j; grind
+      · dsimp only [mulP]
+        rw [traceK_mul, u.2.2]; grind
+    · dsimp only [targetCond, isSkewK] at u ⊢
+      refine ⟨fun i j => ?_, fun i j => ?_⟩
+      · dsimp only [mulP, scale]; have := u.1 i j; grind
+      · dsimp only [mulP, scale]; have := u.2 i j; grind
+  | base U V h =>
+    cases s
+    · dsimp only [targetCond, isSkewK, isSymK]
+      change IsSkewHermitian ⟨U, V⟩ ∧ IsTracelessComplex ⟨U, V⟩ at h
+      refine ⟨fun i j => ?_, fun i j => ?_, ?_⟩
+      · dsimp only [liftM]; have := h.1.1 i j; grind
+      · dsimp only [liftM]; have := h.1.2 i j; grind
+      · rw [traceK_liftM, h.2.2]; grind
+    · dsimp only [targetCond, isSkewK]
+      change IsSkew U ∧ IsSkew V at h
+      refine ⟨fun i j => ?_, fun i j => ?_⟩
+      · dsimp only [liftM]; have := h.1 i j; grind
+      · dsimp only [liftM]; have := h.2 i j; grind
+
 end OddScalar
 
