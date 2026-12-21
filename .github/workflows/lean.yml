@@ -27,7 +27,23 @@ jobs:
       - name: Find and verify Lean 4 files
         run: |
           set -eo pipefail
-          FILES=(
+          shopt -s nullglob
+          ALL_FILES=( *.lean )
+
+          if [ "${#ALL_FILES[@]}" -eq 0 ]; then
+            echo "Error: no .lean files found!"
+            exit 1
+          fi
+
+          if grep -rnE "^[[:space:]]*((private|protected)[[:space:]]+)?axiom\b|.*:=\s*sorry\b|\bsorry\b|\badmit\b|\bnative_decide\b" "${ALL_FILES[@]}"; then
+            echo "Error: 'sorry', 'admit', 'native_decide' or custom 'axiom' found!"
+            exit 1
+          fi
+
+          mkdir -p build
+          LEAN_STDLIB="$(lean --print-libdir)"
+
+          BASE_FILES=(
             EvenClifford_01a_SumBase.lean
             EvenClifford_11a_TailCarry.lean
             Kritov_11_IntegralLatticeCl40.lean
@@ -36,36 +52,52 @@ jobs:
             Cl40_Tree256.lean
           )
 
-          if grep -rnE "^[[:space:]]*(axiom\b|.*:=\s*sorry\b|\bsorry\b|\badmit\b|\bnative_decide\b)" "${FILES[@]}"; then
-            echo "Error: 'sorry', 'admit', 'native_decide' or custom 'axiom' found!"
-            exit 1
-          fi
-
-          mkdir -p build
-          LEAN_STDLIB="$(lean --print-libdir)"
-          lean EvenClifford_01a_SumBase.lean
+          lean -o build/EvenClifford_01a_SumBase.olean EvenClifford_01a_SumBase.lean
           lean -o build/EvenClifford_11a_TailCarry.olean EvenClifford_11a_TailCarry.lean
           lean -o build/Kritov_11_IntegralLatticeCl40.olean Kritov_11_IntegralLatticeCl40.lean
           lean -o build/Kritov_12d_TwoF013NotInL5.olean Kritov_12d_TwoF013NotInL5.lean
-          LEAN_PATH="build:${LEAN_STDLIB}" lean Cl40_Exact_F013.lean
-          LEAN_PATH="build:${LEAN_STDLIB}" lean Cl40_Tree256.lean
+          LEAN_PATH="build:${LEAN_STDLIB}" lean -o build/Cl40_Exact_F013.olean Cl40_Exact_F013.lean
+          LEAN_PATH="build:${LEAN_STDLIB}" lean -o build/Cl40_Tree256.olean Cl40_Tree256.lean
 
-          printf '%s\n' \
-            'import EvenClifford_11a_TailCarry' \
-            '#print axioms EvenClifford11a.parityNat_add_lift' \
-            '#print axioms EvenClifford11a.bitCarryMod4_cocycle_mod4' \
-            '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_lift' \
-            '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_mod2' \
-            '#print axioms EvenClifford11a.EvenClifford11b.tailCarrySum_cocycle_mod4' \
-            '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_congr_parity' \
-            '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_congr_parity' \
-            '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_append' \
-            '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_append' \
-          | LEAN_PATH="build:${LEAN_STDLIB}" lean --stdin
+          for f in "${ALL_FILES[@]}"; do
+            skip=0
+            for b in "${BASE_FILES[@]}"; do
+              if [ "$f" = "$b" ]; then
+                skip=1
+                break
+              fi
+            done
+            if [ "$skip" -eq 0 ]; then
+              mod="${f%.lean}"
+              echo "Checking ./$f..."
+              LEAN_PATH="build:${LEAN_STDLIB}" lean -o "build/${mod}.olean" "$f"
+            fi
+          done
+
+          AXIOM_OUT="$(
+            printf '%s\n' \
+              'import EvenClifford_11a_TailCarry' \
+              '#print axioms EvenClifford11a.parityNat_add_lift' \
+              '#print axioms EvenClifford11a.bitCarryMod4_cocycle_mod4' \
+              '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_lift' \
+              '#print axioms EvenClifford11a.EvenClifford11b.tailParitySum_add_mod2' \
+              '#print axioms EvenClifford11a.EvenClifford11b.tailCarrySum_cocycle_mod4' \
+              '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_congr_parity' \
+              '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_congr_parity' \
+              '#print axioms EvenClifford11a.EvenClifford11c.tailParitySum_append' \
+              '#print axioms EvenClifford11a.EvenClifford11c.tailCarrySum_append' \
+            | LEAN_PATH="build:${LEAN_STDLIB}" lean --stdin
+          )"
+          echo "$AXIOM_OUT"
+
+          if echo "$AXIOM_OUT" | grep -E "sorryAx|ofReduceBool|trustCompiler"; then
+            echo "Error: forbidden axiom detected!"
+            exit 1
+          fi
 
           echo "### Verified Lean 4 Files" >> "$GITHUB_STEP_SUMMARY"
-          for f in "${FILES[@]}"; do
+          for f in "${ALL_FILES[@]}"; do
             echo "- \`$f\`" >> "$GITHUB_STEP_SUMMARY"
           done
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Total verified:** ${#FILES[@]} file(s) with zero \`sorry\` or custom \`axiom\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "**Total verified:** ${#ALL_FILES[@]} file(s) with zero \`sorry\`, \`admit\`, \`native_decide\`, or custom \`axiom\`." >> "$GITHUB_STEP_SUMMARY"
