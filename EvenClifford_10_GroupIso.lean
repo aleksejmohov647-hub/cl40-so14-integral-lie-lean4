@@ -429,7 +429,8 @@ theorem z4Invariant_zero (m : Nat) :
     unfold tauM
     apply hsum_zero
     intro u
-    try split <;> omega
+    simp
+
   have htail : tailAntiParitySum m (fun _ _ => 0) = 0 := by
     rw [tailAntiParitySum_eq_window]
     have hfun : antiEntry m (fun _ _ => 0) = fun _ => 0 := by
