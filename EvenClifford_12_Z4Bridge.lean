@@ -41,8 +41,8 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
     (hz : z % 4 = ((b2n a0 + 2 * b2n t : Nat) : Int)) :
     packZ4 a0 t =
       ⟨(z % 4).toNat, by
-        have hge : 0 ≤ z % 4 := Int.emod_nonneg _ (by omega)
-        have hlt : z % 4 < 4 := Int.emod_lt_of_pos _ (by omega)
+        have _hge : 0 ≤ z % 4 := Int.emod_nonneg _ (by omega)
+        have _hlt : z % 4 < 4 := Int.emod_lt_of_pos _ (by omega)
         omega⟩ := by
   apply Fin.ext
   dsimp only
@@ -53,12 +53,14 @@ theorem packZ4_eq_intMod4 (a0 t : Bool) (z : Int)
 theorem packZ4_of_bits (x : Fin 4) :
     packZ4 (decide (x.val % 2 = 1)) (decide (2 ≤ x.val)) = x := by
   rcases x with ⟨v, hv⟩
+  apply Fin.ext
   match v, hv with
-  | 0, _ => decide
-  | 1, _ => decide
-  | 2, _ => decide
-  | 3, _ => decide
+  | 0, _ => rfl
+  | 1, _ => rfl
+  | 2, _ => rfl
+  | 3, _ => rfl
   | _ + 4, _ => omega
+
 
 /-- Matrix-level unpacking of `(matrixToModel m hm X).z4` in terms of `decodeBitSyndrome`. -/
 theorem matrixToModel_z4_eq_packZ4 (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)) :
