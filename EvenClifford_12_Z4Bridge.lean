@@ -94,28 +94,28 @@ theorem antiParitySum_eq_head_add_tail (m : Nat) (hm : 1 ≤ m) (X : Mat (2 * m)
       have hnot : ¬ (1 ≤ 0 ∧ 0 < m) := by omega
       have hf0 : fFull 0 = X ⟨0, by omega⟩ ⟨2 * m - 1, by omega⟩ % 2 := by
         dsimp only [fFull]
-        rw [dif_pos h0m]
+        rw [dite_eq_left h0m]
         have hj :
             (⟨2 * m - 1 - 0, by omega⟩ : Fin (2 * m)) = ⟨2 * m - 1, by omega⟩ :=
           Fin.ext (Nat.sub_zero (2 * m - 1))
         rw [hj]
       have ht0 : fTail 0 = 0 := by
         dsimp only [fTail]
-        rw [dif_neg hnot]
-      have hzFull : sumNat 0 fFull = 0 := rfl
-      simp only [sumNat, hzFull, hf0, ht0]
+        rw [dite_eq_right hnot]
+      simp only [sumNat, hf0, ht0]
       omega
     | succ s ih =>
       have hsm : s + 1 < m := by omega
       have hcond : 1 ≤ s + 1 ∧ s + 1 < m := by omega
       have hsame : fFull (s + 1) = fTail (s + 1) := by
         dsimp only [fFull, fTail]
-        rw [dif_pos hsm, dif_pos hcond]
+        rw [dite_eq_left hsm, dite_eq_left hcond]
       simp only [sumNat]
       rw [ih (Nat.le_of_succ_le ht), hsame]
       omega
   have hm_eq : m - 1 + 1 = m := Nat.sub_add_cancel hm
-  rw [← hm_eq]
-  exact hstep (m - 1) (by omega)
+  have hres := hstep (m - 1) (by omega)
+  rwa [congrArg (fun n => sumNat n fFull) hm_eq,
+       congrArg (fun n => sumNat n fTail) hm_eq] at hres
 
 end EvenClifford12Z4Bridge
