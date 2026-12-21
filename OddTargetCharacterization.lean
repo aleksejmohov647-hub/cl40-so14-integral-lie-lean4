@@ -491,6 +491,7 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
     by_cases hab : a < b
     · rw [ite_eq_left hab]; exact Target.smul _ (skewUnit_mem_target_left s _ _)
     · rw [ite_eq_right hab]; exact Target.zero
+  
   have hEq :
       (fun r c => total m (fun a => total m (fun b => (g a b).1 r c)),
        fun r c => total m (fun a => total m (fun b => (g a b).2 r c))) =
@@ -506,12 +507,13 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
               by_cases hab : a < b
               · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
                 by_cases hp : a = r.val ∧ b = c.val
-                · simp only [hp, ite_true]
+                · simp only [hp]
                 · have h2 : ¬ (a = c.val ∧ b = r.val) := fun h => by omega
-                  simp only [hp, h2, ite_false]
+                  simp only [hp, h2]
               · rw [ite_eq_right hab, ite_eq_right (fun h => hab (by omega))]
             · rw [dite_eq_right hb, ite_eq_right (fun h => hb (h.2 ▸ c.isLt))]
           · rw [dite_eq_right ha, ite_eq_right (fun h => ha (h.1 ▸ r.isLt))]
+        dsimp only
         rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
             total_double_single r.val c.val r.isLt c.isLt (A r c)]
       · by_cases hcr : c.val < r.val
@@ -525,11 +527,12 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
                 · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
                   have h1 : ¬ (a = r.val ∧ b = c.val) := fun h => by omega
                   by_cases hp : a = c.val ∧ b = r.val
-                  · simp only [h1, hp, ite_true, ite_false]
-                  · simp only [h1, hp, ite_false]
+                  · simp only [h1, hp]
+                  · simp only [h1, hp]
                 · rw [ite_eq_right hab, ite_eq_right (fun h => hab (by omega))]
               · rw [dite_eq_right hb, ite_eq_right (fun h => hb (h.2 ▸ r.isLt))]
             · rw [dite_eq_right ha, ite_eq_right (fun h => ha (h.1 ▸ c.isLt))]
+          dsimp only
           rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
               total_double_single c.val r.val c.isLt r.isLt (-A c r)]
           exact (hA c r).symm
@@ -542,13 +545,16 @@ theorem skew_in_target_left (s : Bool) {A : MatrixK K m} (hA : isSkewK A) :
               by_cases hb : b < m
               · rw [dite_eq_left hb]
                 by_cases hab : a < b
-                · rw [ite_eq_left hab, skew_term_entry A ha hb hab,
-                      ite_eq_right (fun h => by omega), ite_eq_right (fun h => by omega)]
+                · have hnot : ¬ (a = r.val ∧ b = r.val) := fun h => by omega
+                  rw [ite_eq_left hab, skew_term_entry A ha hb hab]
+                  simp only [hnot]
                 · rw [ite_eq_right hab]
               · rw [dite_eq_right hb]
             · rw [dite_eq_right ha]
+          dsimp only
           rw [total_eq_zero (fun a _ => total_eq_zero (fun b _ => hz a b)), hd]
-    · apply total_eq_zero; intro a _; apply total_eq_zero; intro b _
+    · dsimp only
+      apply total_eq_zero; intro a _; apply total_eq_zero; intro b _
       dsimp only [g]
       by_cases ha : a < m
       · rw [dite_eq_left ha]
@@ -570,7 +576,3 @@ private theorem target_flip_true {Z : PairK K m}
   | base U V h => exact Target.base V U ⟨h.2, h.1⟩
 
 end OddScalar
-
-
-
-
