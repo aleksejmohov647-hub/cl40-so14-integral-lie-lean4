@@ -543,6 +543,5 @@ theorem z4Invariant_matAdd_of_tail_even (m : Nat) (X Y : Mat (2 * m))
   rw [hc0]
   omega
 
-end TailCarryBridge
 
 end EvenClifford10GroupIso
