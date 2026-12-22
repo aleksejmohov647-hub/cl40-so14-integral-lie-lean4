@@ -773,6 +773,79 @@ private theorem symOffTerm_entry2 (B : MatrixK K m) (a b : Nat) (r c : Fin m) :
           ite_eq_right (c := a = c.val ∧ b = r.val) (fun h => ha (h.1 ▸ c.isLt))]
     · rw [ite_eq_right hab]
 
+private def symOffMat (B : MatrixK K m) : MatrixK K m :=
+  fun r c => if r = c then 0 else B r c
+
+private theorem symOff_sum_upper (B : MatrixK K m) {r c : Fin m} (hrc : r.val < c.val) :
+    total m (fun a => total m (fun b => (symOffTerm B a b).2 r c)) = B r c := by
+  have hs : ∀ a b, (symOffTerm B a b).2 r c = if a = r.val ∧ b = c.val then B r c else 0 := by
+    intro a b; rw [symOffTerm_entry2]
+    by_cases hab : a < b
+    · rw [ite_eq_left hab]
+      by_cases hp : a = r.val ∧ b = c.val
+      · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp,
+            ite_eq_left (c := a = r.val ∧ b = c.val) hp]
+      · have h2 : ¬ (a = c.val ∧ b = r.val) := fun ⟨h2a, h2b⟩ => by omega
+        rw [ite_eq_right (c := a = r.val ∧ b = c.val) hp,
+            ite_eq_right (c := a = c.val ∧ b = r.val) h2,
+            ite_eq_right (c := a = r.val ∧ b = c.val) hp]
+    · rw [ite_eq_right hab,
+          ite_eq_right (c := a = r.val ∧ b = c.val) (fun ⟨ha', hb'⟩ => hab (by omega))]
+  rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
+      total_double_single r.val c.val r.isLt c.isLt (B r c)]
+
+private theorem symOff_sum_lower (B : MatrixK K m) (hB : isSymK B) {r c : Fin m} (hcr : c.val < r.val) :
+    total m (fun a => total m (fun b => (symOffTerm B a b).2 r c)) = B r c := by
+  have hs : ∀ a b, (symOffTerm B a b).2 r c = if a = c.val ∧ b = r.val then B r c else 0 := by
+    intro a b; rw [symOffTerm_entry2]
+    by_cases hab : a < b
+    · rw [ite_eq_left hab]
+      have h1 : ¬ (a = r.val ∧ b = c.val) := fun ⟨h1a, h1b⟩ => by omega
+      rw [ite_eq_right (c := a = r.val ∧ b = c.val) h1]
+      by_cases hp : a = c.val ∧ b = r.val
+      · rw [ite_eq_left (c := a = c.val ∧ b = r.val) hp,
+            ite_eq_left (c := a = c.val ∧ b = r.val) hp]
+        exact hB r c
+      · rw [ite_eq_right (c := a = c.val ∧ b = r.val) hp,
+            ite_eq_right (c := a = c.val ∧ b = r.val) hp]
+    · rw [ite_eq_right hab,
+          ite_eq_right (c := a = c.val ∧ b = r.val) (fun ⟨ha', hb'⟩ => hab (by omega))]
+  rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
+      total_double_single c.val r.val c.isLt r.isLt (B r c)]
+
+private theorem symOff_sum_diag (B : MatrixK K m) (r : Fin m) :
+    total m (fun a => total m (fun b => (symOffTerm B a b).2 r r)) = 0 := by
+  have hz : ∀ a b, (symOffTerm B a b).2 r r = 0 := by
+    intro a b; rw [symOffTerm_entry2]
+    by_cases hab : a < b
+    · rw [ite_eq_left hab,
+          ite_eq_right (c := a = r.val ∧ b = r.val) (fun ⟨h1a, h1b⟩ => by omega),
+          ite_eq_right (c := a = r.val ∧ b = r.val) (fun ⟨h1a, h1b⟩ => by omega)]
+    · rw [ite_eq_right hab]
+  rw [total_congr (k := m) (fun a _ => total_eq_zero (fun b _ => hz a b)),
+      total_eq_zero (fun _ _ => rfl)]
+
+private theorem symOff_mem_target (B : MatrixK K m) (hB : isSymK B) :
+    Target K m false (fun _ _ => 0, symOffMat B) := by
+  have hmem := target_double_sum (k := m) (fun a b _ _ => symOffTerm_mem_target B a b)
+  have h1 : (fun r c => total m (fun a => total m (fun b => (symOffTerm B a b).1 r c))) =
+      fun _ _ => (0 : K) := by
+    funext r c
+    rw [total_congr (k := m) (fun a _ => total_eq_zero (fun b _ => symOffTerm_entry1 B a b r c)),
+        total_eq_zero (fun _ _ => rfl)]
+  have h2 : (fun r c => total m (fun a => total m (fun b => (symOffTerm B a b).2 r c))) =
+      symOffMat B := by
+    funext r c; dsimp only [symOffMat]
+    by_cases hrc : r = c
+    · subst hrc; rw [ite_eq_left (c := r = r) rfl]; exact symOff_sum_diag B r
+    · rw [ite_eq_right (c := r = c) hrc]
+      have hne : r.val ≠ c.val := fun h => hrc (Fin.ext h)
+      by_cases hlt : r.val < c.val
+      · exact symOff_sum_upper B hlt
+      · exact symOff_sum_lower B hB (by omega)
+  rw [h1, h2] at hmem; exact hmem
+
 end OddScalar
+
 
 
