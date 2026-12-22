@@ -309,5 +309,33 @@ private theorem sumGauss_zero : ∀ k : Nat, sumGauss k (fun _ => gZero) = gZero
       rw [sumGauss_zero k]
       rfl
 
+
+theorem sumGauss_single : ∀ (k idx : Nat) (hk : idx < k) (v : GaussInt),
+    sumGauss k (fun t => cond (idx == t) v gZero) = v := by
+  intro k
+  induction k with
+  | zero => intro _ hk _; omega
+  | succ m ih =>
+      intro idx hk v
+      dsimp only [sumGauss]
+      by_cases heq : idx = m
+      · have _ := ih
+        subst m
+        have hprev : ∀ s, s ≤ idx →
+            sumGauss s (fun t => cond (idx == t) v gZero) = gZero := by
+          intro s hs
+          induction s with
+          | zero => rfl
+          | succ t iht =>
+              dsimp only [sumGauss]; rw [iht (by omega)]
+              have hne : (idx == t) = false := beq_eq_false_iff_ne.mpr (by omega)
+              rw [hne]; rfl
+        have hself : (idx == idx) = true := beq_iff_eq.mpr rfl
+        rw [hprev idx (Nat.le_refl idx), hself]
+        dsimp only [cond, gAdd, gZero]; apply Prod.ext <;> dsimp only <;> omega
+      · have hne : (idx == m) = false := beq_eq_false_iff_ne.mpr heq
+        rw [ih idx (by omega) v, hne]
+        dsimp only [cond, gAdd, gZero]; apply Prod.ext <;> dsimp only <;> omega
+
 end OddTheorem1
 
