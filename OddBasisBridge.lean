@@ -118,3 +118,44 @@ theorem wordMask_inj {n : Nat} {a b : Bool} {r c : Fin (halfDim n)}
     exact ⟨rfl, Fin.ext (by omega)⟩
 
 end OddTheorem1
+namespace OddTheorem1
+
+def unmaskA (n : Nat) (x : Fin (workDim n)) : Bool :=
+  decide (halfDim n < x.val + 1)
+
+def unmaskR (n : Nat) (x : Fin (workDim n)) : Fin (halfDim n) :=
+  if h : x.val + 1 ≤ halfDim n then
+    ⟨x.val, by omega⟩
+  else
+    ⟨(2 ^ n - 1) - (x.val + 1) - 1, by
+      have hx : x.val < 2 ^ n - 2 := x.isLt
+      unfold halfDim at h ⊢
+      have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+        cases n with
+        | zero => change x.val < 0 at hx; omega
+        | succ k => rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
+      omega⟩
+
+theorem wordMask_unmask {n : Nat} (x : Fin (workDim n)) :
+    wordMask n (unmaskA n x) (unmaskR n x) = x.val + 1 := by
+  by_cases h : x.val + 1 ≤ halfDim n
+  · have ha : unmaskA n x = false := decide_eq_false (by omega)
+    unfold unmaskR; rw [ha, dif_pos h]; rfl
+  · have ha : unmaskA n x = true := decide_eq_true (by omega)
+    unfold unmaskR; rw [ha, dif_neg h]
+    change (2 ^ n - 1) - ((2 ^ n - 1) - (x.val + 1) - 1 + 1) = x.val + 1
+    have hx : x.val < 2 ^ n - 2 := x.isLt
+    omega
+
+theorem unmask_wordMask {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
+    let x : Fin (workDim n) :=
+      ⟨wordMask n a r - 1, by have := wordMask_bounds hn a r; unfold workDim; omega⟩
+    unmaskA n x = a ∧ unmaskR n x = r := by
+  intro x
+  have hb : 1 ≤ wordMask n a r := (wordMask_bounds hn a r).1
+  apply wordMask_inj
+  rw [wordMask_unmask]
+  change wordMask n a r - 1 + 1 = wordMask n a r
+  omega
+
+end OddTheorem1
