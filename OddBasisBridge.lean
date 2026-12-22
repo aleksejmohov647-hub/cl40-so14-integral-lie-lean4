@@ -113,6 +113,63 @@ theorem basisUStar_slot (d : Nat) (x : Fin (2 ^ (d + 1) - 2))
   · rw [ite_eq_right h, ite_eq_right h]
     apply Prod.ext <;> dsimp only [gConj] <;> grind
 
+private theorem two_pow_pos (d : Nat) : 1 ≤ 2 ^ d :=
+  Nat.one_le_two_pow
+
+private theorem wordRow_hi_lt {d : Nat} (x : Fin (2 ^ (d + 1) - 2))
+    (h : ¬ x.val + 1 < 2 ^ d) :
+    2 ^ d * 2 - 2 - (x.val + 1) < 2 ^ d - 1 := by
+  have hx := x.isLt
+  rw [Nat.pow_succ] at hx
+  have hp := two_pow_pos d
+  omega
+
+def wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
+    Fin ((2 ^ d - 1) + (2 ^ d - 1)) :=
+  if h : x.val + 1 < 2 ^ d then
+    slot false ⟨x.val, by omega⟩
+  else
+    slot true ⟨2 ^ d * 2 - 2 - (x.val + 1), wordRow_hi_lt x h⟩
+
+theorem word_wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
+    word d (unslotA (wordRow d x)) (unslotR (wordRow d x)) = x.val + 1 := by
+  dsimp only [wordRow]
+  by_cases h : x.val + 1 < 2 ^ d
+  · rw [dite_eq_left h]
+    have ⟨ha, hr⟩ := unslot_slot false (⟨x.val, by omega⟩ : Fin (2 ^ d - 1))
+    rw [ha, hr]; rfl
+  · rw [dite_eq_right h]
+    have ⟨ha, hr⟩ := unslot_slot true
+      (⟨2 ^ d * 2 - 2 - (x.val + 1), wordRow_hi_lt x h⟩ : Fin (2 ^ d - 1))
+    rw [ha, hr, word_true, Nat.pow_succ]; dsimp only
+    have hx := x.isLt; rw [Nat.pow_succ] at hx; omega
+
+theorem wordRow_slot (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
+    (x : Fin (2 ^ (d + 1) - 2)) :
+    wordRow d x = slot a r ↔ word d a r = x.val + 1 := by
+  constructor
+  · intro h
+    have hw := congrArg (fun row => word d (unslotA row) (unslotR row)) h
+    rw [word_wordRow] at hw
+    have ⟨ha, hr⟩ := unslot_slot a r
+    rw [ha, hr] at hw; exact hw
+  · intro h
+    have hw := word_wordRow d x
+    have ⟨ha, hr⟩ := word_injective (h.trans hw.symm)
+    have hrow := slot_unslot (wordRow d x)
+    rw [← ha, ← hr] at hrow; exact hrow
+
+def gAdd (u v : GaussK K) : GaussK K := (u.1 + v.1, u.2 + v.2)
+def gZero : GaussK K := (0, 0)
+def gOne : GaussK K := (1, 0)
+
+def matMulG {p q r : Nat} (A : Fin p → Fin q → GaussK K)
+    (B : Fin q → Fin r → GaussK K) (i : Fin p) (j : Fin r) : GaussK K :=
+  (total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).1 else 0),
+   total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).2 else 0))
+
 end OddScalar
+
+
 
 
