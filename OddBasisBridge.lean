@@ -87,7 +87,7 @@ theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
   | false => rfl
   | true =>
       have hb := (wordMask_bounds hn false r).2
-      unfold workDim wordMask at hb
+      change r.val + 1 ≤ 2 ^ n - 2 at hb
       change r.val + 1 = (2 ^ n - 1) - ((2 ^ n - 1) - (r.val + 1))
       omega
 
