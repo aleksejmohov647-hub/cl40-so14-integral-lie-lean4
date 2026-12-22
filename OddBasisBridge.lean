@@ -176,6 +176,7 @@ def matMulG {p q r : Nat} (A : Fin p → Fin q → GaussK K)
   (total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).1 else 0),
    total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).2 else 0))
 
+-- === НАЧАЛО ЗАМЕНЫ (от theorem basisU_mul_UStar_diag_entry до конца файла) ===
 theorem basisU_mul_UStar_diag_entry (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
     (k : Nat) (hk : k < 2 ^ (d + 1) - 2) :
     gMul (basisU (K := K) d (slot a r) ⟨k, hk⟩)
@@ -189,11 +190,12 @@ theorem basisU_mul_UStar_diag_entry (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
   · have hkidx : k = word d a r - 1 := by omega
     rw [ite_eq_left h, ite_eq_left h, ite_eq_left hkidx]
     dsimp only [phase]
-    split <;> simp [gMul, gConj, gOne, liftG] <;>
+    split <;>
+      simp [gMul, gConj, gOne, liftG, Int.cast_neg, Int.cast_one] <;>
       apply Prod.ext <;> dsimp only [gOne] <;> grind
   · have hkidx : k ≠ word d a r - 1 := by omega
     rw [ite_eq_right h, ite_eq_right h, ite_eq_right hkidx]
     dsimp only [gMul, gZero]; apply Prod.ext <;> grind
 
 end OddScalar
--- === КОНЕЦ БЛОКА (удалить при следующей вставке) ===
+-- === КОНЕЦ БЛОКА ===
