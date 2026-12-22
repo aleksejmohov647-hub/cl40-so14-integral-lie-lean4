@@ -704,5 +704,74 @@ private theorem sym_term_entry (B : MatrixK K m) {a b : Nat} (ha : a < m) (hb : 
           ite_eq_right (c := a = c.val ∧ b = r.val) hp2]
       grind
 
+private def symOffTerm (B : MatrixK K m) (a b : Nat) : PairK K m :=
+  if ha : a < m then
+    if hb : b < m then
+      if a < b then
+        mulP (B ⟨a, ha⟩ ⟨b, hb⟩) (fun _ _ => 0, liftM K (symUnit ⟨a, ha⟩ ⟨b, hb⟩))
+      else (fun _ _ => 0, fun _ _ => 0)
+    else (fun _ _ => 0, fun _ _ => 0)
+  else (fun _ _ => 0, fun _ _ => 0)
+
+private theorem symOffTerm_mem_target (B : MatrixK K m) (a b : Nat) :
+    Target K m false (symOffTerm B a b) := by
+  dsimp only [symOffTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    by_cases hb : b < m
+    · rw [dite_eq_left hb]
+      by_cases hab : a < b
+      · rw [ite_eq_left hab]
+        have hne : (⟨a, ha⟩ : Fin m) ≠ ⟨b, hb⟩ := fun h => by
+          have := congrArg Fin.val h; omega
+        exact Target.smul _ (symUnit_mem_target_right hne)
+      · rw [ite_eq_right hab]; exact Target.zero (s := false)
+    · rw [dite_eq_right hb]; exact Target.zero (s := false)
+  · rw [dite_eq_right ha]; exact Target.zero (s := false)
+
+private theorem symOffTerm_entry1 (B : MatrixK K m) (a b : Nat) (r c : Fin m) :
+    (symOffTerm B a b).1 r c = 0 := by
+  dsimp only [symOffTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    by_cases hb : b < m
+    · rw [dite_eq_left hb]
+      by_cases hab : a < b
+      · rw [ite_eq_left hab]; dsimp only [mulP, scale]; grind
+      · rw [ite_eq_right hab]
+    · rw [dite_eq_right hb]
+  · rw [dite_eq_right ha]
+
+private theorem symOffTerm_entry2 (B : MatrixK K m) (a b : Nat) (r c : Fin m) :
+    (symOffTerm B a b).2 r c =
+      if a < b then
+        (if a = r.val ∧ b = c.val then B r c
+         else if a = c.val ∧ b = r.val then B c r
+         else 0)
+      else 0 := by
+  dsimp only [symOffTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    by_cases hb : b < m
+    · rw [dite_eq_left hb]
+      by_cases hab : a < b
+      · rw [ite_eq_left hab]
+        rw [ite_eq_left hab, sym_term_entry B ha hb hab]
+      · rw [ite_eq_right hab]
+        rw [ite_eq_right hab]
+    · rw [dite_eq_right hb]
+      by_cases hab : a < b
+      · rw [ite_eq_left hab,
+            ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => hb (h.2 ▸ c.isLt)),
+            ite_eq_right (c := a = c.val ∧ b = r.val) (fun h => hb (h.2 ▸ r.isLt))]
+      · rw [ite_eq_right hab]
+  · rw [dite_eq_right ha]
+    by_cases hab : a < b
+    · rw [ite_eq_left hab,
+          ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => ha (h.1 ▸ r.isLt)),
+          ite_eq_right (c := a = c.val ∧ b = r.val) (fun h => ha (h.1 ▸ c.isLt))]
+    · rw [ite_eq_right hab]
+
 end OddScalar
+
 
