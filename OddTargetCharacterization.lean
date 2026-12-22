@@ -491,4 +491,27 @@ private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb :
           ite_eq_right (c := a = c.val ∧ b = r.val) hp2]
       grind
 
+private def skewTerm (A : MatrixK K m) (a b : Nat) : PairK K m :=
+  if ha : a < m then
+    if hb : b < m then
+      if a < b then
+        mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)
+      else (fun _ _ => 0, fun _ _ => 0)
+    else (fun _ _ => 0, fun _ _ => 0)
+  else (fun _ _ => 0, fun _ _ => 0)
+
+private theorem skewTerm_mem_target (s : Bool) (A : MatrixK K m) (a b : Nat) :
+    Target K m s (skewTerm A a b) := by
+  dsimp only [skewTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    by_cases hb : b < m
+    · rw [dite_eq_left hb]
+      by_cases hab : a < b
+      · rw [if_pos hab]; exact Target.smul _ (skewUnit_mem_target_left s _ _)
+      · rw [if_neg hab]; exact Target.zero (s := s)
+    · rw [dite_eq_right hb]; exact Target.zero (s := s)
+  · rw [dite_eq_right ha]; exact Target.zero (s := s)
+
 end OddScalar
+
