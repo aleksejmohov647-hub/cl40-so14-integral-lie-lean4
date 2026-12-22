@@ -975,4 +975,42 @@ private theorem diagMat_mem_target (B : MatrixK K m) (htr : traceK B = 0) :
       funext r; exact Fin.elim0 r
     rw [← hz]; exact Target.zero (s := false)
 
+private theorem sym_traceless_right_mem_target (B : MatrixK K m)
+    (hB : isSymK B) (htr : traceK B = 0) :
+    Target K m false (fun _ _ => 0, B) := by
+  have hsum : addP (fun _ _ => 0, symOffMat B) (fun _ _ => 0, diagMat B) =
+      (fun _ _ => 0, B) := by
+    apply Prod.ext
+    · funext r c; dsimp only [addP, plus]; grind
+    · funext r c; dsimp only [addP, plus, symOffMat, diagMat]
+      by_cases hrc : r = c
+      · rw [ite_eq_left (c := r = c) hrc]; subst hrc; grind
+      · rw [ite_eq_right (c := r = c) hrc]; grind
+  rw [← hsum]
+  exact Target.add (symOff_mem_target B hB) (diagMat_mem_target B htr)
+
+theorem cond_to_target (half : K) (hhalf : half * 2 = 1)
+    {s : Bool} {Z : PairK K m} (hc : targetCond s Z) :
+    Target K m s Z := by
+  have hsplit : addP (Z.1, fun _ _ => 0) (fun _ _ => 0, Z.2) = Z := by
+    apply Prod.ext
+    · funext r c; dsimp only [addP, plus]; grind
+    · funext r c; dsimp only [addP, plus]; grind
+  rw [← hsplit]
+  cases s
+  · dsimp only [targetCond] at hc
+    exact Target.add (skew_left_mem_target half hhalf false Z.1 hc.1)
+      (sym_traceless_right_mem_target Z.2 hc.2.1 hc.2.2)
+  · dsimp only [targetCond] at hc
+    exact Target.add (skew_left_mem_target half hhalf true Z.1 hc.1)
+      (skew_right_mem_target half hhalf Z.2 hc.2)
+
+theorem target_iff_cond (half : K) (hhalf : half * 2 = 1)
+    (s : Bool) (Z : PairK K m) :
+    Target K m s Z ↔ targetCond s Z :=
+  ⟨target_to_cond, cond_to_target half hhalf⟩
+
 end OddScalar
+
+#print axioms OddScalar.target_iff_cond
+
