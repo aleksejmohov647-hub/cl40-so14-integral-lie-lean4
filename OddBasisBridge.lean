@@ -76,12 +76,11 @@ theorem wordMask_bounds {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)
 
 theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
     wordMask n (!a) r = (2 ^ n - 1) - wordMask n a r := by
-  unfold wordMask
   cases a with
-  | false => dsimp only [Bool.not_false, cond]; rfl
+  | false => rfl
   | true =>
       have hb : r.val + 1 ≤ 2 ^ n - 2 := (wordMask_bounds hn false r).2
-      dsimp only [Bool.not_true, cond]; omega
+      change r.val + 1 = (2 ^ n - 1) - ((2 ^ n - 1) - (r.val + 1))
+      omega
 
 end OddTheorem1
-
