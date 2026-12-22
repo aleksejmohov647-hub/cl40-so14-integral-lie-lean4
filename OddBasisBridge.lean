@@ -21,29 +21,37 @@ def gConj (u : GaussK K) : GaussK K := (u.1, -u.2)
 
 def liftG (z : Int × Int) : GaussK K := (Int.cast z.1, Int.cast z.2)
 
-theorem liftG_mul (u v : Int × Int) :
+private theorem liftG_mul (u v : Int × Int) :
     liftG (K := K) (OddPhase.mul u v) = gMul (liftG u) (liftG v) := by
   apply Prod.ext <;> dsimp only [liftG, OddPhase.mul, gMul] <;> grind
 
-theorem liftG_conj (u : Int × Int) :
+private theorem liftG_conj (u : Int × Int) :
     liftG (K := K) (OddPhase.conj u) = gConj (liftG u) := by
   apply Prod.ext <;> dsimp only [liftG, OddPhase.conj, gConj] <;> grind
 
-theorem gConj_gMul (u v : GaussK K) :
+private theorem gConj_gMul (u v : GaussK K) :
     gConj (gMul u v) = gMul (gConj v) (gConj u) := by
   apply Prod.ext <;> dsimp only [gConj, gMul] <;> grind
 
-theorem slot_injective {m : Nat} {a b : Bool} {r c : Fin m}
+private theorem gMul_gConj (u : GaussK K) :
+    gMul u (gConj u) = (u.1 * u.1 + u.2 * u.2, 0) := by
+  apply Prod.ext <;> dsimp only [gMul, gConj] <;> grind
+
+private theorem slot_false_val {m : Nat} (r : Fin m) : (slot false r).val = r.val := rfl
+
+private theorem slot_true_val {m : Nat} (r : Fin m) : (slot true r).val = m + r.val := rfl
+
+private theorem slot_injective {m : Nat} {a b : Bool} {r c : Fin m}
     (h : slot a r = slot b c) : a = b ∧ r = c := by
   have hv := congrArg Fin.val h
   cases a <;> cases b
-  · simp only [slot, Bool.false_eq_true, ite_false] at hv
+  · rw [slot_false_val, slot_false_val] at hv
     exact ⟨rfl, Fin.ext hv⟩
-  · simp only [slot, Bool.false_eq_true, ite_false, ite_true] at hv
-    have := r.isLt; have := c.isLt; omega
-  · simp only [slot, Bool.false_eq_true, ite_true, ite_false] at hv
-    have := r.isLt; have := c.isLt; omega
-  · simp only [slot, ite_true] at hv
-    have := r.isLt; have := c.isLt; omega
+  · rw [slot_false_val, slot_true_val] at hv
+    have := r.isLt; omega
+  · rw [slot_true_val, slot_false_val] at hv
+    have := c.isLt; omega
+  · rw [slot_true_val, slot_true_val] at hv
+    exact ⟨rfl, Fin.ext (by omega)⟩
 
 end OddScalar
