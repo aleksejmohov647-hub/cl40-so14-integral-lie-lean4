@@ -41,6 +41,7 @@ def unslotA {m : Nat} (row : Fin (m + m)) : Bool :=
 def unslotR {m : Nat} (row : Fin (m + m)) : Fin m :=
   if h : row.val < m then ⟨row.val, h⟩
   else ⟨row.val - m, by have := row.isLt; omega⟩
+
 theorem slot_unslot {m : Nat} (row : Fin (m + m)) :
     slot (unslotA row) (unslotR row) = row := by
   apply Fin.ext
@@ -50,8 +51,11 @@ theorem slot_unslot {m : Nat} (row : Fin (m + m)) :
     rw [ha, hr]; rfl
   · have ha : unslotA row = true := decide_eq_true (by omega)
     have hr : unslotR row = ⟨row.val - m, by have := row.isLt; omega⟩ := dif_neg h
-    rw [ha, hr]; dsimp only [slot]; omega
+    rw [ha, hr]; simp only [slot, ite_true]; have := row.isLt; omega
 
+theorem unslot_slot {m : Nat} (a : Bool) (r : Fin m) :
+    unslotA (slot a r) = a ∧ unslotR (slot a r) = r :=
+  slot_injective (slot_unslot (slot a r))
 
 /-- Unitary basis-change matrix U indexing rows by paired slots `Fin ((2^d - 1) + (2^d - 1))`
     and columns by retained mask indices `x : Fin (2 ^ (d + 1) - 2)`. -/
