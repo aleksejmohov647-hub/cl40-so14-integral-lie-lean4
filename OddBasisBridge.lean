@@ -215,4 +215,40 @@ theorem basisPhase_mul_conj (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
     gMul (basisPhase n a r) (gConj (basisPhase n a r)) = gOne :=
   gMul_gConj_unit (basisWeight_sq n a r) (basisPhase n a r) (basisPhase_unit n a r)
 
+def basisU (n : Nat) (i : Fin (halfDim n + halfDim n)) (x : Fin (workDim n)) : GaussInt :=
+  cond (wordMask n (unslotA i) (unslotR i) == x.val + 1)
+       (basisPhase n (unslotA i) (unslotR i)) gZero
+
+def basisUStar (n : Nat) (x : Fin (workDim n)) (i : Fin (halfDim n + halfDim n)) : GaussInt :=
+  gConj (basisU n i x)
+
+theorem basisU_slot (n : Nat) (a : Bool) (r : Fin (halfDim n)) (x : Fin (workDim n)) :
+    basisU n (slotIdx a r) x = cond (wordMask n a r == x.val + 1) (basisPhase n a r) gZero := by
+  unfold basisU
+  rw [(unslot_slotIdx a r).1, (unslot_slotIdx a r).2]
+
+theorem basisUStar_slot (n : Nat) (a : Bool) (r : Fin (halfDim n)) (x : Fin (workDim n)) :
+    basisUStar n x (slotIdx a r) =
+      cond (wordMask n a r == x.val + 1) (gConj (basisPhase n a r)) gZero := by
+  unfold basisUStar
+  rw [basisU_slot]
+  cases (wordMask n a r == x.val + 1) <;> rfl
+
+theorem basisU_UStar_offdiag (n : Nat) {a b : Bool} {r c : Fin (halfDim n)}
+    (hne : a ≠ b ∨ r ≠ c) (x : Fin (workDim n)) :
+    gMul (basisU n (slotIdx a r) x) (basisUStar n x (slotIdx b c)) = gZero := by
+  rw [basisU_slot, basisUStar_slot]
+  cases h1 : (wordMask n a r == x.val + 1)
+  · rfl
+  · cases h2 : (wordMask n b c == x.val + 1)
+    · rfl
+    · exfalso
+      have heq1 : wordMask n a r = x.val + 1 := eq_of_beq h1
+      have heq2 : wordMask n b c = x.val + 1 := eq_of_beq h2
+      have ⟨ha, hr⟩ := wordMask_inj (heq1.trans heq2.symm)
+      rcases hne with hneA | hneR
+      · exact hneA ha
+      · exact hneR hr
+
 end OddTheorem1
+
