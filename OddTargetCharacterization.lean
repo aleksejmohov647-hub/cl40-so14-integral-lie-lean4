@@ -908,10 +908,11 @@ private theorem diag_sum_zero (B : MatrixK K m) (hm : 0 < m) (htr : traceK B = 0
     intro a; rw [diagTerm_entry2]; dsimp only
     by_cases ha : a < m
     · rw [dite_eq_left ha, dite_eq_left ha]
-      rw [ite_eq_left (c := (0 : Nat) = 0 ∧ (0 : Nat) = 0) ⟨rfl, rfl⟩]
       by_cases ha0 : a = 0
-      · subst ha0; grind
-      · rw [ite_eq_right (c := (0 : Nat) = a ∧ (0 : Nat) = a) (fun ⟨h, _⟩ => ha0 h.symm)]; grind
+      · subst ha0
+        simp only [and_self, ite_true]; grind
+      · rw [ite_eq_right (c := (0 : Nat) = a ∧ (0 : Nat) = a) (fun ⟨h, _⟩ => ha0 h.symm),
+            ite_eq_left (c := (0 : Nat) = 0 ∧ (0 : Nat) = 0) ⟨rfl, rfl⟩]; grind
     · rw [dite_eq_right ha, dite_eq_right ha]; grind
   have hneg : ∀ k,
       total k (fun a => -(if ha : a < m then B ⟨a, ha⟩ ⟨a, ha⟩ else 0)) =
@@ -919,7 +920,10 @@ private theorem diag_sum_zero (B : MatrixK K m) (hm : 0 < m) (htr : traceK B = 0
     intro k
     induction k with
     | zero => dsimp only [total]; grind
-    | succ t ih => rw [total, total, ih]; grind
+    | succ t ih =>
+      dsimp only [total]
+      rw [ih]
+      grind
   rw [total_congr (k := m) (fun a _ => hs a), hneg m]
   change -traceK B = B ⟨0, hm⟩ ⟨0, hm⟩
   rw [htr]; grind
@@ -933,8 +937,7 @@ private theorem diag_sum_pos (B : MatrixK K m) (hm : 0 < m) {r : Fin m} (hr0 : r
       rw [ite_eq_right (c := r.val = 0 ∧ r.val = 0) (fun ⟨h, _⟩ => hr0 h)]
       by_cases har : a = r.val
       · subst har
-        rw [ite_eq_left (c := a = a ∧ a = a) ⟨rfl, rfl⟩,
-            ite_eq_left (c := a = a) rfl]; grind
+        simp only [and_self, ite_true]; grind
       · rw [ite_eq_right (c := r.val = a ∧ r.val = a) (fun ⟨h, _⟩ => har h.symm),
             ite_eq_right (c := a = r.val) har]; grind
     · rw [dite_eq_right ha,
