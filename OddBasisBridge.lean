@@ -393,6 +393,62 @@ theorem matMulG_U_UStar {n : Nat} (hn : 2 ≤ n) :
     rw [hfn]
     exact sumGauss_zero (workDim n)
 
+theorem matMulG_id_right {p q : Nat} (A : Fin p → Fin q → GaussInt) :
+    matMulG A (matIdG q) = A := by
+  funext i j
+  unfold matMulG matIdG
+  have hfn :
+      (fun k => if hk : k < q then gMul (A i ⟨k, hk⟩) (cond (k == j.val) gOne gZero) else gZero) =
+      (fun k => cond (j.val == k) (A i j) gZero) := by
+    funext k
+    by_cases hk : k < q
+    · rw [dif_pos hk]
+      by_cases hkj : k = j.val
+      · subst k
+        have hj : (⟨j.val, hk⟩ : Fin q) = j := Fin.ext rfl
+        rw [hj, beq_iff_eq.mpr rfl]
+        dsimp only [cond, gMul, gOne]; apply Prod.ext <;> dsimp only <;> omega
+      · rw [beq_eq_false_iff_ne.mpr hkj, beq_eq_false_iff_ne.mpr (Ne.symm hkj)]
+        dsimp only [cond, gMul, gZero]; apply Prod.ext <;> dsimp only <;> omega
+    · rw [dif_neg hk]
+      have hjne : j.val ≠ k := by have := j.isLt; omega
+      rw [beq_eq_false_iff_ne.mpr hjne]; rfl
+  rw [hfn]
+  exact sumGauss_single q j.val j.isLt (A i j)
+
+def conjByU (n : Nat) (M : Fin (workDim n) → Fin (workDim n) → GaussInt) :
+    Fin (halfDim n + halfDim n) → Fin (halfDim n + halfDim n) → GaussInt :=
+  matMulG (matMulG (basisU n) M) (basisUStar n)
+
+theorem conjByU_id {n : Nat} (hn : 2 ≤ n) :
+    conjByU n (matIdG (workDim n)) = matIdG (halfDim n + halfDim n) := by
+  unfold conjByU
+  rw [matMulG_id_right, matMulG_U_UStar hn]
+
+def targetLieDim (n : Nat) : Option Nat :=
+  if 3 ≤ n ∧ n % 2 = 1 then
+    let m := halfDim n
+    some (cond (n % 4 == 3) (m * (m - 1)) (m * m - 1))
+  else
+    none
+
+theorem odd_lie_dim_benchmarks :
+    targetLieDim 3 = some 6 ∧
+    targetLieDim 5 = some 224 ∧
+    targetLieDim 7 = some 3906 ∧
+    targetLieDim 1 = none ∧
+    targetLieDim 4 = none := by
+  decide
+
 end OddTheorem1
+
+#print axioms OddTheorem1.volumeEps_unit
+#print axioms OddTheorem1.wordMask_inj
+#print axioms OddTheorem1.wordMask_unmask
+#print axioms OddTheorem1.unmask_wordMask
+#print axioms OddTheorem1.matMulG_U_UStar
+#print axioms OddTheorem1.conjByU_id
+#print axioms OddTheorem1.odd_lie_dim_benchmarks
+
 
 
