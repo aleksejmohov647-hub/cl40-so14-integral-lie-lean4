@@ -513,5 +513,52 @@ private theorem skewTerm_mem_target (s : Bool) (A : MatrixK K m) (a b : Nat) :
     · rw [dite_eq_right hb]; exact Target.zero (s := s)
   · rw [dite_eq_right ha]; exact Target.zero (s := s)
 
+private theorem skewTerm_entry1 (A : MatrixK K m) (a b : Nat) (r c : Fin m) :
+    (skewTerm A a b).1 r c =
+      if a < b then
+        (if a = r.val ∧ b = c.val then A r c
+         else if a = c.val ∧ b = r.val then -A c r
+         else 0)
+      else 0 := by
+  dsimp only [skewTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    by_cases hb : b < m
+    · rw [dite_eq_left hb]
+      by_cases hab : a < b
+      · rw [if_pos hab, if_pos hab, skew_term_entry A ha hb hab]
+      · rw [if_neg hab, if_neg hab]
+    · rw [dite_eq_right hb]
+      by_cases hab : a < b
+      · rw [if_pos hab,
+            ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => hb (h.2 ▸ c.isLt)),
+            ite_eq_right (c := a = c.val ∧ b = r.val) (fun h => hb (h.2 ▸ r.isLt))]
+      · rw [if_neg hab]
+  · rw [dite_eq_right ha]
+    by_cases hab : a < b
+    · rw [if_pos hab,
+          ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => ha (h.1 ▸ r.isLt)),
+          ite_eq_right (c := a = c.val ∧ b = r.val) (fun h => ha (h.1 ▸ c.isLt))]
+    · rw [if_neg hab]
+
+private theorem skew_sum_upper (A : MatrixK K m) {r c : Fin m} (hrc : r.val < c.val) :
+    total m (fun a => total m (fun b => (skewTerm A a b).1 r c)) = A r c := by
+  have hs : ∀ a b, (skewTerm A a b).1 r c = if a = r.val ∧ b = c.val then A r c else 0 := by
+    intro a b; rw [skewTerm_entry1]
+    by_cases hab : a < b
+    · rw [if_pos hab]
+      by_cases hp : a = r.val ∧ b = c.val
+      · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp,
+            ite_eq_left (c := a = r.val ∧ b = c.val) hp]
+      · have h2 : ¬ (a = c.val ∧ b = r.val) := fun ⟨h2a, h2b⟩ => by omega
+        rw [ite_eq_right (c := a = r.val ∧ b = c.val) hp,
+            ite_eq_right (c := a = c.val ∧ b = r.val) h2,
+            ite_eq_right (c := a = r.val ∧ b = c.val) hp]
+    · rw [if_neg hab,
+          ite_eq_right (c := a = r.val ∧ b = c.val) (fun ⟨ha', hb'⟩ => hab (by omega))]
+  rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
+      total_double_single r.val c.val r.isLt c.isLt (A r c)]
+
 end OddScalar
+
 
