@@ -190,4 +190,34 @@ theorem gConj_gMul_unit {s : Int} (hs : s * s = 1) (u : GaussInt)
     apply Prod.ext <;> dsimp only <;>
     (repeat rw [Int.mul_neg]) <;> (repeat rw [Int.neg_mul]) <;> omega
 
+def popcountBits : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, w => popcountBits k w + cond (w.testBit k) 1 0
+
+def basisWeight (n : Nat) (a : Bool) (r : Fin (halfDim n)) : Int :=
+  let w := wordMask n a r
+  cond ((popcountBits n w / 2) % 2 == 0) 1 (-1)
+
+theorem basisWeight_sq (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
+    basisWeight n a r * basisWeight n a r = 1 := by
+  unfold basisWeight
+  cases ((popcountBits n (wordMask n a r) / 2) % 2 == 0) <;> rfl
+
+def basisPhase (n : Nat) (a : Bool) (r : Fin (halfDim n)) : GaussInt :=
+  let s := basisWeight n a r
+  cond a (0, s) (s, 0)
+
+theorem basisPhase_unit (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
+    basisPhase n a r = (basisWeight n a r, 0) ∨
+    basisPhase n a r = (0, basisWeight n a r) := by
+  cases a
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+theorem basisPhase_mul_conj (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
+    gMul (basisPhase n a r) (gConj (basisPhase n a r)) = gOne :=
+  gMul_gConj_unit (basisWeight_sq n a r) (basisPhase n a r) (basisPhase_unit n a r)
+
 end OddTheorem1
+
+
