@@ -473,6 +473,42 @@ private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb :
       have hp2 : ¬ (a = c.val ∧ b = r.val) := fun h => h2 ⟨Fin.ext h.2.symm, Fin.ext h.1.symm⟩
       simp only [h1, h2, hp1, hp2, ite_false]; grind
 
+private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb : b < m)
+    (hab : a < b) (r c : Fin m) :
+    (mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)).1 r c =
+      if a = r.val ∧ b = c.val then A r c
+      else if a = c.val ∧ b = r.val then -A c r
+      else 0 := by
+  dsimp only [mulP, scale]
+  rw [skewUnit_entry]
+  by_cases h1 : r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩
+  · have hp : a = r.val ∧ b = c.val := ⟨(congrArg Fin.val h1.1).symm, (congrArg Fin.val h1.2).symm⟩
+    have h2 : ¬ (r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) := fun h => by
+      have := congrArg Fin.val h1.1; have := congrArg Fin.val h.1; omega
+    have er : (⟨a, ha⟩ : Fin m) = r := h1.1.symm
+    have ec : (⟨b, hb⟩ : Fin m) = c := h1.2.symm
+    rw [ite_eq_left (c := r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩) h1,
+        ite_eq_right (c := r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) h2,
+        ite_eq_left (c := a = r.val ∧ b = c.val) hp, er, ec]
+    grind
+  · by_cases h2 : r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩
+    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
+      have hp2 : a = c.val ∧ b = r.val := ⟨(congrArg Fin.val h2.2).symm, (congrArg Fin.val h2.1).symm⟩
+      have ec : (⟨a, ha⟩ : Fin m) = c := h2.2.symm
+      have er : (⟨b, hb⟩ : Fin m) = r := h2.1.symm
+      rw [ite_eq_right (c := r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩) h1,
+          ite_eq_left (c := r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) h2,
+          ite_eq_right (c := a = r.val ∧ b = c.val) hp1,
+          ite_eq_left (c := a = c.val ∧ b = r.val) hp2, ec, er]
+      grind
+    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
+      have hp2 : ¬ (a = c.val ∧ b = r.val) := fun h => h2 ⟨Fin.ext h.2.symm, Fin.ext h.1.symm⟩
+      rw [ite_eq_right (c := r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩) h1,
+          ite_eq_right (c := r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) h2,
+          ite_eq_right (c := a = r.val ∧ b = c.val) hp1,
+          ite_eq_right (c := a = c.val ∧ b = r.val) hp2]
+      grind
+
 private def skewTerm (A : MatrixK K m) (a b : Nat) : PairK K m :=
   if ha : a < m then
     if hb : b < m then
