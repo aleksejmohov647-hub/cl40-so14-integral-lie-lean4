@@ -441,7 +441,6 @@ private theorem total_double_single (p q : Nat) (hp : p < m) (hq : q < m) (x : K
       exact total_eq_zero (fun b _ => ite_eq_right (c := a = p ∧ b = q) (fun h => hap h.1))
   rw [total_congr (k := m) (fun a _ => hinner a), total_single p hp x]
 
--- Замена строк 444–560 в OddTargetCharacterization.lean:
 private theorem skewUnit_entry (i j r c : Fin m) :
     (liftM K (skewUnit i j) r c : K) =
       (if r = i ∧ c = j then 1 else 0) - (if r = j ∧ c = i then 1 else 0) := by
@@ -457,7 +456,7 @@ private theorem skewUnit_entry (i j r c : Fin m) :
     · rw [ite_eq_right (c := r = j ∧ c = i) h2]; grind
 
 private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb : b < m)
-    (r c : Fin m) :
+    (hab : a < b) (r c : Fin m) :
     (mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)).1 r c =
       if a = r.val ∧ b = c.val then A r c
       else if a = c.val ∧ b = r.val then -A c r
@@ -491,53 +490,5 @@ private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb :
           ite_eq_right (c := a = r.val ∧ b = c.val) hp1,
           ite_eq_right (c := a = c.val ∧ b = r.val) hp2]
       grind
-
-private def skewTerm (A : MatrixK K m) (a b : Nat) : PairK K m :=
-  if ha : a < m then
-    if hb : b < m then
-      if a < b then
-        mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)
-      else (fun _ _ => 0, fun _ _ => 0)
-    else (fun _ _ => 0, fun _ _ => 0)
-  else (fun _ _ => 0, fun _ _ => 0)
-
-private theorem skewTerm_mem_target (s : Bool) (A : MatrixK K m) (a b : Nat) :
-    Target K m s (skewTerm A a b) := by
-  dsimp only [skewTerm]
-  by_cases ha : a < m
-  · rw [dite_eq_left ha]
-    by_cases hb : b < m
-    · rw [dite_eq_left hb]
-      by_cases hab : a < b
-      · rw [ite_eq_left hab]; exact Target.smul _ (skewUnit_mem_target_left s _ _)
-      · rw [ite_eq_right hab]; exact Target.zero
-    · rw [dite_eq_right hb]; exact Target.zero
-  · rw [dite_eq_right ha]; exact Target.zero
-
-private theorem skew_sum_upper (A : MatrixK K m) {r c : Fin m} (hrc : r.val < c.val) :
-    total m (fun a => total m (fun b => (skewTerm A a b).1 r c)) = A r c := by
-  have hs : ∀ a b, (skewTerm A a b).1 r c = if a = r.val ∧ b = c.val then A r c else 0 := by
-    intro a b; dsimp only [skewTerm]
-    by_cases ha : a < m
-    · rw [dite_eq_left ha]
-      by_cases hb : b < m
-      · rw [dite_eq_left hb]
-        by_cases hab : a < b
-        · rw [ite_eq_left hab, skew_term_entry A ha hb]
-          by_cases hp : a = r.val ∧ b = c.val
-          · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp,
-                ite_eq_left (c := a = r.val ∧ b = c.val) hp]
-          · have h2 : ¬ (a = c.val ∧ b = r.val) := fun h => by omega
-            rw [ite_eq_right (c := a = r.val ∧ b = c.val) hp,
-                ite_eq_right (c := a = c.val ∧ b = r.val) h2,
-                ite_eq_right (c := a = r.val ∧ b = c.val) hp]
-        · rw [ite_eq_right hab,
-              ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => hab (by omega))]
-      · rw [dite_eq_right hb,
-            ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => hb (h.2 ▸ c.isLt))]
-    · rw [dite_eq_right ha,
-          ite_eq_right (c := a = r.val ∧ b = c.val) (fun h => ha (h.1 ▸ r.isLt))]
-  rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
-      total_double_single r.val c.val r.isLt c.isLt (A r c)]
 
 end OddScalar
