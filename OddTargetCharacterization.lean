@@ -506,7 +506,8 @@ private theorem skew_sum_upper (A : MatrixK K m) {r c : Fin m} (hrc : r.val < c.
         by_cases hab : a < b
         · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
           by_cases hp : a = r.val ∧ b = c.val
-          · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp]
+          · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp,
+                ite_eq_left (c := a = r.val ∧ b = c.val) hp]
           · have h2 : ¬ (a = c.val ∧ b = r.val) := fun h => by omega
             rw [ite_eq_right (c := a = r.val ∧ b = c.val) hp,
                 ite_eq_right (c := a = c.val ∧ b = r.val) h2,
