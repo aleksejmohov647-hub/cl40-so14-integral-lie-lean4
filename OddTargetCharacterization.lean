@@ -704,6 +704,7 @@ private theorem sym_term_entry (B : MatrixK K m) {a b : Nat} (ha : a < m) (hb : 
           ite_eq_right (c := a = c.val ∧ b = r.val) hp2]
       grind
 
+-- Замена строк 707–730 в OddTargetCharacterization.lean:
 private def symOffTerm (B : MatrixK K m) (a b : Nat) : PairK K m :=
   if ha : a < m then
     if hb : b < m then
@@ -722,8 +723,8 @@ private theorem symOffTerm_mem_target (B : MatrixK K m) (a b : Nat) :
     · rw [dite_eq_left hb]
       by_cases hab : a < b
       · rw [ite_eq_left hab]
-        have hne : (⟨a, ha⟩ : Fin m) ≠ ⟨b, hb⟩ := fun h => by
-          have := congrArg Fin.val h; omega
+        have hne : (⟨a, ha⟩ : Fin m) ≠ ⟨b, hb⟩ :=
+          fun h => Nat.ne_of_lt hab (congrArg Fin.val h)
         exact Target.smul _ (symUnit_mem_target_right hne)
       · rw [ite_eq_right hab]; exact Target.zero (s := false)
     · rw [dite_eq_right hb]; exact Target.zero (s := false)
