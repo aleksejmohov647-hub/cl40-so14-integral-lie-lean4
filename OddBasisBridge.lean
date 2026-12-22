@@ -266,15 +266,14 @@ theorem basisUStar_slot (n : Nat) (a : Bool) (r : Fin (halfDim n)) (x : Fin (wor
   unfold basisUStar
   rw [basisU_slot]
   cases (wordMask n a r == x.val + 1) <;> rfl
-
 theorem basisU_UStar_offdiag (n : Nat) {a b : Bool} {r c : Fin (halfDim n)}
     (hne : a ≠ b ∨ r ≠ c) (x : Fin (workDim n)) :
     gMul (basisU n (slotIdx a r) x) (basisUStar n x (slotIdx b c)) = gZero := by
   rw [basisU_slot, basisUStar_slot]
   cases h1 : (wordMask n a r == x.val + 1)
-  · rfl
+  · dsimp only [cond, gMul, gZero]; apply Prod.ext <;> dsimp only <;> omega
   · cases h2 : (wordMask n b c == x.val + 1)
-    · rfl
+    · dsimp only [cond, gMul, gZero]; apply Prod.ext <;> dsimp only <;> omega
     · exfalso
       have heq1 : wordMask n a r = x.val + 1 := eq_of_beq h1
       have heq2 : wordMask n b c = x.val + 1 := eq_of_beq h2
@@ -284,3 +283,4 @@ theorem basisU_UStar_offdiag (n : Nat) {a b : Bool} {r c : Fin (halfDim n)}
       · exact hneR hr
 
 end OddTheorem1
+
