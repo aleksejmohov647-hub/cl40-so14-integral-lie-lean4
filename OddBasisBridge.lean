@@ -57,7 +57,6 @@ theorem volumeEps_unit {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
   · exact Or.inl (volumeEps_mod4_three h3)
   · exact Or.inr (volumeEps_mod4_one h1)
 
--- OddTheorem1_Standalone.lean | Блок 2 (финал, 58 строк)
 namespace OddTheorem1
 
 def slotIdx {m : Nat} (a : Bool) (r : Fin m) : Fin (m + m) :=
@@ -66,7 +65,7 @@ def slotIdx {m : Nat} (a : Bool) (r : Fin m) : Fin (m + m) :=
 theorem slotIdx_inj {m : Nat} {a b : Bool} {r c : Fin m}
     (h : slotIdx a r = slotIdx b c) : a = b ∧ r = c := by
   have hv := congrArg Fin.val h
-  cases a <;> cases b <;> simp only [slotIdx, ↓reduceIte] at hv
+  cases a <;> cases b <;> simp only [slotIdx, ↓reduceIte, Bool.false_eq_true] at hv
   · exact ⟨rfl, Fin.ext hv⟩
   · have := r.isLt; omega
   · have := c.isLt; omega
@@ -106,13 +105,12 @@ theorem wordMask_bounds {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)
     | succ k => rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
   have h1 : 1 ≤ n - 1 := by omega
   have h2 : 2 ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by decide) h1
-  cases a <;> simp <;> omega
+  cases a <;> simp only [↓reduceIte, Bool.false_eq_true] <;> omega
 
 theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
     wordMask n (!a) r = (2 ^ n - 1) - wordMask n a r := by
   have hb := (wordMask_bounds hn a r).2
   unfold workDim wordMask at *
-  cases a <;> simp <;> omega
+  cases a <;> simp only [Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] <;> omega
 
 end OddTheorem1
-
