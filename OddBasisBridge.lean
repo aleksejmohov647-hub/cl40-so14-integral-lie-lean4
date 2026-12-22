@@ -160,3 +160,37 @@ theorem unmask_wordMask {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)
   omega
 
 end OddTheorem1
+abbrev GaussInt := Int × Int
+
+def gZero : GaussInt := (0, 0)
+def gOne : GaussInt := (1, 0)
+def gI : GaussInt := (0, 1)
+def gAdd (z w : GaussInt) : GaussInt := (z.1 + w.1, z.2 + w.2)
+def gSub (z w : GaussInt) : GaussInt := (z.1 - w.1, z.2 - w.2)
+def gConj (z : GaussInt) : GaussInt := (z.1, -z.2)
+
+def gMul (z w : GaussInt) : GaussInt :=
+  (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1)
+
+def gScaleInt (k : Int) (z : GaussInt) : GaussInt := (k * z.1, k * z.2)
+
+theorem gMul_gConj_unit {s : Int} (hs : s * s = 1) (u : GaussInt)
+    (hu : u = (s, 0) ∨ u = (0, s)) :
+    gMul u (gConj u) = gOne := by
+  rcases hu with rfl | rfl <;>
+    dsimp only [gMul, gConj, gOne] <;>
+    apply Prod.ext <;> dsimp only <;>
+    simp only [Int.neg_zero, Int.mul_zero, Int.zero_mul, Int.sub_zero, Int.add_zero,
+      Int.zero_add, Int.neg_mul, Int.mul_neg, Int.neg_neg] <;>
+    first | exact hs | rfl
+
+theorem gConj_gMul_unit {s : Int} (hs : s * s = 1) (u : GaussInt)
+    (hu : u = (s, 0) ∨ u = (0, s)) :
+    gMul (gConj u) u = gOne := by
+  rcases hu with rfl | rfl <;>
+    dsimp only [gMul, gConj, gOne] <;>
+    apply Prod.ext <;> dsimp only <;>
+    simp only [Int.neg_zero, Int.mul_zero, Int.zero_mul, Int.sub_zero, Int.add_zero,
+      Int.zero_add, Int.neg_mul, Int.mul_neg, Int.neg_neg] <;>
+    first | exact hs | rfl
+end OddTheorem1
