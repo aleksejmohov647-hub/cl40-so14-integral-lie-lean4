@@ -194,8 +194,7 @@ def popcountBits : Nat → Nat → Nat
   | k + 1, w => popcountBits k w + cond (w.testBit k) 1 0
 
 def basisWeight (n : Nat) (a : Bool) (r : Fin (halfDim n)) : Int :=
-  let w := wordMask n a r
-  cond ((popcountBits n w / 2) % 2 == 0) 1 (-1)
+  cond ((popcountBits n (wordMask n a r) / 2) % 2 == 0) 1 (-1)
 
 theorem basisWeight_sq (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
     basisWeight n a r * basisWeight n a r = 1 := by
@@ -203,8 +202,7 @@ theorem basisWeight_sq (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
   cases ((popcountBits n (wordMask n a r) / 2) % 2 == 0) <;> rfl
 
 def basisPhase (n : Nat) (a : Bool) (r : Fin (halfDim n)) : GaussInt :=
-  let s := basisWeight n a r
-  cond a (0, s) (s, 0)
+  cond a (0, basisWeight n a r) (basisWeight n a r, 0)
 
 theorem basisPhase_unit (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
     basisPhase n a r = (basisWeight n a r, 0) ∨
@@ -218,5 +216,3 @@ theorem basisPhase_mul_conj (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
   gMul_gConj_unit (basisWeight_sq n a r) (basisPhase n a r) (basisPhase_unit n a r)
 
 end OddTheorem1
-
-
