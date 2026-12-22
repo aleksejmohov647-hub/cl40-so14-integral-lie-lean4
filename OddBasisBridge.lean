@@ -92,3 +92,29 @@ theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
       omega
 
 end OddTheorem1
+namespace OddTheorem1
+
+private theorem two_mul_succ_lt_pow {n : Nat} (r : Fin (halfDim n)) :
+    2 * (r.val + 1) ≤ 2 ^ n - 2 := by
+  have hr : r.val < 2 ^ (n - 1) - 1 := r.isLt
+  cases n with
+  | zero => change r.val < 0 at hr; omega
+  | succ k =>
+      have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [Nat.pow_succ, Nat.mul_comm]
+      have hk : r.val < 2 ^ k - 1 := hr
+      omega
+
+theorem wordMask_inj {n : Nat} {a b : Bool} {r c : Fin (halfDim n)}
+    (h : wordMask n a r = wordMask n b c) : a = b ∧ r = c := by
+  cases a <;> cases b
+  · change r.val + 1 = c.val + 1 at h
+    exact ⟨rfl, Fin.ext (by omega)⟩
+  · have hr := two_mul_succ_lt_pow r; have hc := two_mul_succ_lt_pow c
+    change r.val + 1 = (2 ^ n - 1) - (c.val + 1) at h; omega
+  · have hr := two_mul_succ_lt_pow r; have hc := two_mul_succ_lt_pow c
+    change (2 ^ n - 1) - (r.val + 1) = c.val + 1 at h; omega
+  · have hr := two_mul_succ_lt_pow r; have hc := two_mul_succ_lt_pow c
+    change (2 ^ n - 1) - (r.val + 1) = (2 ^ n - 1) - (c.val + 1) at h
+    exact ⟨rfl, Fin.ext (by omega)⟩
+
+end OddTheorem1
