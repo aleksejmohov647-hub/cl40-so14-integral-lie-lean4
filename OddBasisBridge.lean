@@ -282,5 +282,32 @@ theorem basisU_UStar_offdiag (n : Nat) {a b : Bool} {r c : Fin (halfDim n)}
       · exact hneA ha
       · exact hneR hr
 
+
+theorem basisU_UStar_diag (n : Nat) (a : Bool) (r : Fin (halfDim n)) (x : Fin (workDim n)) :
+    gMul (basisU n (slotIdx a r) x) (basisUStar n x (slotIdx a r)) =
+      cond (wordMask n a r == x.val + 1) gOne gZero := by
+  rw [basisU_slot, basisUStar_slot]
+  cases h : (wordMask n a r == x.val + 1)
+  · dsimp only [cond, gMul, gZero]; apply Prod.ext <;> dsimp only <;> omega
+  · dsimp only [cond]; exact basisPhase_mul_conj n a r
+
+def sumGauss : Nat → (Nat → GaussInt) → GaussInt
+  | 0, _ => gZero
+  | k + 1, f => gAdd (sumGauss k f) (f k)
+
+def matMulG {p q r : Nat} (A : Fin p → Fin q → GaussInt) (B : Fin q → Fin r → GaussInt) :
+    Fin p → Fin r → GaussInt :=
+  fun i j => sumGauss q (fun k => if hk : k < q then gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j) else gZero)
+
+def matIdG (p : Nat) : Fin p → Fin p → GaussInt :=
+  fun i j => cond (i.val == j.val) gOne gZero
+
+private theorem sumGauss_zero : ∀ k : Nat, sumGauss k (fun _ => gZero) = gZero
+  | 0 => rfl
+  | k + 1 => by
+      dsimp only [sumGauss]
+      rw [sumGauss_zero k]
+      rfl
+
 end OddTheorem1
 
