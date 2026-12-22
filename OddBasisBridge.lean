@@ -337,5 +337,33 @@ theorem sumGauss_single : ∀ (k idx : Nat) (hk : idx < k) (v : GaussInt),
         rw [ih idx (by omega) v, hne]
         dsimp only [cond, gAdd, gZero]; apply Prod.ext <;> dsimp only <;> omega
 
+theorem matMulG_U_UStar_diag {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
+    matMulG (basisU n) (basisUStar n) (slotIdx a r) (slotIdx a r) = gOne := by
+  unfold matMulG
+  have hb := wordMask_bounds hn a r
+  unfold workDim at hb
+  have hidx : wordMask n a r - 1 < workDim n := by unfold workDim; omega
+  have hfn :
+      (fun k => if hk : k < workDim n then
+        gMul (basisU n (slotIdx a r) ⟨k, hk⟩) (basisUStar n ⟨k, hk⟩ (slotIdx a r))
+        else gZero) =
+      (fun k => cond (wordMask n a r - 1 == k) gOne gZero) := by
+    funext k
+    by_cases hk : k < workDim n
+    · rw [dif_pos hk, basisU_UStar_diag]
+      by_cases hkm : wordMask n a r = k + 1
+      · have hb1 : (wordMask n a r == k + 1) = true := beq_iff_eq.mpr hkm
+        have hb2 : (wordMask n a r - 1 == k) = true := beq_iff_eq.mpr (by omega)
+        rw [hb1, hb2]
+      · have hb1 : (wordMask n a r == k + 1) = false := beq_eq_false_iff_ne.mpr hkm
+        have hb2 : (wordMask n a r - 1 == k) = false := beq_eq_false_iff_ne.mpr (by omega)
+        rw [hb1, hb2]
+    · rw [dif_neg hk]; unfold workDim at hk
+      have hb2 : (wordMask n a r - 1 == k) = false := beq_eq_false_iff_ne.mpr (by omega)
+      rw [hb2]; rfl
+  rw [hfn]
+  exact sumGauss_single (workDim n) (wordMask n a r - 1) hidx gOne
+
 end OddTheorem1
+
 
