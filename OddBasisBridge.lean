@@ -152,12 +152,12 @@ theorem wordRow_slot (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
     have hw := congrArg (fun row => word d (unslotA row) (unslotR row)) h
     rw [word_wordRow] at hw
     have ⟨ha, hr⟩ := unslot_slot a r
-    rw [ha, hr] at hw; exact hw
+    rw [ha, hr] at hw; exact hw.symm
   · intro h
     have hw := word_wordRow d x
     have ⟨ha, hr⟩ := word_injective (h.trans hw.symm)
     have hrow := slot_unslot (wordRow d x)
-    rw [← ha, ← hr] at hrow; exact hrow
+    rw [← ha, ← hr] at hrow; exact hrow.symm
 
 def gAdd (u v : GaussK K) : GaussK K := (u.1 + v.1, u.2 + v.2)
 def gZero : GaussK K := (0, 0)
