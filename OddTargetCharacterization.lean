@@ -441,40 +441,23 @@ private theorem total_double_single (p q : Nat) (hp : p < m) (hq : q < m) (x : K
       exact total_eq_zero (fun b _ => ite_eq_right (c := a = p ∧ b = q) (fun h => hap h.1))
   rw [total_congr (k := m) (fun a _ => hinner a), total_single p hp x]
 
+-- Замена строк 444–560 в OddTargetCharacterization.lean:
 private theorem skewUnit_entry (i j r c : Fin m) :
     (liftM K (skewUnit i j) r c : K) =
       (if r = i ∧ c = j then 1 else 0) - (if r = j ∧ c = i then 1 else 0) := by
   dsimp only [liftM, skewUnit, eUnit]
-  by_cases h1 : r = i ∧ c = j <;> by_cases h2 : r = j ∧ c = i <;>
-    simp only [h1, h2, ite_true, ite_false] <;> grind
+  by_cases h1 : r = i ∧ c = j
+  · rw [ite_eq_left (c := r = i ∧ c = j) h1]
+    by_cases h2 : r = j ∧ c = i
+    · rw [ite_eq_left (c := r = j ∧ c = i) h2]; grind
+    · rw [ite_eq_right (c := r = j ∧ c = i) h2]; grind
+  · rw [ite_eq_right (c := r = i ∧ c = j) h1]
+    by_cases h2 : r = j ∧ c = i
+    · rw [ite_eq_left (c := r = j ∧ c = i) h2]; grind
+    · rw [ite_eq_right (c := r = j ∧ c = i) h2]; grind
 
 private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb : b < m)
-    (hab : a < b) (r c : Fin m) :
-    (mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)).1 r c =
-      if a = r.val ∧ b = c.val then A r c
-      else if a = c.val ∧ b = r.val then -A c r
-      else 0 := by
-  dsimp only [mulP, scale]
-  rw [skewUnit_entry]
-  by_cases h1 : r = ⟨a, ha⟩ ∧ c = ⟨b, hb⟩
-  · have hp : a = r.val ∧ b = c.val := ⟨(congrArg Fin.val h1.1).symm, (congrArg Fin.val h1.2).symm⟩
-    have h2 : ¬ (r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩) := fun h => by
-      have := congrArg Fin.val h1.1; have := congrArg Fin.val h.1; omega
-    have er : (⟨a, ha⟩ : Fin m) = r := h1.1.symm
-    have ec : (⟨b, hb⟩ : Fin m) = c := h1.2.symm
-    simp only [h1, h2, hp, ite_true, ite_false, er, ec]; grind
-  · by_cases h2 : r = ⟨b, hb⟩ ∧ c = ⟨a, ha⟩
-    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
-      have hp2 : a = c.val ∧ b = r.val := ⟨(congrArg Fin.val h2.2).symm, (congrArg Fin.val h2.1).symm⟩
-      have ec : (⟨a, ha⟩ : Fin m) = c := h2.2.symm
-      have er : (⟨b, hb⟩ : Fin m) = r := h2.1.symm
-      simp only [h1, h2, hp1, hp2, ite_true, ite_false, ec, er]; grind
-    · have hp1 : ¬ (a = r.val ∧ b = c.val) := fun h => h1 ⟨Fin.ext h.1.symm, Fin.ext h.2.symm⟩
-      have hp2 : ¬ (a = c.val ∧ b = r.val) := fun h => h2 ⟨Fin.ext h.2.symm, Fin.ext h.1.symm⟩
-      simp only [h1, h2, hp1, hp2, ite_false]; grind
-
-private theorem skew_term_entry (A : MatrixK K m) {a b : Nat} (ha : a < m) (hb : b < m)
-    (hab : a < b) (r c : Fin m) :
+    (r c : Fin m) :
     (mulP (A ⟨a, ha⟩ ⟨b, hb⟩) (liftM K (skewUnit ⟨a, ha⟩ ⟨b, hb⟩), fun _ _ => 0)).1 r c =
       if a = r.val ∧ b = c.val then A r c
       else if a = c.val ∧ b = r.val then -A c r
@@ -540,7 +523,7 @@ private theorem skew_sum_upper (A : MatrixK K m) {r c : Fin m} (hrc : r.val < c.
       by_cases hb : b < m
       · rw [dite_eq_left hb]
         by_cases hab : a < b
-        · rw [ite_eq_left hab, skew_term_entry A ha hb hab]
+        · rw [ite_eq_left hab, skew_term_entry A ha hb]
           by_cases hp : a = r.val ∧ b = c.val
           · rw [ite_eq_left (c := a = r.val ∧ b = c.val) hp,
                 ite_eq_left (c := a = r.val ∧ b = c.val) hp]
