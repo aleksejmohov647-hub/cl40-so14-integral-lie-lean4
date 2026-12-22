@@ -32,7 +32,7 @@ theorem liftG_conj (u : Int × Int) :
 theorem slot_injective {m : Nat} {a b : Bool} {r c : Fin m}
     (h : slot a r = slot b c) : a = b ∧ r = c := by
   have hv := congrArg Fin.val h
-  cases a <;> cases b <;> dsimp only [slot] at hv <;>
+  cases a <;> cases b <;> simp only [slot, ite_true, ite_false] at hv <;>
     first | exact ⟨rfl, Fin.ext (by omega)⟩ | (have := r.isLt; have := c.isLt; omega)
 
 def unslotA {m : Nat} (row : Fin (m + m)) : Bool :=
@@ -47,10 +47,10 @@ theorem slot_unslot {m : Nat} (row : Fin (m + m)) :
   apply Fin.ext
   by_cases h : row.val < m
   · have ha : unslotA row = false := decide_eq_false (by omega)
-    have hr : unslotR row = ⟨row.val, h⟩ := dif_pos h
+    have hr : unslotR row = ⟨row.val, h⟩ := dite_eq_left h
     rw [ha, hr]; rfl
   · have ha : unslotA row = true := decide_eq_true (by omega)
-    have hr : unslotR row = ⟨row.val - m, by have := row.isLt; omega⟩ := dif_neg h
+    have hr : unslotR row = ⟨row.val - m, by have := row.isLt; omega⟩ := dite_eq_right h
     rw [ha, hr]; simp only [slot, ite_true]; have := row.isLt; omega
 
 theorem unslot_slot {m : Nat} (a : Bool) (r : Fin m) :
