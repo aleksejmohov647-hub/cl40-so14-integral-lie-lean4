@@ -142,11 +142,14 @@ theorem word_wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
     have ⟨ha, hr⟩ := unslot_slot true
       (⟨2 ^ d * 2 - 2 - (x.val + 1), wordRow_hi_lt x h⟩ : Fin (2 ^ d - 1))
     rw [ha, hr, word_true]
-    have hp : 2 ^ (d + 1) = 2 ^ d * 2 := Nat.pow_succ 2 d
-    have hx := x.isLt
-    rw [hp] at hx ⊢
-    dsimp only
+    have hx : x.val < 2 ^ d * 2 - 2 := by
+      have hlt := x.isLt
+      rw [Nat.pow_succ] at hlt
+      exact hlt
+    change 2 ^ (d + 1) - 1 - (2 ^ d * 2 - 2 - (x.val + 1) + 1) = x.val + 1
+    rw [Nat.pow_succ]
     omega
+
 
 theorem wordRow_slot (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
     (x : Fin (2 ^ (d + 1) - 2)) :
