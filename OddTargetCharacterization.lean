@@ -898,7 +898,80 @@ private theorem diagTerm_entry2 (B : MatrixK K m) (hm : 0 < m) (a : Nat) (r c : 
     simp only [h1, h0]
   · rw [dite_eq_right ha, dite_eq_right ha]
 
+private def diagMat (B : MatrixK K m) : MatrixK K m :=
+  fun r c => if r = c then B r r else 0
+
+private theorem diag_sum_zero (B : MatrixK K m) (hm : 0 < m) (htr : traceK B = 0) :
+    total m (fun a => (diagTerm B hm a).2 ⟨0, hm⟩ ⟨0, hm⟩) = B ⟨0, hm⟩ ⟨0, hm⟩ := by
+  have hs : ∀ a, (diagTerm B hm a).2 ⟨0, hm⟩ ⟨0, hm⟩ =
+      -(if ha : a < m then B ⟨a, ha⟩ ⟨a, ha⟩ else 0) := by
+    intro a; rw [diagTerm_entry2]; dsimp only
+    by_cases ha : a < m
+    · rw [dite_eq_left ha, dite_eq_left ha]
+      rw [ite_eq_left (c := (0 : Nat) = 0 ∧ (0 : Nat) = 0) ⟨rfl, rfl⟩]
+      by_cases ha0 : a = 0
+      · subst ha0; grind
+      · rw [ite_eq_right (c := (0 : Nat) = a ∧ (0 : Nat) = a) (fun ⟨h, _⟩ => ha0 h.symm)]; grind
+    · rw [dite_eq_right ha, dite_eq_right ha]; grind
+  have hneg : ∀ k,
+      total k (fun a => -(if ha : a < m then B ⟨a, ha⟩ ⟨a, ha⟩ else 0)) =
+      -total k (fun a => if ha : a < m then B ⟨a, ha⟩ ⟨a, ha⟩ else 0) := by
+    intro k
+    induction k with
+    | zero => dsimp only [total]; grind
+    | succ t ih => rw [total, total, ih]; grind
+  rw [total_congr (k := m) (fun a _ => hs a), hneg m]
+  change -traceK B = B ⟨0, hm⟩ ⟨0, hm⟩
+  rw [htr]; grind
+
+private theorem diag_sum_pos (B : MatrixK K m) (hm : 0 < m) {r : Fin m} (hr0 : r.val ≠ 0) :
+    total m (fun a => (diagTerm B hm a).2 r r) = B r r := by
+  have hs : ∀ a, (diagTerm B hm a).2 r r = if a = r.val then B r r else 0 := by
+    intro a; rw [diagTerm_entry2]
+    by_cases ha : a < m
+    · rw [dite_eq_left ha]
+      rw [ite_eq_right (c := r.val = 0 ∧ r.val = 0) (fun ⟨h, _⟩ => hr0 h)]
+      by_cases har : a = r.val
+      · subst har
+        rw [ite_eq_left (c := a = a ∧ a = a) ⟨rfl, rfl⟩,
+            ite_eq_left (c := a = a) rfl]; grind
+      · rw [ite_eq_right (c := r.val = a ∧ r.val = a) (fun ⟨h, _⟩ => har h.symm),
+            ite_eq_right (c := a = r.val) har]; grind
+    · rw [dite_eq_right ha,
+          ite_eq_right (c := a = r.val) (fun h => ha (h ▸ r.isLt))]
+  rw [total_congr (k := m) (fun a _ => hs a), total_single r.val r.isLt (B r r)]
+
+private theorem diagMat_mem_target (B : MatrixK K m) (htr : traceK B = 0) :
+    Target K m false (fun _ _ => 0, diagMat B) := by
+  by_cases hm : 0 < m
+  · have hmem := target_sum (k := m) (fun a _ => diagTerm_mem_target B hm a)
+    have h1 : (fun r c => total m (fun a => (diagTerm B hm a).1 r c)) = fun _ _ => (0 : K) := by
+      funext r c; exact total_eq_zero (fun a _ => diagTerm_entry1 B hm a r c)
+    have h2 : (fun r c => total m (fun a => (diagTerm B hm a).2 r c)) = diagMat B := by
+      funext r c; dsimp only [diagMat]
+      by_cases hrc : r = c
+      · subst hrc; rw [ite_eq_left (c := r = r) rfl]
+        by_cases hr0 : r.val = 0
+        · have heq : r = ⟨0, hm⟩ := Fin.ext hr0; subst heq; exact diag_sum_zero B hm htr
+        · exact diag_sum_pos B hm hr0
+      · rw [ite_eq_right (c := r = c) hrc]
+        have hz : ∀ a, (diagTerm B hm a).2 r c = 0 := by
+          intro a; rw [diagTerm_entry2]
+          by_cases ha : a < m
+          · rw [dite_eq_left ha,
+                ite_eq_right (c := r.val = a ∧ c.val = a) (fun ⟨hr, hc⟩ => hrc (Fin.ext (hr.trans hc.symm))),
+                ite_eq_right (c := r.val = 0 ∧ c.val = 0) (fun ⟨hr, hc⟩ => hrc (Fin.ext (hr.trans hc.symm)))]; grind
+          · rw [dite_eq_right ha]
+        exact total_eq_zero (fun a _ => hz a)
+    rw [h1, h2] at hmem; exact hmem
+  · have hm0 : m = 0 := by omega
+    subst hm0
+    have hz : (fun _ _ : Fin 0 => (0 : K)) = diagMat B := by
+      funext r; exact Fin.elim0 r
+    rw [← hz]; exact Target.zero (s := false)
+
 end OddScalar
+
 
 
 
