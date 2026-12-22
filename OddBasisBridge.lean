@@ -159,7 +159,6 @@ theorem unmask_wordMask {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)
   change wordMask n a r - 1 + 1 = wordMask n a r
   omega
 
-end OddTheorem1
 abbrev GaussInt := Int × Int
 
 def gZero : GaussInt := (0, 0)
