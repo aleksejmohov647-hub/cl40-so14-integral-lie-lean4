@@ -179,13 +179,15 @@ theorem gMul_gConj_unit {s : Int} (hs : s * s = 1) (u : GaussInt)
     gMul u (gConj u) = gOne := by
   rcases hu with rfl | rfl <;>
     dsimp only [gMul, gConj, gOne] <;>
-    apply Prod.ext <;> dsimp only <;> omega
+    apply Prod.ext <;> dsimp only <;>
+    (repeat rw [Int.mul_neg]) <;> (repeat rw [Int.neg_mul]) <;> omega
 
 theorem gConj_gMul_unit {s : Int} (hs : s * s = 1) (u : GaussInt)
     (hu : u = (s, 0) ∨ u = (0, s)) :
     gMul (gConj u) u = gOne := by
   rcases hu with rfl | rfl <;>
     dsimp only [gMul, gConj, gOne] <;>
-    apply Prod.ext <;> dsimp only <;> omega
+    apply Prod.ext <;> dsimp only <;>
+    (repeat rw [Int.mul_neg]) <;> (repeat rw [Int.neg_mul]) <;> omega
 
 end OddTheorem1
