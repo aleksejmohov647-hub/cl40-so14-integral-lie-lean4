@@ -65,22 +65,17 @@ def wordMask (n : Nat) (a : Bool) (r : Fin (halfDim n)) : Nat :=
 theorem wordMask_bounds {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
     1 ≤ wordMask n a r ∧ wordMask n a r ≤ workDim n := by
   have hr : r.val < 2 ^ (n - 1) - 1 := r.isLt
-  unfold workDim wordMask
+  unfold workDim
   have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
     cases n with
     | zero => omega
     | succ k => rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
-  have h1 : 1 ≤ n - 1 := by omega
-  have h2 : 2 ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by decide) h1
-  cases a <;> dsimp only [cond] <;> omega
-
-theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
-    wordMask n (!a) r = (2 ^ n - 1) - wordMask n a r := by
-  cases a with
-  | false => rfl
-  | true =>
-      have hb : r.val + 1 ≤ 2 ^ n - 2 := (wordMask_bounds hn false r).2
-      change r.val + 1 = (2 ^ n - 1) - ((2 ^ n - 1) - (r.val + 1))
-      omega
+  have hpow2 : 2 ^ (n - 1) = 2 * 2 ^ (n - 2) := by
+    have hk : n - 1 = (n - 2) + 1 := by omega
+    rw [hk, Nat.pow_succ, Nat.mul_comm]
+  have hpos : 1 ≤ 2 ^ (n - 2) := Nat.one_le_two_pow
+  cases a
+  · change 1 ≤ r.val + 1 ∧ r.val + 1 ≤ 2 ^ n - 2; omega
+  · change 1 ≤ (2 ^ n - 1) - (r.val + 1) ∧ (2 ^ n - 1) - (r.val + 1) ≤ 2 ^ n - 2; omega
 
 end OddTheorem1
