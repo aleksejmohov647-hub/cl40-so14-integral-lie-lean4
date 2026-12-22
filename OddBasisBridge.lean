@@ -215,6 +215,39 @@ theorem basisPhase_mul_conj (n : Nat) (a : Bool) (r : Fin (halfDim n)) :
     gMul (basisPhase n a r) (gConj (basisPhase n a r)) = gOne :=
   gMul_gConj_unit (basisWeight_sq n a r) (basisPhase n a r) (basisPhase_unit n a r)
 
+def slotIdx {m : Nat} (a : Bool) (r : Fin m) : Fin (m + m) :=
+  if a then ⟨m + r.val, by omega⟩ else ⟨r.val, by omega⟩
+
+theorem slotIdx_inj {m : Nat} {a b : Bool} {r c : Fin m}
+    (h : slotIdx a r = slotIdx b c) : a = b ∧ r = c := by
+  have hv := congrArg Fin.val h
+  cases a <;> cases b <;> simp only [slotIdx, ↓reduceIte, Bool.false_eq_true] at hv
+  · exact ⟨rfl, Fin.ext hv⟩
+  · have := r.isLt; omega
+  · have := c.isLt; omega
+  · exact ⟨rfl, Fin.ext (by omega)⟩
+
+def unslotA {m : Nat} (i : Fin (m + m)) : Bool := decide (m ≤ i.val)
+
+def unslotR {m : Nat} (i : Fin (m + m)) : Fin m :=
+  if h : i.val < m then ⟨i.val, h⟩
+  else ⟨i.val - m, by have := i.isLt; omega⟩
+
+theorem slotIdx_unslot {m : Nat} (i : Fin (m + m)) :
+    slotIdx (unslotA i) (unslotR i) = i := by
+  apply Fin.ext
+  by_cases h : i.val < m
+  · have ha : unslotA i = false := decide_eq_false (by omega)
+    have hr : unslotR i = ⟨i.val, h⟩ := dif_pos h
+    rw [ha, hr]; simp [slotIdx]
+  · have ha : unslotA i = true := decide_eq_true (by omega)
+    have hr : unslotR i = ⟨i.val - m, by have := i.isLt; omega⟩ := dif_neg h
+    rw [ha, hr]; simp [slotIdx]; have := i.isLt; omega
+
+theorem unslot_slotIdx {m : Nat} (a : Bool) (r : Fin m) :
+    unslotA (slotIdx a r) = a ∧ unslotR (slotIdx a r) = r :=
+  slotIdx_inj (slotIdx_unslot (slotIdx a r))
+
 def basisU (n : Nat) (i : Fin (halfDim n + halfDim n)) (x : Fin (workDim n)) : GaussInt :=
   cond (wordMask n (unslotA i) (unslotR i) == x.val + 1)
        (basisPhase n (unslotA i) (unslotR i)) gZero
@@ -251,4 +284,3 @@ theorem basisU_UStar_offdiag (n : Nat) {a b : Bool} {r c : Fin (halfDim n)}
       · exact hneR hr
 
 end OddTheorem1
-
