@@ -559,13 +559,12 @@ private theorem skew_sum_upper (A : MatrixK K m) {r c : Fin m} (hrc : r.val < c.
   rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
       total_double_single r.val c.val r.isLt c.isLt (A r c)]
 
-
 private theorem skew_sum_lower (A : MatrixK K m) (hA : isSkewK A) {r c : Fin m} (hcr : c.val < r.val) :
     total m (fun a => total m (fun b => (skewTerm A a b).1 r c)) = A r c := by
   have hs : ∀ a b, (skewTerm A a b).1 r c = if a = c.val ∧ b = r.val then A r c else 0 := by
     intro a b; rw [skewTerm_entry1]
     by_cases hab : a < b
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       have h1 : ¬ (a = r.val ∧ b = c.val) := fun ⟨h1a, h1b⟩ => by omega
       rw [ite_eq_right (c := a = r.val ∧ b = c.val) h1]
       by_cases hp : a = c.val ∧ b = r.val
@@ -573,7 +572,7 @@ private theorem skew_sum_lower (A : MatrixK K m) (hA : isSkewK A) {r c : Fin m} 
             ite_eq_left (c := a = c.val ∧ b = r.val) hp, hA r c]; grind
       · rw [ite_eq_right (c := a = c.val ∧ b = r.val) hp,
             ite_eq_right (c := a = c.val ∧ b = r.val) hp]
-    · rw [if_neg hab,
+    · rw [ite_eq_right hab,
           ite_eq_right (c := a = c.val ∧ b = r.val) (fun ⟨ha', hb'⟩ => hab (by omega))]
   rw [total_congr (k := m) (fun a _ => total_congr (k := m) (fun b _ => hs a b)),
       total_double_single c.val r.val c.isLt r.isLt (A r c)]
@@ -590,18 +589,18 @@ private theorem skew_sum_diag (half : K) (hhalf : half * 2 = 1)
   have hs : ∀ a b, (skewTerm A a b).1 r r = 0 := by
     intro a b; rw [skewTerm_entry1]
     by_cases hab : a < b
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       have h1 : ¬ (a = r.val ∧ b = r.val) := fun ⟨h1a, h1b⟩ => by omega
       rw [ite_eq_right (c := a = r.val ∧ b = r.val) h1,
           ite_eq_right (c := a = r.val ∧ b = r.val) h1]
-    · rw [if_neg hab]
+    · rw [ite_eq_right hab]
   rw [total_congr (k := m) (fun a _ => total_eq_zero (fun b _ => hs a b)),
       total_eq_zero (fun _ _ => rfl), hdiag]
 
 private theorem skew_left_mem_target (half : K) (hhalf : half * 2 = 1)
     (s : Bool) (A : MatrixK K m) (hA : isSkewK A) :
     Target K m s (A, fun _ _ => 0) := by
-  have hmem := target_double_sum (fun a b _ _ => skewTerm_mem_target s A a b)
+  have hmem := target_double_sum (k := m) (fun a b _ _ => skewTerm_mem_target s A a b)
   have h1 : (fun r c => total m (fun a => total m (fun b => (skewTerm A a b).1 r c))) = A := by
     funext r c
     by_cases hlt : r.val < c.val
@@ -619,8 +618,8 @@ private theorem skew_left_mem_target (half : K) (hhalf : half * 2 = 1)
         by_cases hb : b < m
         · rw [dite_eq_left hb]
           by_cases hab : a < b
-          · rw [if_pos hab]; dsimp only [mulP, scale]; grind
-          · rw [if_neg hab]
+          · rw [ite_eq_left hab]; dsimp only [mulP, scale]; grind
+          · rw [ite_eq_right hab]
         · rw [dite_eq_right hb]
       · rw [dite_eq_right ha]
     rw [total_congr (k := m) (fun a _ => total_eq_zero (fun b _ => hz a b)),
@@ -628,5 +627,3 @@ private theorem skew_left_mem_target (half : K) (hhalf : half * 2 = 1)
   rw [h1, h2] at hmem; exact hmem
 
 end OddScalar
-
-
