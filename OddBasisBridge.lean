@@ -131,6 +131,7 @@ def wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
   else
     slot true ⟨2 ^ d * 2 - 2 - (x.val + 1), wordRow_hi_lt x h⟩
 
+-- === НАЧАЛО БЛОКА (вставлять после строки 132: slot true ...) ===
 theorem word_wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
     word d (unslotA (wordRow d x)) (unslotR (wordRow d x)) = x.val + 1 := by
   dsimp only [wordRow]
@@ -146,10 +147,10 @@ theorem word_wordRow (d : Nat) (x : Fin (2 ^ (d + 1) - 2)) :
       have hlt := x.isLt
       rw [Nat.pow_succ] at hlt
       exact hlt
-    change 2 ^ (d + 1) - 1 - (2 ^ d * 2 - 2 - (x.val + 1) + 1) = x.val + 1
-    rw [Nat.pow_succ]
+    have hstep : 2 ^ (d + 1) - 1 - (2 ^ d * 2 - 2 - (x.val + 1) + 1) =
+        2 ^ d * 2 - 1 - (2 ^ d * 2 - 2 - (x.val + 1) + 1) :=
+      congrArg (fun z => z - 1 - (2 ^ d * 2 - 2 - (x.val + 1) + 1)) (Nat.pow_succ 2 d)
     omega
-
 
 theorem wordRow_slot (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
     (x : Fin (2 ^ (d + 1) - 2)) :
@@ -175,8 +176,24 @@ def matMulG {p q r : Nat} (A : Fin p → Fin q → GaussK K)
   (total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).1 else 0),
    total q (fun k => if hk : k < q then (gMul (A i ⟨k, hk⟩) (B ⟨k, hk⟩ j)).2 else 0))
 
+theorem basisU_mul_UStar_diag_entry (d : Nat) (a : Bool) (r : Fin (2 ^ d - 1))
+    (k : Nat) (hk : k < 2 ^ (d + 1) - 2) :
+    gMul (basisU (K := K) d (slot a r) ⟨k, hk⟩)
+         (basisUStar (K := K) d ⟨k, hk⟩ (slot a r)) =
+    if k = word d a r - 1 then gOne else gZero := by
+  have hb := bounds d a r
+  have hwsq : (Int.cast (weight d a r) : K) * (Int.cast (weight d a r) : K) = 1 := by
+    rw [← Int.cast_mul, weight_sq]; simp
+  rw [basisU_slot, basisUStar_slot]
+  by_cases h : word d a r = k + 1
+  · have hkidx : k = word d a r - 1 := by omega
+    rw [ite_eq_left h, ite_eq_left h, ite_eq_left hkidx]
+    dsimp only [phase]
+    split <;> simp [gMul, gConj, gOne, liftG] <;>
+      apply Prod.ext <;> dsimp only [gOne] <;> grind
+  · have hkidx : k ≠ word d a r - 1 := by omega
+    rw [ite_eq_right h, ite_eq_right h, ite_eq_right hkidx]
+    dsimp only [gMul, gZero]; apply Prod.ext <;> grind
+
 end OddScalar
-
-
-
-
+-- === КОНЕЦ БЛОКА (удалить при следующей вставке) ===
