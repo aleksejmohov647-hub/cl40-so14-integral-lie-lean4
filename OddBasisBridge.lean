@@ -79,3 +79,16 @@ theorem wordMask_bounds {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)
   · change 1 ≤ (2 ^ n - 1) - (r.val + 1) ∧ (2 ^ n - 1) - (r.val + 1) ≤ 2 ^ n - 2; omega
 
 end OddTheorem1
+namespace OddTheorem1
+
+theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
+    wordMask n (!a) r = (2 ^ n - 1) - wordMask n a r := by
+  cases a with
+  | false => rfl
+  | true =>
+      have hb := (wordMask_bounds hn false r).2
+      unfold workDim wordMask at hb
+      change r.val + 1 = (2 ^ n - 1) - ((2 ^ n - 1) - (r.val + 1))
+      omega
+
+end OddTheorem1
