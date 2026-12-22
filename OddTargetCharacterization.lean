@@ -845,7 +845,61 @@ private theorem symOff_mem_target (B : MatrixK K m) (hB : isSymK B) :
       · exact symOff_sum_lower B hB (by omega)
   rw [h1, h2] at hmem; exact hmem
 
+private theorem diagDiff_entry (i0 i r c : Fin m) :
+    (liftM K (diagDiff i0 i) r c : K) =
+      (if r = i ∧ c = i then 1 else 0) - (if r = i0 ∧ c = i0 then 1 else 0) := by
+  dsimp only [liftM, diagDiff, eUnit]
+  by_cases h1 : r = i ∧ c = i
+  · rw [ite_eq_left (c := r = i ∧ c = i) h1]
+    by_cases h2 : r = i0 ∧ c = i0
+    · rw [ite_eq_left (c := r = i0 ∧ c = i0) h2]; grind
+    · rw [ite_eq_right (c := r = i0 ∧ c = i0) h2]; grind
+  · rw [ite_eq_right (c := r = i ∧ c = i) h1]
+    by_cases h2 : r = i0 ∧ c = i0
+    · rw [ite_eq_left (c := r = i0 ∧ c = i0) h2]; grind
+    · rw [ite_eq_right (c := r = i0 ∧ c = i0) h2]; grind
+
+private def diagTerm (B : MatrixK K m) (hm : 0 < m) (a : Nat) : PairK K m :=
+  if ha : a < m then
+    mulP (B ⟨a, ha⟩ ⟨a, ha⟩) (fun _ _ => 0, liftM K (diagDiff ⟨0, hm⟩ ⟨a, ha⟩))
+  else (fun _ _ => 0, fun _ _ => 0)
+
+private theorem diagTerm_mem_target (B : MatrixK K m) (hm : 0 < m) (a : Nat) :
+    Target K m false (diagTerm B hm a) := by
+  dsimp only [diagTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]
+    exact Target.smul _ (diagDiff_mem_target_right ⟨0, hm⟩ ⟨a, ha⟩)
+  · rw [dite_eq_right ha]; exact Target.zero (s := false)
+
+private theorem diagTerm_entry1 (B : MatrixK K m) (hm : 0 < m) (a : Nat) (r c : Fin m) :
+    (diagTerm B hm a).1 r c = 0 := by
+  dsimp only [diagTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha]; dsimp only [mulP, scale]; grind
+  · rw [dite_eq_right ha]
+
+private theorem diagTerm_entry2 (B : MatrixK K m) (hm : 0 < m) (a : Nat) (r c : Fin m) :
+    (diagTerm B hm a).2 r c =
+      if ha : a < m then
+        B ⟨a, ha⟩ ⟨a, ha⟩ *
+          ((if r.val = a ∧ c.val = a then 1 else 0) -
+           (if r.val = 0 ∧ c.val = 0 then 1 else 0))
+      else 0 := by
+  dsimp only [diagTerm]
+  by_cases ha : a < m
+  · rw [dite_eq_left ha, dite_eq_left ha]; dsimp only [mulP, scale]; rw [diagDiff_entry]
+    have h1 : (r = ⟨a, ha⟩ ∧ c = ⟨a, ha⟩) = (r.val = a ∧ c.val = a) :=
+      propext ⟨fun ⟨hr, hc⟩ => ⟨congrArg Fin.val hr, congrArg Fin.val hc⟩,
+               fun ⟨hr, hc⟩ => ⟨Fin.ext hr, Fin.ext hc⟩⟩
+    have h0 : (r = ⟨0, hm⟩ ∧ c = ⟨0, hm⟩) = (r.val = 0 ∧ c.val = 0) :=
+      propext ⟨fun ⟨hr, hc⟩ => ⟨congrArg Fin.val hr, congrArg Fin.val hc⟩,
+               fun ⟨hr, hc⟩ => ⟨Fin.ext hr, Fin.ext hc⟩⟩
+    simp only [h1, h0]
+  · rw [dite_eq_right ha, dite_eq_right ha]
+
 end OddScalar
+
 
 
 
