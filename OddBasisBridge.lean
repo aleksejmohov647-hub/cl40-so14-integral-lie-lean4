@@ -1,0 +1,60 @@
+-- OddTheorem1_Standalone.lean | Блок 1 (финал, 54 строки)
+namespace OddTheorem1
+
+def halfDim (n : Nat) : Nat := 2 ^ (n - 1) - 1
+def workDim (n : Nat) : Nat := 2 ^ n - 2
+
+theorem workDim_eq_add_halfDim {n : Nat} (hn : 1 ≤ n) :
+    workDim n = halfDim n + halfDim n := by
+  unfold workDim halfDim
+  have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    cases n with
+    | zero => omega
+    | succ k => rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
+  have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
+  omega
+
+theorem halfDim_pos_of_ge_three {n : Nat} (hn : 3 ≤ n) : 1 ≤ halfDim n := by
+  unfold halfDim
+  have h4 : 4 ≤ 2 ^ (n - 1) := by
+    calc 4 = 2 ^ 2 := rfl
+      _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by decide) (by omega)
+  omega
+
+def volumeEps (n : Nat) : Int :=
+  if (n * (n - 1) / 2) % 2 = 0 then -1 else 1
+
+theorem volumeEps_mod4_three {n : Nat} (h : n % 4 = 3) : volumeEps n = 1 := by
+  unfold volumeEps
+  have hmul : n * (n - 1) = 2 * ((4 * (n / 4) + 3) * (2 * (n / 4) + 1)) := by
+    have hn : n = 4 * (n / 4) + 3 := by omega
+    have hsub : n - 1 = 2 * (2 * (n / 4) + 1) := by omega
+    calc n * (n - 1)
+        = (4 * (n / 4) + 3) * (2 * (2 * (n / 4) + 1)) := by congr 1
+      _ = 2 * ((4 * (n / 4) + 3) * (2 * (n / 4) + 1)) := by
+          rw [← Nat.mul_assoc, Nat.mul_comm (4 * (n / 4) + 3) 2, Nat.mul_assoc]
+  have hdiv : n * (n - 1) / 2 = (4 * (n / 4) + 3) * (2 * (n / 4) + 1) := by
+    rw [hmul, Nat.mul_div_cancel_left _ (by omega)]
+  have ha : (4 * (n / 4) + 3) % 2 = 1 := by omega
+  have hb : (2 * (n / 4) + 1) % 2 = 1 := by omega
+  have hodd : (n * (n - 1) / 2) % 2 = 1 := by rw [hdiv, Nat.mul_mod, ha, hb]
+  simp [hodd]
+
+theorem volumeEps_mod4_one {n : Nat} (h : n % 4 = 1) : volumeEps n = -1 := by
+  unfold volumeEps
+  have hsub : n - 1 = 2 * (2 * (n / 4)) := by omega
+  have hdiv : n * (n - 1) / 2 = n * (2 * (n / 4)) := by
+    rw [hsub, ← Nat.mul_assoc, Nat.mul_comm n 2, Nat.mul_assoc,
+        Nat.mul_div_cancel_left _ (by omega)]
+  have hb : (2 * (n / 4)) % 2 = 0 := by omega
+  have heven : (n * (n - 1) / 2) % 2 = 0 := by rw [hdiv, Nat.mul_mod, hb]; rfl
+  simp [heven]
+
+theorem volumeEps_unit {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
+    volumeEps n = 1 ∨ volumeEps n = -1 := by
+  have _ := hn
+  rcases (by omega : n % 4 = 3 ∨ n % 4 = 1) with h3 | h1
+  · exact Or.inl (volumeEps_mod4_three h3)
+  · exact Or.inr (volumeEps_mod4_one h1)
+
+end OddTheorem1
