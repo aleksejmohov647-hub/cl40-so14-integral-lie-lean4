@@ -364,6 +364,35 @@ theorem matMulG_U_UStar_diag {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfD
   rw [hfn]
   exact sumGauss_single (workDim n) (wordMask n a r - 1) hidx gOne
 
+
+theorem matMulG_U_UStar {n : Nat} (hn : 2 ≤ n) :
+    matMulG (basisU n) (basisUStar n) = matIdG (halfDim n + halfDim n) := by
+  funext i j
+  obtain ⟨a, r, rfl⟩ : ∃ a r, slotIdx a r = i := ⟨unslotA i, unslotR i, slotIdx_unslot i⟩
+  obtain ⟨b, c, rfl⟩ : ∃ b c, slotIdx b c = j := ⟨unslotA j, unslotR j, slotIdx_unslot j⟩
+  by_cases hij : slotIdx a r = slotIdx b c
+  · rw [hij, matMulG_U_UStar_diag hn]
+    unfold matIdG
+    have hbeq : ((slotIdx b c).val == (slotIdx b c).val) = true := beq_iff_eq.mpr rfl
+    rw [hbeq]; rfl
+  · unfold matMulG matIdG
+    have hval_ne : (slotIdx a r).val ≠ (slotIdx b c).val := fun h => hij (Fin.ext h)
+    rw [beq_eq_false_iff_ne.mpr hval_ne]; dsimp only [cond]
+    have hne : a ≠ b ∨ r ≠ c := by
+      by_cases ha : a = b
+      · right; intro hr; exact hij (by rw [ha, hr])
+      · left; exact ha
+    have hfn :
+        (fun k => if hk : k < workDim n then
+          gMul (basisU n (slotIdx a r) ⟨k, hk⟩) (basisUStar n ⟨k, hk⟩ (slotIdx b c))
+          else gZero) = fun _ => gZero := by
+      funext k
+      by_cases hk : k < workDim n
+      · rw [dif_pos hk]; exact basisU_UStar_offdiag n hne ⟨k, hk⟩
+      · rw [dif_neg hk]
+    rw [hfn]
+    exact sumGauss_zero (workDim n)
+
 end OddTheorem1
 
 
