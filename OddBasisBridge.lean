@@ -57,4 +57,62 @@ theorem volumeEps_unit {n : Nat} (hn : 3 ≤ n) (hodd : n % 2 = 1) :
   · exact Or.inl (volumeEps_mod4_three h3)
   · exact Or.inr (volumeEps_mod4_one h1)
 
+-- OddTheorem1_Standalone.lean | Блок 2 (финал, 58 строк)
+namespace OddTheorem1
+
+def slotIdx {m : Nat} (a : Bool) (r : Fin m) : Fin (m + m) :=
+  if a then ⟨m + r.val, by omega⟩ else ⟨r.val, by omega⟩
+
+theorem slotIdx_inj {m : Nat} {a b : Bool} {r c : Fin m}
+    (h : slotIdx a r = slotIdx b c) : a = b ∧ r = c := by
+  have hv := congrArg Fin.val h
+  cases a <;> cases b <;> simp only [slotIdx, ↓reduceIte] at hv
+  · exact ⟨rfl, Fin.ext hv⟩
+  · have := r.isLt; omega
+  · have := c.isLt; omega
+  · exact ⟨rfl, Fin.ext (by omega)⟩
+
+def unslotA {m : Nat} (i : Fin (m + m)) : Bool := decide (m ≤ i.val)
+
+def unslotR {m : Nat} (i : Fin (m + m)) : Fin m :=
+  if h : i.val < m then ⟨i.val, h⟩
+  else ⟨i.val - m, by have := i.isLt; omega⟩
+
+theorem slotIdx_unslot {m : Nat} (i : Fin (m + m)) :
+    slotIdx (unslotA i) (unslotR i) = i := by
+  apply Fin.ext
+  by_cases h : i.val < m
+  · have ha : unslotA i = false := decide_eq_false (by omega)
+    have hr : unslotR i = ⟨i.val, h⟩ := dif_pos h
+    rw [ha, hr]; simp [slotIdx]
+  · have ha : unslotA i = true := decide_eq_true (by omega)
+    have hr : unslotR i = ⟨i.val - m, by have := i.isLt; omega⟩ := dif_neg h
+    rw [ha, hr]; simp [slotIdx]; have := i.isLt; omega
+
+theorem unslot_slotIdx {m : Nat} (a : Bool) (r : Fin m) :
+    unslotA (slotIdx a r) = a ∧ unslotR (slotIdx a r) = r :=
+  slotIdx_inj (slotIdx_unslot (slotIdx a r))
+
+def wordMask (n : Nat) (a : Bool) (r : Fin (halfDim n)) : Nat :=
+  if a then (2 ^ n - 1) - (r.val + 1) else r.val + 1
+
+theorem wordMask_bounds {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
+    1 ≤ wordMask n a r ∧ wordMask n a r ≤ workDim n := by
+  have hr := r.isLt
+  unfold halfDim workDim wordMask at *
+  have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+    cases n with
+    | zero => omega
+    | succ k => rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
+  have h1 : 1 ≤ n - 1 := by omega
+  have h2 : 2 ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by decide) h1
+  cases a <;> simp <;> omega
+
+theorem wordMask_not {n : Nat} (hn : 2 ≤ n) (a : Bool) (r : Fin (halfDim n)) :
+    wordMask n (!a) r = (2 ^ n - 1) - wordMask n a r := by
+  have hb := (wordMask_bounds hn a r).2
+  unfold workDim wordMask at *
+  cases a <;> simp <;> omega
+
 end OddTheorem1
+
