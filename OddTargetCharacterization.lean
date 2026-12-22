@@ -582,10 +582,14 @@ private theorem skew_sum_diag (half : K) (hhalf : half * 2 = 1)
     total m (fun a => total m (fun b => (skewTerm A a b).1 r r)) = A r r := by
   have hdiag : A r r = 0 := by
     have h1 := hA r r
-    have h2 : (2 : K) * A r r = 0 := by grind
-    have h3 : half * ((2 : K) * A r r) = A r r := by
-      rw [← mul_assoc, hhalf, one_mul]
-    rw [← h3, h2, mul_zero]
+    have h2 : A r r + A r r = 0 := by
+      calc A r r + A r r = A r r + (-A r r) := by conv => lhs; rhs; rw [h1]
+        _ = 0 := by grind
+    calc A r r = 1 * A r r := by grind
+      _ = (half * 2) * A r r := by rw [hhalf]
+      _ = half * (A r r + A r r) := by grind
+      _ = half * 0 := by rw [h2]
+      _ = 0 := by grind
   have hs : ∀ a b, (skewTerm A a b).1 r r = 0 := by
     intro a b; rw [skewTerm_entry1]
     by_cases hab : a < b
