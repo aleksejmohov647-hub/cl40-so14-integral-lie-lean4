@@ -1,0 +1,69 @@
+name: Odd Theorem 1 (Lean + Mathlib)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/odd-real.yml'
+      - 'OddClifford/**'
+      - 'OddClifford_Lean4*.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Locate the odd-dimensional proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f OddClifford/Real/OddTheorem1_Real.lean ]]; then
+            project="$GITHUB_WORKSPACE/OddClifford"
+          else
+            shopt -s nullglob
+            archives=(OddClifford_Lean4*.zip)
+            if [[ ${#archives[@]} -ne 1 ]]; then
+              echo 'Upload exactly one OddClifford_Lean4.zip in the repository root.' >&2
+              exit 1
+            fi
+            unzip -q "${archives[0]}" 'OddClifford/*' -d "$RUNNER_TEMP/odd-src"
+            project="$RUNNER_TEMP/odd-src/OddClifford"
+          fi
+          test -f "$project/Real/OddTheorem1_Real.lean"
+          echo "ODD_DIR=$project" >> "$GITHUB_ENV"
+
+      - name: Install Lean 4.37.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh release download v4.37.1 --repo leanprover/lean4 --pattern 'lean-4.37.1-linux.tar.zst'
+          echo 'dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  lean-4.37.1-linux.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean-4.37.1-linux.tar.zst
+          echo "$RUNNER_TEMP/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch pinned Mathlib and required imports
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ODD_DIR"
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          mapfile -t imports < <(awk '/^import Mathlib[.]/ {print $2}' Real/OddTheorem1_Real.lean)
+          lake exe cache get "${imports[@]}"
+
+      - name: Verify the two real Lie equivalences
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ODD_DIR"
+          lake env bash check.sh --real
