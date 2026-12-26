@@ -1,0 +1,148 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Checking CliffordOdd_Blocks-v7
+CliffordOdd_Blocks-v7.lean:1438:21: warning: This simp argument is unused:
+  hpr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hqc, hne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CliffordOdd_Blocks-v7.lean:1453:21: warning: This simp argument is unused:
+  hpc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hqr, hne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'CliffordOdd.CliffordOddStep01.CliffordOddStep02.CliffordOddStep03.CliffordOddStep04.CliffordOddStep05.CliffordOddStep06.CliffordOddStep07.CliffordOddStep08.CliffordOddStep09.CliffordOddStep10.CliffordOddStep11.CliffordOddStep12.odd_full_generation_summary_both' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CliffordOdd_Blocks-v7.lean:2245:28: warning: This simp argument is unused:
+  ite_eq_left rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [decide_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CliffordOdd_Blocks-v7.lean:2331:59: warning: Variable name `hj` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hj
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+CliffordOdd_Blocks-v7.lean:2500:10: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CliffordOdd_Blocks-v7.lean:2508:10: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'CliffordOddStep18.odd_complete_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliffordOddStep19.inDyadicLie_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CliffordOdd_Blocks-v7.lean:4212:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+CliffordOdd_Blocks-v7.lean:4215:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'CliffordOddStep23d.listingEpsNegOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddBlockGeneration
+'OddBoundary.singleton_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddSeed.seed_of_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddSeed.closure_of_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddTree.hskew_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddUpper.up_skew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddUpper.all_skew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddConcrete.odd_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddWordBridge
+'OddMasks.word_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddMasks.word_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddMasks.flip_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddMasks.flip_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddTransfer.paired_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddTransfer.odd_word_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddTransfer.split_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddTransfer.unitary_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddScalarExtension
+'OddScalar.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddScalar.odd_scalar_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddBranchMaps
+'OddScalar.odd_branch_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddTargetCharacterization
+OddTargetCharacterization.lean:511:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:512:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+OddTargetCharacterization.lean:529:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:529:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:530:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+OddTargetCharacterization.lean:530:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+OddTargetCharacterization.lean:533:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:536:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+OddTargetCharacterization.lean:539:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:542:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+OddTargetCharacterization.lean:549:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+OddTargetCharacterization.lean:557:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'OddScalar.target_iff_cond' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking OddTheorem1_Final
+'OddFinal.full_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddFinal.theorem1_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay of the coordinate proof
+replaying OddTheorem1_Final with --fresh
+Checking Real.OddTheorem1_Real
+'OddCl.splitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddCl.suEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddCl.theorem1_odd_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay of the real module against its imports
+replaying Real.OddTheorem1_Real
+Auditing the final declarations
+OddCl.theorem1_odd_real {n : ℕ} (hn : 3 ≤ n) (ho : n % 2 = 1) :
+  n % 4 = 3 ∧ Nonempty (↥(OddCl.gCl n) ≃ₗ⁅ℝ⁆ OddCl.Split (CliffordOdd.pairCount n)) ∨
+    n % 4 = 1 ∧ Nonempty (↥(OddCl.gCl n) ≃ₗ⁅ℝ⁆ ↥(OddRealTarget.su (CliffordOdd.pairCount n)))
+'OddCl.splitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddCl.suEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddCl.theorem1_odd_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+All requested checks passed.
